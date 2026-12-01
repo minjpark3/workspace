@@ -1,0 +1,167 @@
+{
+  "name": "MJ OS - 주문 메일 자동 등록",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "options": {}
+      },
+      "id": "ad74b3fb-327e-44d8-a431-9ef0d808efe9",
+      "name": "주문 메일 수신 (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ============================================================\n// 판매 채널 주문 알림 메일 → MJ OS 주문 JSON\n// ⚠️ 실제 메일 본문을 보고 아래 정규식과 PRODUCT_MAP 을 반드시 맞춰야 합니다.\n//    (n8n 에서 이 노드를 열고 'Test step' 으로 실제 메일 1통을 넣어 확인)\n// ============================================================\n\n// 판매 페이지 상품명(일부) → MJ OS SKU\nconst PRODUCT_MAP = {\n  '붕어빵 클리커': 'FISH-CLICKER',\n  // '상품명 일부': 'SKU',\n};\n\n// 필라멘트 색 옵션 → 자재 코드 (옵션에 색이 들어가는 상품만)\nconst COLOR_MAP = {\n  '갈색': 'PLA-BROWN',\n  '흰색': 'PLA-WHITE',\n};\n\nfunction detectChannel(from, subject) {\n  const s = (from + ' ' + subject).toLowerCase();\n  if (s.includes('naver') || s.includes('스마트스토어') || s.includes('네이버페이')) return 'smartstore';\n  if (s.includes('coupang') || s.includes('쿠팡')) return 'coupang';\n  if (s.includes('idus') || s.includes('아이디어스')) return 'idus';\n  return null;\n}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  const subject = j.subject || '';\n  const from = typeof j.from === 'string' ? j.from : JSON.stringify(j.from || '');\n  const body = j.textPlain || j.text || (j.textHtml || '').replace(/<[^>]+>/g, ' ');\n  const channel = detectChannel(from, subject);\n  if (!channel) continue;                       // 주문 메일이 아니면 무시\n\n  const orderNo = (body.match(/주문\\s*번호\\s*[:：]?\\s*([0-9A-Za-z-]{6,})/) || [])[1];\n  const items = [];\n  for (const [name, sku] of Object.entries(PRODUCT_MAP)) {\n    const idx = body.indexOf(name);\n    if (idx < 0) continue;\n    const around = body.slice(idx, idx + 200);\n    const qty = parseInt((around.match(/수량\\s*[:：]?\\s*(\\d+)/) || [])[1] || '1', 10);\n    const color = Object.keys(COLOR_MAP).find(c => around.includes(c));\n    items.push({ sku, quantity: qty, optionText: color || null, filamentCode: color ? COLOR_MAP[color] : null });\n  }\n\n  if (!orderNo || items.length === 0) {\n    out.push({ json: { parsed: false, channel, subject } });\n    continue;\n  }\n  out.push({ json: {\n    parsed: true,\n    idempotencyKey: channel + ':' + orderNo,     // 같은 메일이 두 번 와도 한 번만 등록\n    channel,\n    externalOrderId: orderNo,\n    customerName: (body.match(/(?:구매자|주문자)\\s*[:：]?\\s*([가-힣A-Za-z*]{2,10})/) || [])[1] || null,\n    items,\n  }});\n}\nreturn out;\n"
+      },
+      "id": "7d1c461e-568d-4c05-86d9-cf0ac92f9660",
+      "name": "주문 파싱",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "4969a0db-3fbe-46f9-a39a-b81fac905abb",
+              "leftValue": "={{ $json.parsed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cd89e8e8-37b9-4e4d-af63-b1ecfbb98eaf",
+      "name": "파싱 성공?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MJOS_URL }}/api/ingest/orders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.MJOS_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ idempotencyKey: $json.idempotencyKey, channel: $json.channel, externalOrderId: $json.externalOrderId, customerName: $json.customerName, items: $json.items }) }}",
+        "options": {}
+      },
+      "id": "5b29e0db-e95d-4c41-9989-81c0d082df89",
+      "name": "주문 등록",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MJOS_URL }}/api/notify",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.MJOS_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: 'n8n-order', level: 'WARN', message: '주문 메일 파싱 실패 → /order new 로 수동 등록 필요\\n채널: ' + $json.channel + '\\n제목: ' + $json.subject }) }}",
+        "options": {}
+      },
+      "id": "7343e5b2-ad89-4131-a522-b5c8f92846c3",
+      "name": "수동 등록 요청 알림",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "주문 메일 수신 (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "주문 파싱",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "주문 파싱": {
+      "main": [
+        [
+          {
+            "node": "파싱 성공?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "파싱 성공?": {
+      "main": [
+        [
+          {
+            "node": "주문 등록",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "수동 등록 요청 알림",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul"
+  }
+}

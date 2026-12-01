@@ -1,0 +1,89 @@
+{
+  "name": "MJ OS - 인테리어 문의 메일 수집",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "nothing",
+        "options": {}
+      },
+      "id": "6601ad39-b829-46f5-a309-f4e6605e9060",
+      "name": "문의 메일 수신 (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ============================================================\n// 홈페이지 문의 폼 / 문의 메일 → MJ OS 문의(CRM)\n// 문의 폼이 '관리자 메일로 발송'되도록 설정해 두면, 외부에 서버를 노출하지 않고 수집할 수 있습니다.\n// ⚠️ 실제 문의 메일 형식에 맞게 FIELD 정규식을 조정하세요.\n// ============================================================\nconst SUBJECT_KEYWORDS = ['문의', '상담', '견적'];\nconst FIELD = {\n  contactName:  /(?:이름|성함|담당자)\\s*[:：]\\s*(.+)/,\n  contact:      /(?:연락처|전화|휴대폰)\\s*[:：]\\s*([0-9\\-+ ]{9,})/,\n  company:      /(?:업체명|상호|회사)\\s*[:：]\\s*(.+)/,\n  businessType: /(?:업종)\\s*[:：]\\s*(.+)/,\n  region:       /(?:지역|주소|위치)\\s*[:：]\\s*(.+)/,\n  budget:       /(?:예산)\\s*[:：]\\s*(.+)/,\n};\n\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  const subject = j.subject || '';\n  if (!SUBJECT_KEYWORDS.some(k => subject.includes(k))) continue;\n  const body = j.textPlain || j.text || (j.textHtml || '').replace(/<[^>]+>/g, ' ');\n  const rec = { idempotencyKey: 'mail:' + (j.messageId || j.date + subject), channel: 'email', message: body.slice(0, 1000) };\n  for (const [k, re] of Object.entries(FIELD)) {\n    const m = body.match(re);\n    rec[k] = m ? m[1].trim().slice(0, 90) : null;\n  }\n  out.push({ json: rec });\n}\nreturn out;\n"
+      },
+      "id": "94b2ddad-a204-453b-a50d-192748775c4d",
+      "name": "문의 파싱",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MJOS_URL }}/api/ingest/inquiries",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.MJOS_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "57950011-c33b-4aa1-ac87-88457b2ddaf8",
+      "name": "문의 등록",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "문의 메일 수신 (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "문의 파싱",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "문의 파싱": {
+      "main": [
+        [
+          {
+            "node": "문의 등록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul"
+  }
+}

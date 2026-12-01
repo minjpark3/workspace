@@ -1,0 +1,15 @@
+# 비밀 정보 — 절대 올리지 않음
+.env
+secrets/*
+!secrets/README.md
+
+# 빌드 결과물
+server/target/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+*.log
