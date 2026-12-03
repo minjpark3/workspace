@@ -9,6 +9,8 @@ import com.mjos.core.Notifier;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -34,8 +36,11 @@ public class ApprovalService {
     private final Notifier notifier;
     private final AuditLog audit;
     private final Map<String, ApprovalHandler> handlers;
+    private final TransactionTemplate tx;
 
-    public ApprovalService(JdbcClient jdbc, Json json, Notifier notifier, AuditLog audit, List<ApprovalHandler> handlers) {
+    public ApprovalService(JdbcClient jdbc, Json json, Notifier notifier, AuditLog audit, List<ApprovalHandler> handlers,
+                           PlatformTransactionManager txManager) {
+        this.tx = new TransactionTemplate(txManager);
         this.jdbc = jdbc;
         this.json = json;
         this.notifier = notifier;
@@ -102,18 +107,28 @@ public class ApprovalService {
         };
     }
 
+    /**
+     * 승인 → 실행 → '실행 완료' 기록을 하나의 트랜잭션으로 묶는다.
+     *  - 중간에 서버가 죽으면 전부 롤백되어 '대기' 상태로 남는다 (어중간한 '승인됨' 상태가 생기지 않음).
+     *  - 실행이 실패하면 작업이 바꾼 데이터까지 모두 되돌리고, 그 뒤 별도로 '실패'만 기록한다.
+     *  - 첫 update 가 행 잠금을 잡으므로 버튼을 동시에 두 번 눌러도 두 번째는 기다렸다가 '이미 처리됨'이 된다.
+     */
     private String approve(Approval a) {
-        if (!transition(a.id(), "APPROVED", List.of("PENDING", "ON_HOLD"))) return already(a);
         try {
-            String result = handler(a).execute(json.read(a.payloadJson()));
-            jdbc.sql("update approval_queue set status='EXECUTED', executed_at=now(), result_message=? where id=?")
-                    .params(result, a.id()).update();
+            String result = tx.execute(status -> {
+                if (!transition(a.id(), "APPROVED", List.of("PENDING", "ON_HOLD"))) return null;
+                String r = handler(a).execute(json.read(a.payloadJson()));
+                jdbc.sql("update approval_queue set status='EXECUTED', executed_at=now(), result_message=? where id=?")
+                        .params(r, a.id()).update();
+                return r;
+            });
+            if (result == null) return already(a);
             return "✅ #" + a.id() + " 실행 완료\n" + result;
         } catch (Exception e) {
-            jdbc.sql("update approval_queue set status='FAILED', result_message=? where id=?")
+            jdbc.sql("update approval_queue set status='FAILED', decided_at=now(), result_message=? where id=? and status in ('PENDING','ON_HOLD')")
                     .params(e.getMessage(), a.id()).update();
             audit.error("approval", "승인 실행 실패 #" + a.id() + " " + a.actionType(), e);
-            return "⚠️ #" + a.id() + " 실행 실패: " + e.getMessage();
+            return "⚠️ #" + a.id() + " 실행 실패 (변경 사항은 모두 되돌렸어요): " + e.getMessage();
         }
     }
 
