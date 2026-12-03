@@ -115,7 +115,8 @@ class IntegrationTest {
 
     @Test
     void stockAdjustWaitsForApproval() {
-        bot.reply(1L, "/stock adjust PLA-BROWN -50 출력 실패");
+        long brown = catalog.material("PLA-BROWN").id();
+        assertThat(bot.click(1L, "s:ar:" + brown + ":-50:0").text()).contains("승인 요청");
         assertThat(inventory.byCode("PLA-BROWN").onHand()).isEqualByComparingTo("1000");
         long aid = approvals.open().get(0).id();
         approvals.decide(aid, ApprovalService.Decision.APPROVE);
@@ -129,7 +130,7 @@ class IntegrationTest {
         assertThat(id).isPositive();
         assertThat(dup).isEqualTo(-1);
         assertThat(jdbc.sql("select count(*) from tasks_schedules where ref_type='INQUIRY'").query(Long.class).single()).isEqualTo(1);
-        assertThat(bot.reply(1L, "/lead status " + id + " CONSULTING 미팅 잡음")).contains("상담 중");
+        assertThat(bot.click(1L, "l:st:" + id + ":2").text()).contains("상담 중");
     }
 
     @Test
@@ -148,19 +149,19 @@ class IntegrationTest {
     void telegramCommandsAndReportsRender() {
         order(null, 3, null);
         study.upsertSubject("정보보안기사", null, null, 60);
-        for (String cmd : List.of("/menu", "/help", "/today", "/printer", "/order", "/order 1", "/products", "/stock",
-                "/profit", "/maintenance", "/content", "/lead", "/study", "/approvals", "/ai")) {
+        for (String cmd : List.of("/menu", "/help", "/today", "/printer", "/order", "/stock",
+                "/profit", "/maintenance", "/content", "/lead", "/study", "/wrong", "/approvals", "/ai")) {
             String reply = bot.reply(1L, cmd);
             assertThat(reply).as(cmd).isNotBlank().doesNotContain("🚨");
         }
-        assertThat(bot.reply(1L, "/order new FISH-CLICKER 2 PLA-WHITE 2026-12-20")).contains("주문 #");
-        assertThat(bot.reply(1L, "/order new NOPE 1")).startsWith("⚠️");
+        assertThat(bot.reply(1L, "/order new")).contains("어떤 상품");   // 명령어는 버튼 흐름의 바로가기
+        assertThat(bot.reply(1L, "/nope")).contains("모르는 명령");
         assertThat(bot.reply(1L, "/memo 상가 배수 구배 문제 해결")).contains("아이디어로 저장"); // AI 키 없음
         assertThat(dashboard.snapshotJson()).contains("붕어빵 클리커");
         assertThat(dashboard.morningReport()).contains("오늘의 MJ OS 현황");
         var b = board.build();
         assertThat(b.sales30()).hasSize(30);
-        assertThat(b.kpi().activeOrders()).isEqualTo(2);
+        assertThat(b.kpi().activeOrders()).isEqualTo(1);
         assertThat(b.inquiryFunnel()).containsKeys("NEW", "WON");
     }
 
@@ -277,5 +278,28 @@ class IntegrationTest {
     @Test
     void freeTextWithoutAiKeyExplainsHowToEnable() {
         assertThat(bot.reply(9L, "붕어빵 10개 주문 들어왔어")).contains("ANTHROPIC_API_KEY");
+    }
+
+    @Test
+    void oneShotButtonsReplaceTheirOwnMessage() {
+        // 승인 버튼: 같은 메시지를 결과로 바꾸고 버튼을 없앤다
+        var created = order(null, 1, null);
+        bot.click(3L, "o:x:" + created.orderId());
+        long aid = approvals.open().get(0).id();
+        var r = bot.click(3L, "ap:" + aid + ":A");
+        assertThat(r.edit()).isTrue();
+        assertThat(r.buttons()).isEmpty();
+        assertThat(r.text()).contains("주문 취소").contains("실행 완료");
+
+        // 복습 카드: 정답 보기 → 같은 카드에 정답 표시, 완료 → 결과로 교체
+        study.upsertSubject("정보처리기사", null, null, 60);
+        study.addWrong("정보처리", "3NF 는?", "이행적 종속 제거");
+        jdbc.sql("update review_items set due_date = current_date").update();
+        long rid = study.todayReviews().get(0).id();
+        assertThat(bot.click(3L, "rn:" + rid).text()).contains("이행적 종속 제거");
+        var done = bot.click(3L, "rv:" + rid + ":D");
+        assertThat(done.edit()).isTrue();
+        assertThat(done.text()).contains("다음 복습");
+        assertThat(bot.click(3L, "rv:" + rid + ":D").text()).contains("이미 처리된");
     }
 }

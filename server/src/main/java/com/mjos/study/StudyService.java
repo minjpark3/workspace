@@ -167,11 +167,17 @@ public class StudyService {
                 .query(String.class).optional().orElse("(삭제된 오답)");
     }
 
+    /** 아직 처리하지 않은 복습 카드 (이미 처리했으면 BusinessException) */
+    public Review pendingReview(long id) {
+        return review(id);
+    }
+
+    /** 오늘(또는 밀린) 복습만 처리 가능: 완료·미루기 후에는 due_date 가 미래가 되므로 같은 버튼을 다시 눌러도 거부된다. */
     private Review review(long id) {
         return jdbc.sql("""
                 select r.id, r.wrong_answer_id, s.name as subject, w.question, w.note, r.stage, r.due_date
                 from review_items r join wrong_answers w on w.id = r.wrong_answer_id join study_subjects s on s.id = w.subject_id
-                where r.id = ? and r.status = 'PENDING'""").param(id).query(Review.class).optional()
+                where r.id = ? and r.status = 'PENDING' and r.due_date <= ?""").params(id, today()).query(Review.class).optional()
                 .orElseThrow(() -> new BusinessException("이미 처리된 복습입니다"));
     }
 

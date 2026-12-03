@@ -1,5 +1,6 @@
 package com.mjos.telegram;
 
+import com.mjos.ai.AiClient;
 import com.mjos.ai.IntentService;
 import com.mjos.config.MjosProperties;
 import com.mjos.content.ContentService;
@@ -87,13 +88,17 @@ public class TelegramFlows {
     private final DashboardService dashboard;
     private final ApprovalService approvals;
     private final IntentService intent;
+    private final ProfitService profit;
+    private final AiClient ai;
 
     public TelegramFlows(TelegramApi api, MjosProperties props, CatalogService catalog, InventoryService inventory,
                          OrderService orders, PrintingRequests requests, PrinterService printers,
                          MaintenanceService maintenance, InquiryService inquiries, ContentService content,
                          StudyService study, DashboardService dashboard, @Lazy ApprovalService approvals,
-                         IntentService intent) {
+                         IntentService intent, ProfitService profit, AiClient ai) {
         this.intent = intent;
+        this.profit = profit;
+        this.ai = ai;
         this.api = api;
         this.props = props;
         this.catalog = catalog;
@@ -128,7 +133,7 @@ public class TelegramFlows {
             case K_STUDY -> { clear(chatId); return studyHome(false); }
             default -> { }
         }
-        if (text.startsWith("/")) return null;
+        if (text.startsWith("/")) { clear(chatId); return command(chatId, text); }
         Pending p = pending.remove(chatId);
         if (p != null) return onPendingText(chatId, p, text.trim());
         return natural(text);
@@ -149,6 +154,10 @@ public class TelegramFlows {
             case "st" -> studyCb(chatId, a);
             case "x" -> { clear(chatId); yield Reply.edit("취소했어요.", List.of()); }
             case "nl" -> naturalCb(a);
+            case "ap" -> approvalCb(chatId, a);
+            case "rv" -> reviewCb(a);
+            case "rn" -> reviewCard(study.pendingReview(Long.parseLong(a[1])), true, true);
+            case "op" -> Reply.edit(orders.markPrinted(Long.parseLong(a[1])), rows(List.of(b("🧾 주문 목록", "o:l"))));
             default -> null;
         };
     }
@@ -701,14 +710,109 @@ public class TelegramFlows {
     public int sendReviewCards(long chatId) {
         var list = study.todayReviews();
         for (var r : list) {
-            String text = "🔁 복습 [" + r.subject() + "] " + (r.stage() + 1) + "회차\n\nQ. " + r.question();
-            List<List<Button>> bs = new ArrayList<>();
-            bs.add(List.of(b("✅ 완료", "rv:" + r.id() + ":D"), b("⏰ 내일로", "rv:" + r.id() + ":S"), b("⏭ 건너뛰기", "rv:" + r.id() + ":K")));
-            if (r.note() != null) bs.add(List.of(b("💡 정답 보기", "rn:" + r.wrongAnswerId())));
-            api.sendMessage(chatId, text, bs);
+            Reply card = reviewCard(r, false, false);
+            api.sendMessage(chatId, card.text(), card.buttons());
         }
         return list.size();
     }
+
+    private Reply reviewCard(StudyService.Review r, boolean showAnswer, boolean edit) {
+        String text = "🔁 복습 [" + r.subject() + "] " + (r.stage() + 1) + "회차\n\nQ. " + r.question()
+                + (showAnswer ? "\n\n💡 " + (r.note() == null ? "(해설 없음)" : r.note()) : "");
+        List<List<Button>> bs = new ArrayList<>();
+        bs.add(List.of(b("✅ 완료", "rv:" + r.id() + ":D"), b("⏰ 내일로", "rv:" + r.id() + ":S"), b("⏭ 건너뛰기", "rv:" + r.id() + ":K")));
+        if (!showAnswer && r.note() != null) bs.add(List.of(b("💡 정답 보기", "rn:" + r.id())));
+        return Reply.of(edit, text, bs);
+    }
+
+    /** 복습 버튼: 같은 카드를 결과로 바꾼다 (버튼 제거) */
+    private Reply reviewCb(String[] a) {
+        long id = Long.parseLong(a[1]);
+        var r = study.pendingReview(id);
+        String result = switch (a[2]) {
+            case "D" -> study.reviewDone(id);
+            case "S" -> study.reviewSnooze(id);
+            case "K" -> study.reviewSkip(id);
+            default -> throw new BusinessException("알 수 없는 버튼");
+        };
+        return Reply.edit("🔁 [" + r.subject() + "] " + r.question() + "\n\n" + result, List.of());
+    }
+
+    /** 승인 버튼: 같은 메시지에 요약 + 결과를 남기고 버튼은 없앤다 */
+    private Reply approvalCb(long chatId, String[] a) {
+        long id = Long.parseLong(a[1]);
+        var ap = approvals.get(id);
+        String head = "#" + id + " " + ApprovalService.label(ap.actionType()) + "\n\n" + cut(ap.summary(), 1500) + "\n\n";
+        return switch (a[2]) {
+            case "A" -> Reply.edit(head + approvals.decide(id, ApprovalService.Decision.APPROVE), List.of());
+            case "H" -> Reply.edit(head + approvals.decide(id, ApprovalService.Decision.HOLD), rows(List.of(b("🟡 승인 대기 목록", "a:l"))));
+            case "R" -> Reply.edit(head + approvals.decide(id, ApprovalService.Decision.REJECT), List.of());
+            case "E" -> {
+                expectRevision(chatId, id);
+                yield Reply.edit(head + "✏️ 어떻게 고칠지 다음 메시지로 보내주세요.", List.of());
+            }
+            default -> null;
+        };
+    }
+
+    // =================================================================== 명령어 (화면 바로가기)
+
+    /** 명령어는 같은 화면을 여는 바로가기일 뿐, 처리 로직은 버튼 흐름과 공유한다. */
+    private Reply command(long chatId, String text) {
+        String[] head = text.split("\\s+", 2);
+        String cmd = head[0].toLowerCase().replaceAll("@.*$", "");
+        String rest = head.length > 1 ? head[1].trim() : "";
+        return switch (cmd) {
+            case "/today" -> today(false);
+            case "/order" -> rest.startsWith("new") ? orderStart(chatId, false) : orderList(false);
+            case "/stock" -> stockHome(false, null);
+            case "/printer" -> printerHome(false);
+            case "/maintenance" -> asNew(maintenanceScreen(null));
+            case "/profit" -> Reply.send(profit.text(), rows(List.of(b("🧾 주문", "o:l"))));
+            case "/lead" -> leadList(false);
+            case "/content" -> contentList(false);
+            case "/memo", "/case" -> {
+                String kind = "/memo".equals(cmd) ? "m" : "cs";
+                if (rest.isBlank()) {
+                    pending.put(chatId, new Pending("MEMO", Map.of("kind", kind)));
+                    yield Reply.send("✍️ 메모를 보내주세요.", rows(List.of(b("✕ 취소", "x"))));
+                }
+                yield contentList(false, "m".equals(kind) ? content.tipReelFromMemo(rest) : content.caseStudy(rest));
+            }
+            case "/study" -> studyHome(false);
+            case "/wrong" -> asNew(pickSubject("📝 어떤 과목의 오답인가요?", "st:ws:"));
+            case "/approvals" -> asNew(approvalsList(chatId));
+            case "/ai" -> Reply.send(ai.enabled()
+                    ? "🤖 AI 모델 " + props.ai().model() + "\n이번 달 사용 $" + ai.spentThisMonthUsd() + " / 상한 $" + props.ai().monthlyBudgetUsd()
+                    : "🤖 AI 꺼짐 (ANTHROPIC_API_KEY 없음)", List.of());
+            case "/help" -> Reply.send(HELP, List.of());
+            default -> Reply.send("모르는 명령이에요. /help 또는 아래 메뉴를 써주세요.", List.of());
+        };
+    }
+
+    /** 버튼 화면(edit)을 명령어로 열 때는 새 메시지로 보낸다 */
+    private static Reply asNew(Reply r) {
+        return Reply.send(r.text(), r.buttons());
+    }
+
+    static final String HELP = """
+            📖 MJ OS 사용법
+
+            1) 화면 아래 메뉴 버튼으로 대부분 할 수 있어요.
+               📋 오늘 · ➕ 주문 등록 · 🧾 주문 · 📦 재고 · 🖨 프린터 · 🏢 문의 · 🎬 콘텐츠 · 📚 공부
+               메뉴가 안 보이면 /menu
+
+            2) 말로 보내도 돼요 (AI 키가 있을 때). 확인 버튼을 눌러야 실행돼요.
+               예) 스마트스토어 붕어빵 흰색 10개 금요일까지
+                   PLA 갈색 2kg 들어왔어
+                   이번 달 순이익 얼마야?
+
+            3) 바로가기 명령어
+               /today /order /stock /printer /maintenance /profit
+               /lead /content /study /wrong /approvals /ai
+               /memo 현장 메모 → 꿀팁 릴스 초안
+               /case 시공 사례 메모 → 채널별 초안
+            """;
 
     // =================================================================== 글 입력 대기 처리
 
