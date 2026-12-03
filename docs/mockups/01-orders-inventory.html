@@ -46,6 +46,7 @@ h3 small{font-weight:400;color:var(--mute);font-size:13px}
 .tile span{font-size:13px;color:var(--mute)}
 .tile.warn b{color:var(--pay)}.tile.bad b{color:var(--bad)}
 .big{width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;min-height:52px;margin-top:14px;cursor:pointer}
+.big.out{background:var(--bad)}
 .big.ghost{background:var(--card);color:var(--ink)}
 .row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;border:0;width:100%;text-align:left}
 .row .main{flex:1}
@@ -92,7 +93,18 @@ h3 small{font-weight:400;color:var(--mute);font-size:13px}
 .mini.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .mini.bad{color:var(--bad)}
 .toast{position:absolute;left:18px;right:18px;bottom:12px;background:var(--ink);color:var(--app);border-radius:12px;padding:11px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
-.toast.show{opacity:1;transform:none}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.toast button{border:0;background:none;color:#8fa2ff;font-weight:700;font-size:14px;cursor:pointer;min-height:32px;padding:0 4px;flex:none}
+.inout{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.inout button{border:1.5px solid var(--line);background:var(--app);border-radius:12px;min-height:46px;font-weight:700;cursor:pointer}
+.inout button.on.in{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--app))}
+.inout button.on.out{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--app))}
+.hist{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist .d{font-weight:800;min-width:64px;text-align:right;white-space:nowrap}
+.hist .d.plus{color:var(--ok)}.hist .d.minus{color:var(--bad)}
+.hist.undone{opacity:.45;text-decoration:line-through}
+.bignum{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .empty{color:var(--mute);text-align:center;padding:24px 0;font-size:14px}
 </style>
@@ -148,14 +160,27 @@ const status=o=>{if(o.cancel)return['취소','p-bad'];if(!o.paid)return['입금 
  if(o.items.every(i=>i.st==='done'))return['제작 완료','p-done'];if(o.items.some(i=>i.st!=='wait'))return['제작 중','p-make'];return['접수','p-new']};
 const itemsText=o=>o.items.map(i=>`${prod(i.pid).name} ×${i.qty}`).join(', ');
 const lowF=()=>F.filter(f=>f.spools<f.min),lowP=()=>PARTS.filter(p=>p.qty<p.min);
+// 재고 변동 기록: 모든 증감(입고·빼기·출력 차감)이 남고, 되돌리기는 기록을 지우지 않고 반대로 한 번 더 기록한다
+let mseq=1;const M=[];
+const stockOf=key=>{const[k,id]=key.split(':');return k==='F'?fil(id):PARTS.find(p=>p.id===id)};
+function applyRaw(key,delta,unit){const x=stockOf(key);
+ if(key[0]==='P'){x.qty+=delta;return}
+ if(unit==='spool'){x.spools+=delta;return}
+ x.openG+=delta;while(x.openG<0&&x.spools>0){x.spools--;x.openG+=1000}while(x.openG>1000){x.spools++;x.openG-=1000}if(x.openG<0)x.openG=0}
+function move(key,delta,unit,reason,daysAgo=0){applyRaw(key,delta,unit);const m={id:mseq++,key,delta,unit,reason,at:dPlus(-daysAgo),undone:false};M.unshift(m);return m}
+function undo(mid){const m=M.find(x=>x.id===mid);if(!m||m.undone)return;applyRaw(m.key,-m.delta,m.unit);m.undone=true}
+const unitTxt=(key,u)=>key[0]==='P'?'개':u==='spool'?'스풀':'g';
+const fmtD=(m)=>`${m.delta>0?'+':'−'}${Math.abs(m.delta).toLocaleString()}${unitTxt(m.key,m.unit)}`;
+// 예시 기록
+move('F:brown',2,'spool','입고',5);move('P:sw',-3,'part','파손·불량',2);move('F:white',-120,'g','출력 실패',1);
 
 let view={tab:'home'},draft=null,ui={};
 const $s=document.getElementById('screen');
-let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+let tt;function toast(m,undoId){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(m)}</span>${undoId?`<button data-undo="${undoId}">되돌리기</button>`:''}`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),undoId?5000:2200)}
 function go(v){view=v;render();$s.scrollTop=0}
 
 const ICON={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
-function tabs(){const L={home:'홈',orders:'주문',print:'출력',stock:'재고'};document.getElementById('tabs').innerHTML=Object.keys(L).map(k=>`<button data-tab="${k}" class="${view.tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${L[k]}</button>`).join('')}
+function tabs(){const L={home:'홈',orders:'주문',print:'출력',stock:'재고'};document.getElementById('tabs').innerHTML=Object.keys(L).map(k=>`<button data-tab="${k}" class="${view.tab===k||(k==='stock'&&view.tab==='stockItem')||(k==='orders'&&view.tab==='detail')?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${L[k]}</button>`).join('')}
 
 function home(){
  const month=O.filter(o=>o.paid&&!o.cancel);const sales=PAST_SALES+month.reduce((s,o)=>s+total(o),0);
@@ -225,7 +250,7 @@ function print(){
  return `<h2>출력</h2>
  ${J.filter(j=>j.state==='run').map(j=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:center"><b>${j.printer} 출력 중</b><span class="sw" style="background:${fil(j.color).hex}"></span></div>
   <div class="s" style="color:var(--mute);font-size:13px;margin:4px 0 8px">${j.items.map(([a,b])=>{const it=O.find(o=>o.id==a).items[b];return`#${a} ${prod(it.pid).name}×${it.qty}`}).join(' · ')}</div>
-  <div style="display:flex;gap:6px"><button class="mini pri" data-done="${j.id}">출력 완료</button><button class="mini bad" data-fail="${j.id}">실패</button></div></div>`).join('')}
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini pri" data-done="${j.id}">출력 완료</button><button class="mini bad" data-fail="${j.id}">실패 (재료만 빠짐)</button><button class="mini" data-cjob="${j.id}">출력 취소 (재료 안 빠짐)</button></div></div>`).join('')}
  <h3>프린터 <small>빈 프린터를 고르세요</small></h3>
  <div class="printer">${['P1S','X2D','A1'].map(p=>`<button data-pr="${p}" class="${pr===p?'on':''}" ${busy.has(p)?'disabled':''}><b>${p}</b><span>${busy.has(p)?'출력 중':'대기'}</span></button>`).join('')}</div>
  <h3>올릴 품목 <small>같은 색끼리 묶었어요</small></h3>
@@ -235,18 +260,41 @@ function print(){
  <button class="big" data-act="startJob" ${sel.size&&pr?'':'disabled style="opacity:.5"'}>${pr?pr+'에서 ':''}출력 시작 (${sel.size}개 품목)</button>`}
 
 function stock(){
- return `<h2>재고</h2><h3>필라멘트 <small>새 스풀 · 쓰는 중</small></h3>
- ${F.map(f=>`<div class="spool"><span class="sw" style="width:34px;height:34px;background:${f.hex}"></span><div style="flex:1"><b>${f.name}</b>${f.spools<f.min?' <span class="pill p-bad">부족</span>':''}<div class="bar"><i style="width:${Math.min(100,f.openG/10)}%"></i></div><div class="s" style="font-size:12px;color:var(--mute);margin-top:3px">쓰는 중 약 ${f.openG}g · 기준 ${f.min}스풀</div></div><div class="n">${f.spools}<small>스풀</small></div><button class="mini" data-inF="${f.id}">+1</button></div>`).join('')}
- <h3>부자재</h3>
- ${PARTS.map(p=>`<div class="spool"><div style="flex:1"><b>${p.name}</b>${p.qty<p.min?' <span class="pill p-bad">부족</span>':''}<div class="s" style="font-size:12px;color:var(--mute)">기준 ${p.min}개</div></div><div class="n">${p.qty}<small>개</small></div><button class="mini" data-inP="${p.id}">+10</button></div>`).join('')}
+ const row=(key,x,isF)=>`<button class="spool" style="width:100%;border:0;text-align:left;cursor:pointer" data-sk="${key}">${isF?`<span class="sw" style="width:34px;height:34px;background:${x.hex}"></span>`:''}<div style="flex:1"><b>${x.name}</b>${(isF?x.spools<x.min:x.qty<x.min)?' <span class="pill p-bad">부족</span>':''}${isF?`<div class="bar"><i style="width:${Math.min(100,x.openG/10)}%"></i></div><div class="s" style="font-size:12px;color:var(--mute);margin-top:3px">쓰는 중 약 ${x.openG}g · 기준 ${x.min}스풀</div>`:`<div class="s" style="font-size:12px;color:var(--mute)">기준 ${x.min}개</div>`}</div><div class="n">${isF?x.spools:x.qty}<small>${isF?'스풀':'개'}</small></div><span style="color:var(--mute);font-size:20px">›</span></button>`;
+ return `<h2>재고</h2><h3>필라멘트 <small>눌러서 입고·빼기·기록</small></h3>
+ ${F.map(f=>row('F:'+f.id,f,true)).join('')}
+ <h3>부자재 <small>출력 완료 때 자동으로 빠져요</small></h3>
+ ${PARTS.map(p=>row('P:'+p.id,p,false)).join('')}
+ <h3>최근 변동</h3>${M.slice(0,5).map(hist).join('')}
  <div class="note" style="margin-top:8px">기준보다 적어지면 홈 화면에 표시되고 텔레그램으로도 알려요.</div>`}
+
+function hist(m){const x=stockOf(m.key);return `<div class="hist ${m.undone?'undone':''}"><div style="flex:1"><b>${x.name}</b><div class="s" style="font-size:12px;color:var(--mute)">${md(m.at)} · ${esc(m.reason)}${m.undone?' · 되돌림':''}</div></div><span class="d ${m.delta>0?'plus':'minus'}">${fmtD(m)}</span>${!m.undone?`<button class="mini" data-undo="${m.id}">되돌리기</button>`:''}</div>`}
+
+const REASONS_OUT=['출력 실패','파손·불량','샘플·개인 사용','실사 보정 (세어보니 다름)'];
+function stockItem(){
+ const key=view.key,x=stockOf(key),isF=key[0]==='F';
+ const st=ui.st||(ui.st={mode:'in',unit:isF?'spool':'part',qty:isF?1:10,reason:null});
+ const unitLabel=isF?(st.unit==='spool'?'스풀':'g'):'개';
+ const quick=isF?(st.unit==='spool'?[1,2,3]:[50,100,250,500]):[1,5,10,50];
+ const log=M.filter(m=>m.key===key);
+ return `<button class="back" data-tab="stock">‹ 재고</button>
+ <div style="display:flex;align-items:center;gap:12px;margin:6px 0 4px">${isF?`<span class="sw" style="width:40px;height:40px;background:${x.hex}"></span>`:''}<h2 style="margin:0">${x.name}</h2></div>
+ <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 14px"><span class="bignum">${isF?x.spools:x.qty}</span><span style="color:var(--mute)">${isF?`스풀 + 쓰는 중 약 ${x.openG}g`:'개'} · 기준 ${x.min}</span></div>
+ <div class="inout"><button class="in ${st.mode==='in'?'on':''}" data-mode="in">+ 들어옴</button><button class="out ${st.mode==='out'?'on':''}" data-mode="out">− 빼기</button></div>
+ ${isF?`<div class="seg"><button data-unit="spool" class="${st.unit==='spool'?'on':''}">스풀 단위</button><button data-unit="g" class="${st.unit==='g'?'on':''}">g 단위</button></div>`:''}
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="stepper"><button data-sq="-1">−</button><span>${st.qty}</span><button data-sq="1">+</button></div><span>${unitLabel}</span>
+ <div class="chips">${quick.map(q=>`<button data-sqset="${q}" class="${st.qty===q?'on':''}">${q}</button>`).join('')}</div></div>
+ ${st.mode==='out'?`<div class="field" style="margin-top:12px">빼는 이유 (꼭 골라주세요)<div class="chips">${REASONS_OUT.map((r,i)=>`<button data-rs="${i}" class="${st.reason===i?'on':''}">${r}</button>`).join('')}</div></div>`:''}
+ ${(()=>{const have=isF?(st.unit==='spool'?x.spools:x.spools*1000+x.openG):x.qty;ui.over=st.mode==='out'&&st.qty>have;return ui.over?`<div class="s" style="color:var(--bad);font-size:13px;margin-top:8px">지금 ${have.toLocaleString()}${unitLabel}뿐이라 그보다 많이 뺄 수 없어요</div>`:''})()}
+ <button class="big ${st.mode==='out'?'out':''}" data-act="applyStock" ${st.mode==='out'&&(st.reason==null||ui.over)?'disabled style="opacity:.5"':''}>${st.mode==='in'?'+':'−'}${st.qty}${unitLabel} ${st.mode==='in'?'입고':'빼기'}</button>
+ <h3>기록 <small>잘못 누른 건 되돌리기</small></h3>${log.map(hist).join('')||'<div class="empty">기록이 없어요</div>'}`}
 
 function render(){
  tabs();
- $s.innerHTML=view.tab==='new'?newOrder():view.tab==='detail'?detail():{home,orders,print,stock}[view.tab]();
+ $s.innerHTML=view.tab==='new'?newOrder():view.tab==='detail'?detail():view.tab==='stockItem'?stockItem():{home,orders,print,stock}[view.tab]();
 }
 
-function useFil(color,g){const f=fil(color);f.openG-=g;while(f.openG<0&&f.spools>0){f.spools--;f.openG+=1000}if(f.openG<0)f.openG=0;if(f.spools<f.min)toast(`${f.name} 부족 · 텔레그램 알림 (시안)`)}
+function useFil(color,g,reason){const m=move('F:'+color,-g,'g',reason);const f=fil(color);if(f.spools<f.min)toast(`${f.name} 부족 · 텔레그램 알림 (시안)`,m.id);return m}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -270,10 +318,17 @@ document.addEventListener('click',e=>{
  if(d.act==='startJob'){const items=[...ui.sel].map(k=>k.split(':').map(Number));items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='run');const first=O.find(o=>o.id===items[0][0]).items[items[0][1]];J.unshift({id:Date.now(),printer:ui.printer,color:first.color,items,state:'run'});toast(`${ui.printer} 출력 시작`);ui={};render();return}
  if(d.done||d.fail){const j=J.find(x=>x.id==(d.done||d.fail));const ok=!!d.done;j.state=ok?'done':'fail';let g=0;
   j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];it.st=ok?'done':'wait';g+=prod(it.pid).g*it.qty});
-  useFil(j.color,Math.round(g*1.1));if(ok)j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];Object.entries(prod(it.pid).parts).forEach(([pid,n])=>{PARTS.find(p=>p.id===pid).qty-=n*it.qty})});
+  const tag=`${j.printer} ${ok?'출력 완료':'출력 실패'} #${[...new Set(j.items.map(x=>x[0]))].join(',#')}`;useFil(j.color,Math.round(g*1.1),tag);if(ok){const need={};j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];Object.entries(prod(it.pid).parts).forEach(([pid,n])=>{need[pid]=(need[pid]||0)+n*it.qty})});Object.entries(need).forEach(([pid,n])=>move('P:'+pid,-n,'part',tag))}
   toast(ok?`${j.printer} 완료 · 필라멘트 ${Math.round(g*1.1)}g 차감`:`${j.printer} 실패 · 품목은 다시 대기`);render();return}
- if(d.inf){fil(d.inf).spools++;toast('스풀 1개 입고');render();return}
- if(d.inp){PARTS.find(p=>p.id===d.inp).qty+=10;toast('10개 입고');render();return}
+ if(d.cjob){const j=J.find(x=>x.id==d.cjob);j.state='cancel';j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='wait');toast(`${j.printer} 출력 취소 · 품목은 다시 대기, 재료는 그대로`);render();return}
+ if(d.sk){ui={};go({tab:'stockItem',key:d.sk});return}
+ if(d.mode){ui.st.mode=d.mode;ui.st.reason=null;render();return}
+ if(d.unit){ui.st.unit=d.unit;ui.st.qty=d.unit==='spool'?1:100;render();return}
+ if(d.sq){ui.st.qty=Math.max(1,ui.st.qty+(+d.sq)*(ui.st.unit==='g'?10:1));render();return}
+ if(d.sqset){ui.st.qty=+d.sqset;render();return}
+ if(d.rs!==undefined){ui.st.reason=+d.rs;render();return}
+ if(d.act==='applyStock'){if(ui.over)return;const st=ui.st,key=view.key,isOut=st.mode==='out';const m=move(key,isOut?-st.qty:st.qty,st.unit,isOut?REASONS_OUT[st.reason]:'입고');ui.st.reason=null;toast(`${stockOf(key).name} ${fmtD(m)} ${isOut?'뺐어요':'입고'}`,m.id);render();return}
+ if(d.undo){undo(+d.undo);toast('되돌렸어요');render();return}
 });
 document.addEventListener('input',e=>{if(e.target.dataset.eng!==undefined&&draft)draft.items[+e.target.dataset.eng].eng=e.target.value});
 render();
