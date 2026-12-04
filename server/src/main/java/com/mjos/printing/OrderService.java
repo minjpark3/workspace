@@ -3,6 +3,7 @@ package com.mjos.printing;
 import com.mjos.config.MjosProperties;
 import com.mjos.core.BusinessException;
 import com.mjos.core.Reasons;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,9 +46,9 @@ public class OrderService {
     public record Order(long id, String channel, String customer, LocalDate dueDate, OffsetDateTime createdAt,
                         OffsetDateTime paidAt, String shipCarrier, String shipNo, OffsetDateTime shippedAt,
                         OffsetDateTime cancelledAt, String cancelReason, List<Item> items) {
-        public int total() { return items.stream().mapToInt(i -> i.unitPrice() * i.qty()).sum(); }
+        @JsonProperty public int total() { return items.stream().mapToInt(i -> i.unitPrice() * i.qty()).sum(); }
 
-        public Stage stage() {
+        @JsonProperty public Stage stage() {
             if (cancelledAt != null) return Stage.CANCELLED;
             if (paidAt == null) return Stage.AWAITING_PAYMENT;
             if (shippedAt != null) return Stage.SHIPPED;
@@ -151,7 +152,7 @@ public class OrderService {
         return withItems(List.of(h)).get(0);
     }
 
-    /** @param filter open(진행 중) / pay / make / ship / done(발송·취소) */
+    /** @param filter open(진행 중) / pay / make / ship / done(발송·취소) / all */
     public List<Order> list(String filter, String q) {
         List<Head> heads = jdbc.sql("select * from orders order by created_at desc limit 500").query(Head.class).list();
         String qq = q == null ? "" : q.trim().toLowerCase();
@@ -160,6 +161,7 @@ public class OrderService {
                     case "pay" -> o.stage() == Stage.AWAITING_PAYMENT;
                     case "make" -> o.stage() == Stage.RECEIVED || o.stage() == Stage.MAKING;
                     case "ship" -> o.stage() == Stage.MADE;
+                    case "all" -> true;
                     case "done" -> o.stage() == Stage.SHIPPED || o.stage() == Stage.CANCELLED;
                     default -> o.stage() != Stage.SHIPPED && o.stage() != Stage.CANCELLED;
                 })

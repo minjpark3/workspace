@@ -61,7 +61,7 @@ public class PrintingHome implements HomeProvider {
             switch (o.stage()) {
                 case AWAITING_PAYMENT -> {
                     long waited = ChronoUnit.DAYS.between(o.createdAt().atZoneSameInstant(props.zoneId()).toLocalDate(), today());
-                    out.add(new Task(Area.THREE_D, u, who + " 입금 확인", won(o.total()) + " · " + waited + "일째 대기" + due,
+                    out.add(new Task(Area.THREE_D, u, who + " 입금 확인", won(o.total()) + " · " + (waited == 0 ? "오늘 들어옴" : waited + "일째 대기") + due,
                             List.of(new Action("입금 확인", "order.pay", String.valueOf(o.id()))), link));
                 }
                 case MADE -> out.add(new Task(Area.THREE_D, u, who + " 발송", items(o) + due,

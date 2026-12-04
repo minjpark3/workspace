@@ -3,6 +3,7 @@ package com.mjos.printing;
 import com.mjos.core.BusinessException;
 import com.mjos.core.Notifier;
 import com.mjos.core.Reasons;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,14 +24,14 @@ public class StockService {
     /** 필라멘트 재고: 총량(g)을 스풀 단위로 나눠 보여준다. "새 스풀 N개 + 쓰는 중 약 Xg" */
     public record FilamentStock(long id, String material, String colorName, String hex, int spoolG, int minSpools,
                                 long totalG) {
-        public long spools() { return Math.max(0, totalG) / spoolG; }
-        public long openG() { return Math.max(0, totalG) % spoolG; }
-        public boolean low() { return spools() < minSpools; }
-        public String name() { return material + " " + colorName; }
+        @JsonProperty public long spools() { return Math.max(0, totalG) / spoolG; }
+        @JsonProperty public long openG() { return Math.max(0, totalG) % spoolG; }
+        @JsonProperty public boolean low() { return spools() < minSpools; }
+        @JsonProperty public String name() { return material + " " + colorName; }
     }
 
     public record PartStock(long id, String name, int minQty, long qty) {
-        public boolean low() { return qty < minQty; }
+        @JsonProperty public boolean low() { return qty < minQty; }
     }
 
     public record Move(long id, String itemType, long itemId, String itemName, String unit, int delta, String reason,

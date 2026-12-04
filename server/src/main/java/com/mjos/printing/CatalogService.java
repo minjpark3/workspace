@@ -125,6 +125,13 @@ public class CatalogService {
                 .optional().orElseThrow(() -> new BusinessException("상품이 없어요"));
     }
 
+    /** 숨긴 것까지 포함한 모든 색: 예전 주문의 색 견본을 그리기 위해 */
+    public record ColorRef(long id, String name, String hex, boolean hidden) {}
+
+    public List<ColorRef> allColors() {
+        return jdbc.sql("select id, material || ' ' || color_name as name, hex, hidden from filaments order by id").query(ColorRef.class).list();
+    }
+
     List<ProductPart> productParts(long productId) {
         return jdbc.sql("select pp.part_id, p.name as part_name, pp.qty from product_parts pp join parts p on p.id = pp.part_id where pp.product_id = ? order by p.id")
                 .param(productId).query(ProductPart.class).list();
