@@ -6,467 +6,459 @@
 <title>MJ OS 주문 시안</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
-/* VOICE everyday 작업 도구: 휴대폰 한 손으로 빠르게, 숫자와 다음 행동이 먼저
-   IDEA 공방 작업대 옆에 붙여 둔 주문 전표 + 필라멘트 스풀 선반. 색상은 실제 필라멘트 색 견본으로
-   PICTURE 실제로 눌러지는 휴대폰 앱(홈/주문/출력/재고) 그 자체
-   COLOUR 흰 바탕, 먹색 글자, 작업 파랑 #2747f5 하나, 상태색(입금 주황, 완료 초록, 경고 빨강), 필라멘트 견본색
-   TYPE Noto Sans KR 800 숫자·제목 + 400/500 본문
-   LAYOUT 노트북: 왼쪽 짧은 설명과 화면 목록, 오른쪽 휴대폰 프레임. 폰: 설명 위 한 줄, 앱이 화면 전체 */
-:root{color-scheme:light dark;--bg:light-dark(#f2f3f7,#0c0e14);--app:light-dark(#ffffff,#14171f);--card:light-dark(#f5f6fa,#1c2030);--ink:light-dark(#101219,#eef0f6);--mute:light-dark(#646a7a,#9aa1b5);--line:light-dark(#e3e5ec,#2a2f42);--acc:#2747f5;--acc2:light-dark(#2747f5,#7d93ff);--pay:#e8710a;--ok:light-dark(#11804a,#3ccf86);--bad:#d92d2d}
+/* VOICE everyday 작업 도구: 한 손, 엄지, 다음 행동 하나가 크게
+   IDEA 작업대 옆 전표함: 급한 전표가 맨 위로, 전표마다 처리 도장(버튼) 하나
+   PICTURE 실제로 눌러지는 휴대폰 앱. 화면 아래 고정 버튼줄이 항상 다음 행동
+   COLOUR 흰 바탕, 먹색, 작업 파랑 #2747f5 하나. 급함=빨강 #d92d2d, 곧=주황 #e8710a, 끝남=초록
+   TYPE Noto Sans KR 800 제목·숫자 + 400/500 본문
+   LAYOUT 폰: 머리줄 · 내용 · 고정 버튼줄 · 탭. PC: 왼쪽 메뉴, 목록|상세 두 칸 */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#0c0e14);--app:light-dark(#ffffff,#14171f);--card:light-dark(#f4f5f9,#1c2030);--ink:light-dark(#101219,#eef0f6);--mute:light-dark(#62687a,#9aa1b5);--line:light-dark(#e2e4ec,#2a2f42);--acc:#2747f5;--acc2:light-dark(#2747f5,#7d93ff);--red:#d92d2d;--ora:#e8710a;--ok:light-dark(#11804a,#3ccf86)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit}
-.page{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:48px;max-width:1080px;margin:0 auto;padding:40px max(4vw,16px);align-items:start}
-.intro h1{font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
-.intro p{color:var(--mute);max-width:52ch;margin:0 0 14px}
-.intro ol{padding-left:20px;margin:0 0 16px}
-.intro li{margin:6px 0}
-.intro li b{color:var(--ink)}
-.note{font-size:13px;color:var(--mute)}
-.phone{width:390px;height:800px;background:var(--app);border-radius:44px;box-shadow:0 0 0 10px light-dark(#16181f,#000),0 30px 60px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;position:sticky;top:30px;margin:10px}
-.sbar{display:flex;justify-content:space-between;padding:14px 28px 4px;font-size:14px;font-weight:700}
-#screen{flex:1;overflow-y:auto;padding:4px 18px 18px;position:relative}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:6px 6px 18px;background:var(--app)}
-.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mute);padding:6px 0;min-height:48px;cursor:pointer}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.page{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px);display:grid;gap:14px;justify-items:center}
+.intro{width:100%;max-width:820px;text-align:center}
+.intro h1{font-size:clamp(26px,4vw,36px);margin:0 0 4px;letter-spacing:-.02em;font-weight:800}
+.intro p{color:var(--mute);margin:0 0 10px;font-size:14px}
+.switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--app)}
+.switch button{border:0;background:none;border-radius:999px;padding:7px 16px;font-size:14px;min-height:36px}
+.switch button.on{background:var(--ink);color:var(--app)}
+.phone{width:390px;height:820px;background:var(--app);border-radius:44px;box-shadow:0 0 0 10px light-dark(#16181f,#000),0 30px 60px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;position:relative}
+#main{flex:1;display:flex;flex-direction:column;min-height:0}
+#screen{flex:1;overflow-y:auto;padding:0 18px 18px}
+#bar:empty{display:none}
+#bar{padding:10px 14px;border-top:1px solid var(--line);background:var(--app);display:flex;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:4px 6px 16px;background:var(--app)}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:12px;color:var(--mute);min-height:50px;position:relative}
 .tabs button.on{color:var(--acc2);font-weight:700}
 .tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:860px){.page{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}.intro ol,.intro .hide-s{display:none}.phone{width:100%;max-width:430px;margin:0 auto;height:min(820px,calc(100svh - 120px));border-radius:28px;box-shadow:0 0 0 1px var(--line)}.sbar{display:none}}
-h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:10px 0 14px}
-h3{font-size:15px;margin:20px 0 8px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
-h3 small{font-weight:400;color:var(--mute);font-size:13px}
-.hero{background:var(--acc);color:#fff;border-radius:18px;padding:16px 18px}
-.hero span{font-size:13px;opacity:.85}
-.hero b{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-.hero small{opacity:.85}
-.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.tile{background:var(--card);border:0;border-radius:14px;padding:12px;text-align:left;cursor:pointer;min-height:76px}
-.tile b{display:block;font-size:26px;font-weight:800;line-height:1.1}
-.tile span{font-size:13px;color:var(--mute)}
-.tile.warn b{color:var(--pay)}.tile.bad b{color:var(--bad)}
-.big{width:100%;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;min-height:52px;margin-top:14px;cursor:pointer}
-.big.out{background:var(--bad)}
-.big.ghost{background:var(--card);color:var(--ink)}
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;border:0;width:100%;text-align:left}
-.row .main{flex:1}
-.row .t{font-weight:700}
-.row .s{font-size:13px;color:var(--mute)}
-.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--line)}
-.p-pay{background:color-mix(in srgb,var(--pay) 18%,transparent);color:var(--pay)}
-.p-new{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc2)}
-.p-make{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc2)}
-.p-done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.p-ship{background:var(--line);color:var(--mute)}
-.p-bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
-.seg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
-.seg button{flex:none;border:1px solid var(--line);background:var(--app);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:38px}
-.seg button.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
-.sw{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.field{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mute)}
-.field input,.field select{font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--app);color:var(--ink);width:100%}
+.tabs .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 5px;line-height:17px}
+.hdr{position:sticky;top:0;background:var(--app);z-index:2;display:flex;align-items:center;gap:6px;padding:12px 0 8px;margin-bottom:4px}
+.hdr h2{font-size:22px;font-weight:800;margin:0;flex:1;letter-spacing:-.02em}
+.hdr .bk{border:0;background:none;width:44px;height:44px;margin-left:-10px;font-size:28px;color:var(--acc2);display:grid;place-items:center}
+.hdr .side{border:1px solid var(--line);background:var(--app);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px}
+h3{font-size:14px;margin:18px 0 8px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.btn{flex:1;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;min-height:52px}
+.btn.sec{background:var(--card);color:var(--ink);flex:0 0 auto;padding:0 18px}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+.sm{border:1px solid var(--line);background:var(--app);border-radius:10px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.sm.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.sm.red{color:var(--red)}
+.task{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--card);margin-bottom:8px;border-left:4px solid transparent}
+.task.r{border-left-color:var(--red)}.task.o{border-left-color:var(--ora)}
+.task .m{flex:1}
+.task .t{font-weight:700;line-height:1.35}
+.task .s{font-size:13px;color:var(--mute)}
+.task .s b{color:var(--red)}
+.task .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.done{text-align:center;color:var(--mute);padding:28px 0}
+.sales{display:flex;justify-content:space-between;align-items:baseline;background:var(--acc);color:#fff;border-radius:16px;padding:14px 16px;margin:4px 0}
+.sales b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sales span{font-size:13px;opacity:.85}
+.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.p-pay{background:color-mix(in srgb,var(--ora) 16%,transparent);color:var(--ora)}
+.p-new,.p-make{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2)}
+.p-done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.p-red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.sw{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);display:inline-block}
+.sws{display:inline-flex;gap:3px;align-items:center;flex:none}
+.more{font-size:11px;font-weight:700;background:var(--line);border-radius:999px;padding:0 6px;line-height:18px}
+.search{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1px solid var(--line);background:var(--app);border-radius:10px;padding:8px 11px;font-size:14px;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}
-.chips button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--app));color:var(--acc2);font-weight:700}
-.item{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
-.stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--app)}
-.stepper button{border:0;background:none;width:40px;height:38px;font-size:20px;cursor:pointer}
-.stepper span{min-width:30px;text-align:center;font-weight:700}
-.engrave{font-size:20px;font-weight:800;letter-spacing:.02em;background:color-mix(in srgb,var(--pay) 14%,var(--app));border-radius:8px;padding:2px 8px;display:inline-block;margin-top:4px}
-.back{border:0;background:none;color:var(--acc2);font-size:15px;padding:8px 0;cursor:pointer;min-height:40px}
-.sum{display:flex;justify-content:space-between;font-size:15px;padding:4px 0}
-.sum.total{font-size:20px;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
-.printer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.printer button{border:1.5px solid var(--line);background:var(--app);border-radius:14px;padding:12px 6px;cursor:pointer;min-height:70px}
-.printer button b{display:block;font-size:18px}
-.printer button span{font-size:12px;color:var(--mute)}
-.printer button.on{border-color:var(--acc);color:var(--acc2)}
-.printer button:disabled{opacity:.45;cursor:default}
-.check{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
-.on>.check,.check.on{background:var(--acc);border-color:var(--acc)}
-.spool{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
-.spool .n{font-size:28px;font-weight:800;line-height:1;text-align:right}
-.spool .n small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--ink);opacity:.55}
-.mini{border:1px solid var(--line);background:var(--app);border-radius:10px;padding:6px 10px;font-size:14px;cursor:pointer;min-height:38px;white-space:nowrap}
-.mini.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.mini.bad{color:var(--bad)}
-.toast{position:absolute;left:18px;right:18px;bottom:12px;background:var(--ink);color:var(--app);border-radius:12px;padding:11px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
-.toast.show{opacity:1;transform:none;pointer-events:auto}
-.toast{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.toast button{border:0;background:none;color:#8fa2ff;font-weight:700;font-size:14px;cursor:pointer;min-height:32px;padding:0 4px;flex:none}
-.inout{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
-.inout button{border:1.5px solid var(--line);background:var(--app);border-radius:12px;min-height:46px;font-weight:700;cursor:pointer}
-.inout button.on.in{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--app))}
-.inout button.on.out{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--app))}
+.chip{border:1px solid var(--line);background:var(--app);border-radius:999px;padding:0 13px;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--app);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px 12px 12px 14px;margin-bottom:8px;border-left:4px solid transparent}
+.row.r{border-left-color:var(--red)}.row.o{border-left-color:var(--ora)}
+.row.sel{outline:2px solid var(--acc)}
+.row .m{flex:1}.row .t{font-weight:700}.row .s{font-size:13px;color:var(--mute)}
+.steps{display:flex;align-items:center;margin:6px 0 14px}
+.steps .st{display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--mute);flex:none;width:44px}
+.steps .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--app)}
+.steps .st.on{color:var(--ink);font-weight:700}.steps .st.on .dot{background:var(--acc);border-color:var(--acc)}
+.steps .st.cur .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+.steps .ln{flex:1;height:2px;background:var(--line);margin-bottom:18px}.steps .ln.on{background:var(--acc)}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
+.engrave{display:inline-block;margin-top:6px;font-weight:800;font-size:18px;background:color-mix(in srgb,var(--ora) 14%,var(--app));border-radius:8px;padding:1px 8px}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:10px 2px}
+.prog{display:flex;gap:4px;margin:2px 0 10px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--acc)}
+.prod{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:left}
+.prod .m{flex:1}.prod .t{font-weight:700}.prod .s{font-size:13px;color:var(--mute)}
+.prod.on{outline:2px solid var(--acc)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--app)}
+.stepper button{border:0;background:none;width:38px;height:36px;font-size:20px}
+.stepper span{min-width:28px;text-align:center;font-weight:800}
+.colorbtn{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);background:var(--app);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px}
+.lnk{border:0;background:none;color:var(--acc2);font-size:14px;padding:6px 0;min-height:36px}
+.in{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--app);color:var(--ink)}
+.lbl{font-size:13px;color:var(--mute);margin:12px 0 6px;display:block}
+.stock{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:left}
+.stock .m{flex:1}.stock .n{font-size:26px;font-weight:800;text-align:right;line-height:1}.stock .n small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.stock.low{box-shadow:inset 4px 0 0 var(--red)}
+.big{font-size:48px;font-weight:800;line-height:1;letter-spacing:-.02em}
 .hist{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.hist .d{font-weight:800;min-width:64px;text-align:right;white-space:nowrap}
-.hist .d.plus{color:var(--ok)}.hist .d.minus{color:var(--bad)}
-.hist.undone{opacity:.45;text-decoration:line-through}
-.bignum{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-.pchead{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.pcg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
-.pcg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
-.pcg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
-.pane{background:var(--app);border:1px solid var(--line);border-radius:16px;padding:6px 20px 20px;position:sticky;top:0}
-.row.sel{outline:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
-body.pc .page{grid-template-columns:minmax(0,1fr);max-width:1320px;gap:14px;padding-top:24px}
-body.pc .intro ol{display:none}
-body.pc .intro h1{font-size:32px;margin-bottom:6px}
-body.pc .phone{width:100%;max-width:1280px;height:780px;border-radius:14px;flex-direction:row;box-shadow:0 0 0 1px var(--line),0 24px 50px rgba(0,0,0,.14);margin:0;position:relative;top:0}
-body.pc .sbar{display:none}
-body.pc .tabs{order:-1;display:flex;flex-direction:column;gap:4px;width:210px;flex:none;border-top:0;border-right:1px solid var(--line);padding:22px 12px;background:var(--card)}
-body.pc .tabs::before{content:"MJ OS";font-weight:800;font-size:20px;padding:0 12px 16px;letter-spacing:-.02em}
-body.pc .tabs button{display:flex;align-items:center;gap:12px;font-size:15px;padding:0 14px;border-radius:10px;min-height:46px}
-body.pc .tabs button.on{background:var(--app);box-shadow:0 1px 0 var(--line)}
-body.pc #screen{padding:22px 32px 32px}
-body.pc .todo{grid-template-columns:repeat(4,minmax(0,1fr))}
-body.pc .shade{position:fixed}
-body.pc .sheet{max-width:520px;margin:0 auto;border-radius:20px}
-body.pc .shade{align-items:center}
-body.pc .toast{left:auto;right:24px;width:360px}
-body.pc #screen>.back+h2,body.pc #screen>.back~*{max-width:640px}
-@media(max-width:860px){body.pc .tabs{width:72px}body.pc .tabs::before{display:none}body.pc .tabs button{font-size:0;justify-content:center}.pcg,.pcg2,.pcg3{grid-template-columns:minmax(0,1fr)}}
-.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:20}
-.sheet{background:var(--app);width:100%;border-radius:20px 20px 0 0;padding:18px 18px 22px;max-height:80%;overflow-y:auto}
-.sheet h3{margin:0 0 6px;font-size:18px}
-.sheet .why{font-size:13px;color:var(--mute);margin-bottom:10px}
-.keep{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
-.keep b{display:block;margin-bottom:2px}
+.hist .m{flex:1}.hist .s{font-size:12px;color:var(--mute)}
+.hist .d{font-weight:800;white-space:nowrap}.hist .d.p{color:var(--ok)}.hist .d.n{color:var(--red)}
+.hist.x{opacity:.45}.hist.x .d{text-decoration:line-through}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;background:var(--app)}
+.on>.chk{background:var(--acc);border-color:var(--acc)}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;z-index:30}
+.sheet{background:var(--app);width:100%;border-radius:22px 22px 0 0;padding:8px 18px 20px;max-height:86%;overflow-y:auto}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h4{font-size:19px;margin:0 0 10px;font-weight:800}
+.sheet .note{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.keep{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0}
+.keep b{display:block}
+.prn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prn button{border:1.5px solid var(--line);background:var(--app);border-radius:14px;min-height:62px}
+.prn button b{display:block;font-size:17px}.prn button span{font-size:12px;color:var(--mute)}
+.prn button.on{border-color:var(--acc);color:var(--acc2)}.prn button:disabled{opacity:.4;cursor:default}
 .gin{display:flex;align-items:center;gap:8px;margin:6px 0}
-.gin input{width:90px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--app);color:var(--ink);text-align:right}
-.empty{color:var(--mute);text-align:center;padding:24px 0;font-size:14px}
+.gin input{width:96px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--app);color:var(--ink);text-align:right}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cgrid button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--app);border-radius:12px;min-height:44px;padding:0 10px;font-size:14px;text-align:left}
+.cgrid button.on{border-color:var(--acc);font-weight:700}
+.cgrid button .sw{width:22px;height:22px}
+.toast{position:absolute;left:14px;right:14px;bottom:132px;background:var(--ink);color:var(--app);border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:40;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast button{border:0;background:none;color:#8fa2ff;font-weight:700;padding:0}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.pcg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.pane{border:1px solid var(--line);border-radius:16px;padding:0 18px 16px;position:sticky;top:64px;background:var(--app)}
+.pane .hdr{position:static}
+body.pc .phone{width:100%;max-width:1280px;height:800px;border-radius:14px;flex-direction:row;box-shadow:0 0 0 1px var(--line),0 24px 50px rgba(0,0,0,.14)}
+body.pc .tabs{order:-1;display:flex;flex-direction:column;gap:4px;width:210px;flex:none;border-top:0;border-right:1px solid var(--line);padding:22px 12px;background:var(--card)}
+body.pc .tabs::before{content:"MJ OS";font-weight:800;font-size:20px;padding:0 12px 14px}
+body.pc .tabs button{display:flex;align-items:center;gap:12px;font-size:15px;padding:0 14px;border-radius:10px;min-height:46px}
+body.pc .tabs button.on{background:var(--app)}
+body.pc .tabs .badge{position:static;margin-left:auto}
+body.pc #screen{padding:0 32px 24px}
+body.pc #bar{padding:12px 32px;justify-content:flex-end}
+body.pc #bar .btn{flex:0 0 auto;min-width:220px;padding:0 24px}
+body.pc .shade{align-items:center;justify-content:center}
+body.pc .sheet{max-width:480px;border-radius:20px}
+body.pc .toast{left:auto;right:24px;width:380px;bottom:84px}
+body.pc .narrow{max-width:620px}
+@media(max-width:860px){.phone{width:100%;max-width:430px;height:min(820px,calc(100svh - 110px));border-radius:26px;box-shadow:0 0 0 1px var(--line)}body.pc .tabs{width:68px}body.pc .tabs::before{display:none}body.pc .tabs button{font-size:0;justify-content:center}.pcg{grid-template-columns:minmax(0,1fr)!important}.pane{position:static}}
 </style>
 </head>
 <body>
 <div class="page">
   <div class="intro">
-    <h1>3D 주문·재고 시안</h1>
-    <p>휴대폰 화면은 실제로 눌러져요. 아래 순서대로 한 바퀴 돌려보세요.</p>
-    <div class="seg" style="margin-bottom:16px"><button data-layout="phone" class="on">휴대폰 화면</button><button data-layout="pc">PC 화면</button></div>
-    <ol>
-      <li><b>주문 입력:</b> 홈의 "주문 입력" → 채널 DM → 상품·수량·색상·각인 → 저장 (입금 대기로 들어가요)</li>
-      <li><b>입금 확인:</b> 주문 탭 → 방금 주문 → 입금 확인</li>
-      <li><b>출력:</b> 출력 탭 → 프린터 선택 → 올릴 품목 체크 → 출력 시작 → 완료 (필라멘트가 빠져요)</li>
-      <li><b>발송:</b> 주문 → 택배사·송장 입력 → 발송 완료</li>
-      <li><b>재고:</b> 재고 탭에서 스풀 개수와 부족 표시 확인, 입고</li>
-    </ol>
-    <p class="note">상품·주문·재고는 모두 예시예요. 새로고침하면 처음 상태로 돌아가요. 고칠 곳은 화면 이름과 함께 말씀해 주세요.</p>
+    <h1>3D 주문·재고 시안 v2</h1>
+    <p>실제로 눌러지는 시안이에요. 예시 데이터라 새로고침하면 처음으로 돌아가요.</p>
+    <div class="switch"><button data-a="layout" data-v="phone" class="on">휴대폰</button><button data-a="layout" data-v="pc">PC</button></div>
   </div>
   <div class="phone">
-    <div class="sbar"><span>9:41</span><span>MJ OS</span></div>
-    <div id="screen"></div>
-    <div class="toast" id="toast"></div>
-    <div id="sheet"></div>
+    <div id="main"><div id="screen"></div><div id="bar"></div></div>
     <nav class="tabs" id="tabs"></nav>
+    <div id="sheet"></div>
+    <div class="toast" id="toast"></div>
   </div>
 </div>
 <script>
 {
-const won=n=>n.toLocaleString('ko-KR')+'원';
+// ---------------------------------------------------------------- 도우미
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const dPlus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
 const md=d=>d?`${d.getMonth()+1}/${d.getDate()}`:'';
-const dday=d=>{if(!d)return'';const n=Math.round((d-today)/864e5);return n<0?`${-n}일 지남`:n===0?'오늘':`D-${n}`};
+const days=d=>Math.round((d-today)/864e5);
+const dday=d=>{const n=days(d);return n<0?`${-n}일 지남`:n===0?'오늘':`D-${n}`};
+const PC=()=>document.body.classList.contains('pc');
 
+// ---------------------------------------------------------------- 예시 데이터
 const P=[{id:1,name:'붕어빵 클리커',price:12000,g:18,parts:{sw:1,ring:1,box:1}},{id:2,name:'이름 각인 키링',price:9000,g:9,parts:{ring:1,box:1}},{id:3,name:'미니 자석 화분',price:15000,g:45,parts:{mag:2,box:1}},{id:4,name:'고양이 폰거치대',price:13000,g:38,parts:{box:1}}];
-const F=[{id:'brown',name:'PLA 갈색',hex:'#8a5a33',spools:1,openG:420,min:2},{id:'white',name:'PLA 흰색',hex:'#f4f4f2',spools:3,openG:860,min:2},{id:'black',name:'PETG 검정',hex:'#1d1d1f',spools:2,openG:300,min:1},{id:'pink',name:'PLA 파스텔 핑크',hex:'#f2b8c6',spools:0,openG:610,min:1},{id:'white2',name:'PLA 아이보리',hex:'#efe6cf',spools:2,openG:500,min:1},{id:'grey',name:'PLA 회색',hex:'#8b8f98',spools:1,openG:700,min:1}];
-const PARTS=[{id:'sw',name:'클리커 스위치',qty:15,min:20},{id:'ring',name:'키링 고리',qty:48,min:30},{id:'mag',name:'자석 6mm',qty:40,min:20},{id:'box',name:'포장 박스 S',qty:22,min:20}];
+const F=[{id:'brown',name:'PLA 갈색',hex:'#8a5a33',spools:3,openG:420,min:2},{id:'white',name:'PLA 흰색',hex:'#f4f4f2',spools:3,openG:740,min:2},{id:'black',name:'PETG 검정',hex:'#1d1d1f',spools:2,openG:300,min:1},{id:'pink',name:'PLA 파스텔 핑크',hex:'#f2b8c6',spools:0,openG:610,min:1},{id:'ivory',name:'PLA 아이보리',hex:'#efe6cf',spools:2,openG:500,min:1},{id:'grey',name:'PLA 회색',hex:'#8b8f98',spools:1,openG:700,min:1}];
+const PARTS=[{id:'sw',name:'클리커 스위치',qty:12,min:20},{id:'ring',name:'키링 고리',qty:48,min:30},{id:'mag',name:'자석 6mm',qty:40,min:20},{id:'box',name:'포장 박스 S',qty:22,min:20}];
 const CH={dm:'인스타 DM',friend:'지인',ss:'스마트스토어',idus:'아이디어스'};
 const CARRIERS=['CJ대한통운','우체국','한진','롯데','편의점 택배'];
+const R={cancel:['고객 변심','입금 안 됨','재료·부자재 부족','제작 불가 (모델·사이즈)','중복 입력','기타'],out:['출력 실패','파손·불량','샘플·개인 사용','실사 보정 (세어보니 다름)'],undo:['잘못 입력 (항목 착오)','수량 착오','중복 입력','기타'],fail:['노즐 막힘·압출 불량','베드 안착 불량','스파게티·지지대','필라멘트 엉킴·끊김','정전·기기 오류','기타']};
 let seq=105;
 const O=[
  {id:104,ch:'dm',who:'@hana.studio',paid:false,created:dPlus(-4),due:dPlus(3),items:[{pid:2,qty:3,colors:['pink','white'],eng:'HANA',st:'wait'},{pid:1,qty:1,colors:['brown'],eng:'',st:'wait'}]},
- {id:103,ch:'friend',who:'민수',paid:false,created:dPlus(-1),due:null,items:[{pid:4,qty:1,colors:['white','black','pink','brown','white2','grey'],eng:'',st:'wait'}]},
- {id:102,ch:'ss',who:'김**',paid:true,created:dPlus(-2),due:dPlus(1),items:[{pid:1,qty:10,colors:['brown'],eng:'',st:'wait'}]},
+ {id:103,ch:'friend',who:'민수',paid:false,created:dPlus(-1),due:null,items:[{pid:4,qty:1,colors:['white','black','pink','brown','ivory','grey'],eng:'',st:'wait'}]},
+ {id:102,ch:'ss',who:'김**',paid:true,created:dPlus(-2),due:dPlus(0),items:[{pid:1,qty:10,colors:['brown'],eng:'',st:'wait'}]},
  {id:101,ch:'idus',who:'이**',paid:true,created:dPlus(-3),due:dPlus(2),items:[{pid:3,qty:2,colors:['black'],eng:'',st:'run'},{pid:2,qty:2,colors:['white'],eng:'SORA',st:'done'}]},
- {id:100,ch:'dm',who:'@yeon_j',paid:true,created:dPlus(-6),due:null,ship:{c:'CJ대한통운',no:'6123 4512 0087'},items:[{pid:2,qty:1,colors:['white'],eng:'JIN',st:'done'}]}
+ {id:99,ch:'dm',who:'@yeon_j',paid:true,created:dPlus(-5),due:dPlus(1),items:[{pid:2,qty:2,colors:['ivory'],eng:'JIN',st:'done'}]},
+ {id:98,ch:'friend',who:'지은',paid:true,created:dPlus(-9),due:null,ship:{c:'CJ대한통운',no:'6123 4512 0087'},items:[{pid:3,qty:1,colors:['white'],eng:'',st:'done'}]}
 ];
 const J=[{id:1,printer:'X2D',colors:['black'],items:[[101,0]],state:'run',use:{black:96}}];
 const PAST_SALES=968000,PAST_N=17;
-const prod=id=>P.find(p=>p.id===id),fil=id=>F.find(f=>f.id===id);
-const total=o=>o.items.reduce((s,i)=>s+prod(i.pid).price*i.qty,0);
-const status=o=>{if(o.cancel)return['취소','p-bad'];if(!o.paid)return['입금 대기','p-pay'];if(o.ship)return['발송 완료','p-ship'];
- if(o.items.every(i=>i.st==='done'))return['제작 완료','p-done'];if(o.items.some(i=>i.st!=='wait'))return['제작 중','p-make'];return['접수','p-new']};
-const itemsText=o=>o.items.map(i=>`${prod(i.pid).name} ×${i.qty}`).join(', ');
-// 색 견본: 4개까지 보여주고 나머지는 +N
-const sws=(ids,size=18)=>`<span style="display:inline-flex;align-items:center;gap:3px;flex:none">${ids.slice(0,4).map(id=>`<span class="sw" style="width:${size}px;height:${size}px;background:${fil(id).hex}"></span>`).join('')}${ids.length>4?`<span class="pill" style="font-size:11px;padding:1px 6px">+${ids.length-4}</span>`:''}</span>`;
-const colorNames=ids=>ids.length<=2?ids.map(id=>fil(id).name).join(' + '):`${fil(ids[0]).name} 외 ${ids.length-1}색`;
+const prod=id=>P.find(p=>p.id===id),fil=id=>F.find(f=>f.id===id),part=id=>PARTS.find(p=>p.id===id);
 const VF=()=>F.filter(f=>!f.hidden),VPa=()=>PARTS.filter(p=>!p.hidden),VPr=()=>P.filter(p=>!p.hidden);
-const lowF=()=>VF().filter(f=>f.spools<f.min),lowP=()=>VPa().filter(p=>p.qty<p.min);
-// 재고 변동 기록: 모든 증감(입고·빼기·출력 차감)이 남고, 되돌리기는 기록을 지우지 않고 반대로 한 번 더 기록한다
+const total=o=>o.items.reduce((s,i)=>s+prod(i.pid).price*i.qty,0);
+const findO=id=>O.find(o=>o.id===+id);
+const isLow=(k,x)=>k==='F'?x.spools<x.min:x.qty<x.min;
+
+// 상태: 0 입금 대기 · 1 접수 · 2 제작 중 · 3 제작 완료 · 4 발송 완료
+function stage(o){if(o.cancel)return -1;if(!o.paid)return 0;if(o.ship)return 4;if(o.items.every(i=>i.st==='done'))return 3;if(o.items.some(i=>i.st!=='wait'))return 2;return 1}
+const ST=[['입금 대기','p-pay'],['접수','p-new'],['제작 중','p-make'],['제작 완료','p-done'],['발송 완료','']];
+const pill=o=>{const s=stage(o);return s<0?'<span class="pill p-red">취소</span>':`<span class="pill ${ST[s][1]}">${ST[s][0]}</span>`};
+function urg(o){const s=stage(o);if(s<0||s===4)return'';if(o.due&&days(o.due)<=0)return'r';if(s===0&&days(o.created)<=-3)return'o';if(o.due&&days(o.due)<=1)return'o';return''}
+function next(o){const s=stage(o);if(s===0)return['입금 확인','paid'];if(s===1||(s===2&&o.items.some(i=>i.st==='wait')))return['출력하러 가기','goPrint'];if(s===2)return['출력 중이에요',null];if(s===3)return['송장 입력','ship'];return null}
+const sws=(ids,sz=18)=>`<span class="sws">${ids.slice(0,4).map(id=>`<span class="sw" style="width:${sz}px;height:${sz}px;background:${fil(id).hex}"></span>`).join('')}${ids.length>4?`<span class="more">+${ids.length-4}</span>`:''}</span>`;
+const cname=ids=>ids.length<=2?ids.map(id=>fil(id).name).join(' + '):`${fil(ids[0]).name} 외 ${ids.length-1}색`;
+const itemsText=o=>o.items.map(i=>`${prod(i.pid).name} ×${i.qty}`).join(', ');
+
+// 재고 기록 (되돌리기는 지우지 않고 반대로 한 번 더)
 let mseq=1;const M=[];
-const stockOf=key=>{const[k,id]=key.split(':');return k==='F'?fil(id):PARTS.find(p=>p.id===id)};
-function applyRaw(key,delta,unit){const x=stockOf(key);
- if(key[0]==='P'){x.qty+=delta;return}
- if(unit==='spool'){x.spools+=delta;return}
- x.openG+=delta;while(x.openG<0&&x.spools>0){x.spools--;x.openG+=1000}while(x.openG>1000){x.spools++;x.openG-=1000}if(x.openG<0)x.openG=0}
-function move(key,delta,unit,reason,daysAgo=0,auto=false){applyRaw(key,delta,unit);const m={id:mseq++,key,delta,unit,reason,at:dPlus(-daysAgo),undone:false,auto};M.unshift(m);return m}
-function undo(mid,why){const m=M.find(x=>x.id===mid);if(!m||m.undone||m.auto)return;applyRaw(m.key,-m.delta,m.unit);m.undone=true;m.undoReason=why}
-const unitTxt=(key,u)=>key[0]==='P'?'개':u==='spool'?'스풀':'g';
-const fmtD=(m)=>`${m.delta>0?'+':'−'}${Math.abs(m.delta).toLocaleString()}${unitTxt(m.key,m.unit)}`;
-// 예시 기록
-move('F:brown',2,'spool','입고',5);move('P:sw',-3,'part','파손·불량',2);move('F:white',-120,'g','출력 실패',1);
+const stockOf=key=>{const[k,id]=key.split(':');return k==='F'?fil(id):part(id)};
+function applyRaw(key,d,unit){const x=stockOf(key);if(key[0]==='P'){x.qty+=d;return}if(unit==='spool'){x.spools+=d;return}
+ x.openG+=d;while(x.openG<0&&x.spools>0){x.spools--;x.openG+=1000}while(x.openG>1000){x.spools++;x.openG-=1000}if(x.openG<0)x.openG=0}
+function move(key,d,unit,why,auto=false,ago=0){applyRaw(key,d,unit);const m={id:mseq++,key,d,unit,why,auto,at:dPlus(-ago),undone:null};M.unshift(m);return m}
+const fmtD=m=>`${m.d>0?'+':'−'}${Math.abs(m.d).toLocaleString()}${m.key[0]==='P'?'개':m.unit==='spool'?'스풀':'g'}`;
+move('P:sw',-3,'part','파손·불량',false,2);move('F:white',-120,'g','출력 실패',false,1);
+const lows=()=>[...VF().filter(f=>isLow('F',f)).map(f=>['F:'+f.id,f]),...VPa().filter(p=>isLow('P',p)).map(p=>['P:'+p.id,p])];
 
-let view={tab:'home'},draft=null,ui={};
-const $s=document.getElementById('screen');
-let tt;function toast(m,undoId){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(m)}</span>${undoId?`<button data-undo="${undoId}">되돌리기</button>`:''}`;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),undoId?5000:2200)}
-function go(v){view=v;render();$s.scrollTop=0}
+// ---------------------------------------------------------------- 상태
+let view={t:'home'},draft=null,sel=new Set(),sheet=null,q='',filter='all';
+const $=id=>document.getElementById(id);
+let tt;function toast(m,undoId){$('toast').innerHTML=`<span>${esc(m)}</span>${undoId?`<button data-a="undoSheet" data-v="${undoId}">되돌리기</button>`:''}`;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),undoId?5000:2200)}
+const hdr=(title,back,side='')=>`<div class="hdr">${back?`<button class="bk" data-a="go" data-v="${back}" aria-label="뒤로">‹</button>`:''}<h2>${title}</h2>${side}</div>`;
 
-const ICON={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
-function tabs(){const L={home:'홈',orders:'주문',print:'출력',stock:'재고'};document.getElementById('tabs').innerHTML=Object.keys(L).map(k=>`<button data-tab="${k}" class="${view.tab===k||(k==='stock'&&(view.tab==='stockItem'||view.tab==='form'))||(k==='orders'&&view.tab==='detail')?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${L[k]}</button>`).join('')}
-
-const PC=()=>document.body.classList.contains('pc');
-const orderRow=(o,selected)=>{const[s,c]=status(o);const cols=[...new Set(o.items.flatMap(i=>i.colors))];return`<button class="row ${selected?'sel':''}" data-open="${o.id}"><div class="main"><div class="t">${esc(o.who)} <span class="s">· ${CH[o.ch]}</span></div><div class="s">${esc(itemsText(o))}</div><div class="s" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${sws(cols,14)}${won(total(o))}${o.due?` · 납기 ${md(o.due)} (${dday(o.due)})`:''}</div></div><span class="pill ${c}">${s}</span></button>`};
-const jobCard=j=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:center"><b>${j.printer} 출력 중</b>${sws(j.colors)}</div>
-  <div class="s" style="color:var(--mute);font-size:13px;margin:4px 0 0">사용 예정 ${Object.entries(j.use).map(([c,g])=>`${fil(c).name} ${g}g`).join(' · ')}</div><div class="s" style="color:var(--mute);font-size:13px;margin:2px 0 8px">${j.items.map(([a,b])=>{const it=O.find(o=>o.id==a).items[b];return`#${a} ${prod(it.pid).name}×${it.qty}`}).join(' · ')}</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini pri" data-done="${j.id}">출력 완료</button><button class="mini bad" data-fail="${j.id}">실패</button><button class="mini" data-cjob="${j.id}">출력 취소 (재료 안 빠짐)</button></div></div>`;
-
+// ---------------------------------------------------------------- 홈 = 처리 목록
+function tasks(){
+ const L=[];
+ O.forEach(o=>{const s=stage(o);if(s<0||s===4)return;const u=urg(o);
+  const due=o.due?` · 납기 ${u==='r'?`<b>${dday(o.due)}</b>`:dday(o.due)}`:'';
+  if(s===0)L.push({u,t:`#${o.id} ${esc(o.who)} 입금 확인`,s:`${won(total(o))} · ${-days(o.created)}일째 대기${due}`,a:`<button class="sm pri" data-a="paid" data-v="${o.id}">입금 확인</button>`,o:o.id});
+  else if(s===3)L.push({u,t:`#${o.id} ${esc(o.who)} 발송`,s:`${esc(itemsText(o))}${due}`,a:`<button class="sm pri" data-a="ship" data-v="${o.id}">송장 입력</button>`,o:o.id});
+  else if(u)L.push({u,t:`#${o.id} ${esc(o.who)} 제작`,s:`${esc(itemsText(o))}${due}`,a:o.items.some(i=>i.st==='wait')?`<button class="sm" data-a="goPrint">출력하기</button>`:'',o:o.id});
+ });
+ J.filter(j=>j.state==='run').forEach(j=>L.push({u:'',t:`${j.printer} 출력 중`,s:j.items.map(([a,b])=>`#${a} ${prod(findO(a).items[b].pid).name}`).join(', '),a:`<button class="sm pri" data-a="jobDone" data-v="${j.id}">완료</button><button class="sm red" data-a="jobFail" data-v="${j.id}">실패</button>`}));
+ const waiting=O.filter(o=>stage(o)>=1&&stage(o)<=2).flatMap(o=>o.items).filter(i=>i.st==='wait').reduce((s,i)=>s+i.qty,0);
+ if(waiting)L.push({u:'',t:`출력 대기 ${waiting}개`,s:'같은 색끼리 묶어서 한 판에',a:`<button class="sm" data-a="goPrint">출력하기</button>`});
+ lows().forEach(([k,x])=>L.push({u:'r',t:`${esc(x.name)} 부족`,s:k[0]==='F'?`${x.spools}스풀 남음 · 기준 ${x.min}`:`${x.qty}개 남음 · 기준 ${x.min}`,a:`<button class="sm" data-a="io" data-v="${k}|in">입고</button>`}));
+ const rank={r:0,o:1,'':2};return L.sort((a,b)=>rank[a.u]-rank[b.u]);
+}
 function home(){
- const month=O.filter(o=>o.paid&&!o.cancel);const sales=PAST_SALES+month.reduce((s,o)=>s+total(o),0);
- const unpaid=O.filter(o=>!o.paid&&!o.cancel),old=unpaid.filter(o=>(today-o.created)/864e5>=3);
- const waitItems=O.filter(o=>o.paid&&!o.cancel&&!o.ship).flatMap(o=>o.items).filter(i=>i.st==='wait');
- const toShip=O.filter(o=>!o.cancel&&o.paid&&!o.ship&&o.items.every(i=>i.st==='done'));
- const running=J.filter(j=>j.state==='run');const lows=[...lowF(),...lowP()];
- const hero=`<div class="hero"><span>${today.getMonth()+1}월 매출</span><b>${won(sales)}</b><small>${PAST_N+month.length}건 · 입금 확인된 주문 기준</small></div>`;
- const tiles=`<div class="todo">
-  <button class="tile ${old.length?'warn':''}" data-go="orders:pay"><b>${unpaid.length}</b><span>입금 대기${old.length?` · ${old.length}건 3일 넘음`:''}</span></button>
-  <button class="tile" data-go="print"><b>${waitItems.reduce((s,i)=>s+i.qty,0)}</b><span>출력할 품목 (개)</span></button>
-  <button class="tile" data-go="print"><b>${running.length}</b><span>출력 중 · 끝나면 체크</span></button>
-  <button class="tile" data-go="orders:ship"><b>${toShip.length}</b><span>발송할 주문</span></button>
-  <button class="tile ${lows.length?'bad':''}" data-go="stock" style="grid-column:1/-1"><b>${lows.length}</b><span>재고 부족 ${lows.map(x=>x.name).join(', ')||'없음'}</span></button>
- </div>`;
- if(!PC())return `<h2>오늘</h2>${hero}<button class="big" data-act="newOrder">+ 주문 입력</button><h3>할 일</h3>${tiles}`;
- const active=O.filter(o=>!o.cancel&&!o.ship).slice(0,6);
- return `<div class="pchead"><h2>오늘</h2><button class="mini pri" data-act="newOrder" style="min-height:44px;padding:0 18px">+ 주문 입력</button></div>
- <div class="pcg"><div>${hero}<h3>할 일</h3>${tiles}<h3>출력 중 <small>${running.length}대</small></h3>${running.map(jobCard).join('')||'<div class="empty">출력 중인 프린터가 없어요</div>'}</div>
- <div><h3 style="margin-top:0">진행 중 주문 <small>눌러서 처리</small></h3>${active.map(o=>orderRow(o)).join('')}<button class="big ghost" data-tab="orders">주문 전체 보기</button></div></div>`}
-
-function orders(){
- const f=view.filter||'all';const F2={all:'전체',pay:'입금 대기',make:'제작',ship:'발송할 것',done:'완료'};
- const ok=o=>{const s=status(o)[0];return f==='all'?s!=='발송 완료'&&s!=='취소':f==='pay'?s==='입금 대기':f==='make'?['접수','제작 중'].includes(s):f==='ship'?s==='제작 완료':['발송 완료','취소'].includes(s)};
- const list=O.filter(ok);
- const seg=`<div class="seg">${Object.entries(F2).map(([k,v])=>`<button data-filter="${k}" class="${f===k?'on':''}">${v}</button>`).join('')}</div>`;
- if(!PC())return `<h2>주문</h2>${seg}${list.map(o=>orderRow(o)).join('')||'<div class="empty">해당하는 주문이 없어요</div>'}<button class="big" data-act="newOrder">+ 주문 입력</button>`;
- const sel=list.find(o=>o.id===view.sel)||list[0];
- return `<div class="pchead"><h2>주문</h2><button class="mini pri" data-act="newOrder" style="min-height:44px;padding:0 18px">+ 주문 입력</button></div>${seg}
- <div class="pcg2"><div class="scrollcol">${list.map(o=>orderRow(o,sel&&o.id===sel.id)).join('')||'<div class="empty">해당하는 주문이 없어요</div>'}</div>
- <div class="pane">${sel?detail(sel.id,true):'<div class="empty">왼쪽에서 주문을 고르세요</div>'}</div></div>`}
-
-const curId=()=>view.tab==='detail'?view.id:view.sel;
-function detail(id=view.id,embedded=false){
- const o=O.find(x=>x.id===id);const[s,c]=status(o);
- let act='';
- if(o.cancel)act='';
- else if(!o.paid)act=`<button class="big" data-act="paid" data-id="${o.id}">입금 확인</button>`;
- else if(o.ship)act=`<div class="item"><div class="s">발송</div><b>${esc(o.ship.c)} ${esc(o.ship.no)}</b></div>`;
- else if(o.items.every(i=>i.st==='done'))act=`<h3>발송</h3><label class="field">택배사<select id="carrier">${CARRIERS.map(x=>`<option>${x}</option>`).join('')}</select></label><label class="field">송장 번호<input id="trk" inputmode="numeric" placeholder="숫자만 입력"></label><button class="big" data-act="ship" data-id="${o.id}">발송 완료</button>`;
- else act=`<button class="big ghost" data-go="print">출력 탭에서 출력하기</button>`;
- return `${embedded?'':'<button class="back" data-go="orders">‹ 주문</button>'}
- <h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">#${o.id} ${esc(o.who)}<span class="pill ${c}">${s}</span></h2>
- <div class="s" style="color:var(--mute);margin:-8px 0 10px">${CH[o.ch]} · ${md(o.created)} 접수${o.due?` · 납기 ${md(o.due)} (${dday(o.due)})`:''}</div>
- ${o.items.map(i=>{const p=prod(i.pid);const st={wait:['출력 대기','p-new'],run:['출력 중','p-make'],done:['완성','p-done']}[i.st];
-  return`<div class="item"><div style="display:flex;align-items:center;gap:10px">${sws(i.colors)}<div class="main" style="flex:1"><b>${p.name} ×${i.qty}</b><div class="s" style="color:var(--mute);font-size:13px">${colorNames(i.colors)} · ${won(p.price*i.qty)}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>${i.eng?`<div class="engrave">${esc(i.eng)}</div>`:''}</div>`}).join('')}
- <div class="sum total"><span>합계</span><span>${won(total(o))}</span></div>
- ${act}
- ${o.cancel?`<div class="keep"><b>취소 사유</b>${esc(o.cancelReason||'')}</div>`:''}${!o.cancel&&!o.ship?`<button class="back" style="color:var(--bad)" data-act="cancel" data-id="${o.id}">주문 취소</button>`:''}`}
-
-function newOrder(){
- const d=draft;const sum=d.items.reduce((s,i)=>s+prod(i.pid).price*i.qty,0);
- return `<button class="back" data-act="closeNew">‹ 취소</button><h2>주문 입력</h2>
- <div class="field">채널<div class="chips">${Object.entries(CH).map(([k,v])=>`<button data-ch="${k}" class="${d.ch===k?'on':''}">${v}</button>`).join('')}</div></div>
- <label class="field">고객 (인스타 아이디·이름)<input id="who" value="${esc(d.who)}" placeholder="@아이디 또는 이름"></label>
- <h3>품목 <small>${d.items.length}개</small></h3>
- ${d.items.map((i,ix)=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${prod(i.pid).name}</b><div class="stepper"><button data-q="${ix}:-1">−</button><span>${i.qty}</span><button data-q="${ix}:1">+</button></div></div>
-  <div class="s" style="font-size:12px;color:var(--mute);margin-top:8px">색상 ${i.colors.length}개 선택 · 여러 색이면 여러 개 누르기 (최대 16)</div><div class="chips" style="margin-top:4px">${VF().map(f=>`<button data-col="${ix}:${f.id}" class="${i.colors.includes(f.id)?'on':''}"><span class="sw" style="width:16px;height:16px;background:${f.hex}"></span>${f.name.replace('PLA ','').replace('PETG ','')}</button>`).join('')}</div>
-  <label class="field" style="margin:8px 0 0">각인 문구 (선택)<input data-eng="${ix}" value="${esc(i.eng)}" placeholder="예: HANA"></label></div>`).join('')}
- <div class="field">상품 추가<div class="chips">${VPr().map(p=>`<button data-add="${p.id}">+ ${p.name} <span style="color:var(--mute)">${won(p.price)}</span></button>`).join('')}</div></div>
- <div class="field">납기<div class="chips">${[['없음',null],['내일',1],['3일 후',3],['1주 후',7]].map(([l,v])=>`<button data-due="${v}" class="${d.due===v?'on':''}">${l}</button>`).join('')}</div></div>
- <div class="sum total"><span>합계</span><span>${won(sum)}</span></div>
- <div class="s" style="color:var(--mute);font-size:13px">${['dm','friend'].includes(d.ch)?'저장하면 "입금 대기"로 들어가요':'결제 완료 주문이라 바로 "접수"로 들어가요'}</div>
- <button class="big" data-act="saveNew" ${d.items.length?'':'disabled style="opacity:.5"'}>저장</button>`}
-
-function print(){
- const sel=ui.sel||(ui.sel=new Set());const pr=ui.printer;
- const busy=new Set(J.filter(j=>j.state==='run').map(j=>j.printer));
- const wait=O.filter(o=>o.paid&&!o.cancel&&!o.ship).flatMap(o=>o.items.map((i,ix)=>({o,i,ix}))).filter(x=>x.i.st==='wait');
- const byColor={};wait.forEach(x=>(byColor[x.i.colors.join('+')]??=[]).push(x));
- const selColors=new Set([...sel].flatMap(k=>{const[a,b]=k.split(':');return O.find(o=>o.id==a).items[b].colors}));
- const g=[...sel].reduce((s,k)=>{const[a,b]=k.split(':');const it=O.find(o=>o.id==a).items[b];return s+prod(it.pid).g*it.qty},0);
- const left=`${J.filter(j=>j.state==='run').map(jobCard).join('')||(PC()?'<div class="empty">출력 중인 프린터가 없어요</div>':'')}
- <h3>프린터 <small>빈 프린터를 고르세요</small></h3>
- <div class="printer">${['P1S','X2D','A1'].map(p=>`<button data-pr="${p}" class="${pr===p?'on':''}" ${busy.has(p)?'disabled':''}><b>${p}</b><span>${busy.has(p)?'출력 중':'대기'}</span></button>`).join('')}</div>`;
- const right=`<h3 ${PC()?'style="margin-top:0"':''}>올릴 품목 <small>같은 색 구성끼리 묶었어요</small></h3>
- ${Object.entries(byColor).map(([c,xs])=>`<div class="s" style="display:flex;gap:6px;align-items:center;margin:10px 0 6px;font-size:13px;color:var(--mute)">${sws(c.split('+'),14)}${colorNames(c.split('+'))}</div>
-  ${xs.map(x=>{const k=`${x.o.id}:${x.ix}`;return`<button class="row ${sel.has(k)?'on':''}" data-sel="${k}"><span class="check">${sel.has(k)?'✓':''}</span><div class="main"><div class="t">${prod(x.i.pid).name} ×${x.i.qty}</div><div class="s">#${x.o.id} ${esc(x.o.who)}${x.o.due?` · 납기 ${dday(x.o.due)}`:''}</div>${x.i.eng?`<div class="engrave" style="font-size:15px">${esc(x.i.eng)}</div>`:''}</div></button>`}).join('')}`).join('')||'<div class="empty">출력할 품목이 없어요</div>'}
- ${sel.size?`<div class="s" style="font-size:13px;margin-top:6px;color:${selColors.size>16?'var(--bad)':'var(--mute)'}">이번 판 색 ${selColors.size}개 / 최대 16${selColors.size>16?' · 16색을 넘어서 한 판에 못 올려요':''} · 예상 필라멘트 약 ${Math.round(g*1.1)}g</div>`:''}
- ${sel.size?(()=>{const est=estUse(sel),ed=ui.useEdit||(ui.useEdit={});return`<h3>색별 사용량 <small>Bambu Studio 값으로 고쳐주세요</small></h3>${Object.keys(est).map(c=>`<div class="gin">${sws([c],18)}<span style="flex:1">${fil(c).name}</span><input data-useg="${c}" type="number" inputmode="numeric" min="0" value="${ed[c]??est[c]}"><span>g</span></div>`).join('')}<div class="note">미리 채운 값은 상품 등록의 1개당 g으로 계산한 예상치예요.</div>`})():''}
- <button class="big" data-act="startJob" ${sel.size&&pr&&selColors.size<=16?'':'disabled style="opacity:.5"'}>${pr?pr+'에서 ':''}출력 시작 (${sel.size}개 품목)</button>`;
- if(!PC())return `<h2>출력</h2>${left}${right}`;
- return `<div class="pchead"><h2>출력</h2></div><div class="pcg"><div>${right}</div><div><h3 style="margin-top:0">프린터 상태</h3>${left}</div></div>`}
-
-function stock(){
- const row=(key,x,isF)=>`<button class="spool" style="width:100%;border:0;text-align:left;cursor:pointer" data-sk="${key}">${isF?`<span class="sw" style="width:34px;height:34px;background:${x.hex}"></span>`:''}<div style="flex:1"><b>${x.name}</b>${(isF?x.spools<x.min:x.qty<x.min)?' <span class="pill p-bad">부족</span>':''}${isF?`<div class="bar"><i style="width:${Math.min(100,x.openG/10)}%"></i></div><div class="s" style="font-size:12px;color:var(--mute);margin-top:3px">쓰는 중 약 ${x.openG}g · 기준 ${x.min}스풀</div>`:`<div class="s" style="font-size:12px;color:var(--mute)">기준 ${x.min}개</div>`}</div><div class="n">${isF?x.spools:x.qty}<small>${isF?'스풀':'개'}</small></div><span style="color:var(--mute);font-size:20px">›</span></button>`;
- const head=`<div class="pchead"><h2>재고</h2><button class="mini pri" data-addkind="F">+ 새로 등록</button></div>`;
- const fl=`<h3 ${PC()?'style="margin-top:0"':''}>필라멘트 <small>눌러서 입고·빼기·기록</small></h3>${VF().map(f=>row('F:'+f.id,f,true)).join('')}`;
- const pa=`<h3 ${PC()?'style="margin-top:0"':''}>부자재 <small>출력 완료 때 자동으로 빠져요</small></h3>${VPa().map(p=>row('P:'+p.id,p,false)).join('')}`;
- const pr=`<h3 ${PC()?'style="margin-top:0"':''}>상품 <small>1개당 들어가는 재료</small></h3>
- ${VPr().map(r=>`<button class="spool" style="width:100%;border:0;text-align:left;cursor:pointer" data-edit="R:${r.id}"><div style="flex:1"><b>${esc(r.name)}</b><div class="s" style="font-size:12px;color:var(--mute)">필라멘트 ${r.g}g${Object.keys(r.parts).length?' · '+Object.entries(r.parts).map(([k,n])=>`${PARTS.find(x=>x.id===k).name} ${n}`).join(', '):''}</div></div><div class="n" style="font-size:17px">${won(r.price)}</div><span style="color:var(--mute);font-size:20px">›</span></button>`).join('')}`;
- const hi=`<h3>최근 변동</h3>${M.slice(0,PC()?8:5).map(hist).join('')}<div class="note" style="margin-top:8px">기준보다 적어지면 홈 화면에 표시되고 텔레그램으로도 알려요.</div>`;
- if(!PC())return head+fl+pa+pr+hi;
- return `${head}<div class="pcg3"><div>${fl}</div><div>${pa}${hi}</div><div>${pr}</div></div>`}
-
-function hist(m){const x=stockOf(m.key);return `<div class="hist ${m.undone?'undone':''}"><div style="flex:1"><b>${x.name}</b><div class="s" style="font-size:12px;color:var(--mute)">${md(m.at)} · ${esc(m.reason)}${m.auto?' · 자동':''}${m.undone?` · 되돌림 (${esc(m.undoReason||'')})`:''}</div></div><span class="d ${m.delta>0?'plus':'minus'}">${fmtD(m)}</span>${!m.undone&&!m.auto?`<button class="mini" data-undo="${m.id}">되돌리기</button>`:''}</div>`}
-
-const REASONS_OUT=['출력 실패','파손·불량','샘플·개인 사용','실사 보정 (세어보니 다름)'];
-function stockItem(){
- const key=view.key,x=stockOf(key),isF=key[0]==='F';
- const st=ui.st||(ui.st={mode:'in',unit:isF?'spool':'part',qty:isF?1:10,reason:null});
- const unitLabel=isF?(st.unit==='spool'?'스풀':'g'):'개';
- const quick=isF?(st.unit==='spool'?[1,2,3]:[50,100,250,500]):[1,5,10,50];
- const log=M.filter(m=>m.key===key);
- return `<button class="back" data-tab="stock">‹ 재고</button>
- <div style="display:flex;align-items:center;gap:12px;margin:6px 0 4px">${isF?`<span class="sw" style="width:40px;height:40px;background:${x.hex}"></span>`:''}<h2 style="margin:0;flex:1">${esc(x.name)}</h2><button class="mini" data-edit="${key}">수정</button></div>
- <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 14px"><span class="bignum">${isF?x.spools:x.qty}</span><span style="color:var(--mute)">${isF?`스풀 + 쓰는 중 약 ${x.openG}g`:'개'} · 기준 ${x.min}</span></div>
- <div class="inout"><button class="in ${st.mode==='in'?'on':''}" data-mode="in">+ 들어옴</button><button class="out ${st.mode==='out'?'on':''}" data-mode="out">− 빼기</button></div>
- ${isF?`<div class="seg"><button data-unit="spool" class="${st.unit==='spool'?'on':''}">스풀 단위</button><button data-unit="g" class="${st.unit==='g'?'on':''}">g 단위</button></div>`:''}
- <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="stepper"><button data-sq="-1">−</button><span>${st.qty}</span><button data-sq="1">+</button></div><span>${unitLabel}</span>
- <div class="chips">${quick.map(q=>`<button data-sqset="${q}" class="${st.qty===q?'on':''}">${q}</button>`).join('')}</div></div>
- ${st.mode==='out'?`<div class="field" style="margin-top:12px">빼는 이유 (꼭 골라주세요)<div class="chips">${REASONS_OUT.map((r,i)=>`<button data-rs="${i}" class="${st.reason===i?'on':''}">${r}</button>`).join('')}</div></div>`:''}
- ${(()=>{const have=isF?(st.unit==='spool'?x.spools:x.spools*1000+x.openG):x.qty;ui.over=st.mode==='out'&&st.qty>have;return ui.over?`<div class="s" style="color:var(--bad);font-size:13px;margin-top:8px">지금 ${have.toLocaleString()}${unitLabel}뿐이라 그보다 많이 뺄 수 없어요</div>`:''})()}
- <button class="big ${st.mode==='out'?'out':''}" data-act="applyStock" ${st.mode==='out'&&(st.reason==null||ui.over)?'disabled style="opacity:.5"':''}>${st.mode==='in'?'+':'−'}${st.qty}${unitLabel} ${st.mode==='in'?'입고':'빼기'}</button>
- <h3>기록 <small>잘못 누른 건 되돌리기</small></h3>${log.map(hist).join('')||'<div class="empty">기록이 없어요</div>'}`}
-
-const MATS=['PLA','PETG','TPU','ABS','기타'];
-const KINDS={F:'필라멘트',P:'부자재',R:'상품'};
-function itemForm(){
- const f=ui.form,v=f.v,isNew=f.mode==='new';
- const inp=(k,label,type='text',ph='',extra='')=>`<label class="field">${label}<input data-f="${k}" type="${type}" value="${esc(v[k]??'')}" placeholder="${ph}" ${extra}></label>`;
- let body='';
- if(f.kind==='F')body=`<div class="field">소재<div class="chips">${MATS.map(m=>`<button data-fmat="${m}" class="${v.mat===m?'on':''}">${m}</button>`).join('')}</div></div>
-  ${inp('color','색 이름','text','예: 민트')}
-  <label class="field">색 견본<input data-f="hex" type="color" value="${v.hex||'#9ad8c8'}" style="height:48px;padding:4px"></label>
-  ${isNew?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp('spools','새 스풀 (개)','number','0','min="0" inputmode="numeric"')}${inp('openG','쓰는 중 남은 g','number','0','min="0" max="1000" inputmode="numeric"')}</div>`:''}
-  ${inp('min','기준 (이보다 적으면 부족)','number','1','min="0" inputmode="numeric"')}`;
- if(f.kind==='P')body=`${inp('name','이름','text','예: 자석 10mm')}${isNew?inp('qty','지금 수량 (개)','number','0','min="0" inputmode="numeric"'):''}${inp('min','기준 (이보다 적으면 부족)','number','10','min="0" inputmode="numeric"')}`;
- if(f.kind==='R')body=`${inp('name','상품 이름','text','예: 하트 키링')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${inp('price','판매가 (원)','number','10000','min="0" inputmode="numeric"')}${inp('g','1개당 필라멘트 (g)','number','슬라이서 값','min="0" inputmode="numeric"')}</div>
-  <div class="field">1개당 들어가는 부자재<div style="display:grid;gap:6px">${VPa().map(pa=>{const n=v.parts?.[pa.id]||0;return`<div class="row" style="cursor:default;margin:0"><button class="check ${n?'on':''}" data-fpart="${pa.id}" style="cursor:pointer;background:${n?'var(--acc)':'none'}">${n?'✓':''}</button><div class="main"><div class="t">${esc(pa.name)}</div></div>${n?`<div class="stepper"><button data-fpq="${pa.id}:-1">−</button><span>${n}</span><button data-fpq="${pa.id}:1">+</button></div>`:''}</div>`}).join('')}</div></div>`;
- const err=f.err?`<div class="s" style="color:var(--bad);font-size:13px">${esc(f.err)}</div>`:'';
- return `<button class="back" data-act="closeForm">‹ 취소</button><h2>${isNew?'새로 등록':KINDS[f.kind]+' 수정'}</h2>
- ${isNew?`<div class="seg">${Object.entries(KINDS).map(([k,l])=>`<button data-fkind="${k}" class="${f.kind===k?'on':''}">${l}</button>`).join('')}</div>`:''}
- ${body}${err}
- <button class="big" data-act="saveItem">${isNew?'등록':'저장'}</button>
- ${!isNew?`<button class="back" style="color:var(--bad)" data-act="hideItem">${ui.hideArm?'한 번 더 누르면 목록에서 숨겨요 (기록은 남아요)':'더 안 써요 · 목록에서 숨기기'}</button>`:''}`}
-
-function openForm(kind,key){
- if(!key){ui={form:{kind,mode:'new',v:kind==='F'?{mat:'PLA',hex:'#9ad8c8',spools:1,openG:0,min:1}:kind==='P'?{qty:0,min:10}:{parts:{}}}};go({tab:'form'});return}
- const [k,id]=key.split(':');let v;
- if(k==='F'){const x=fil(id);v={mat:x.name.split(' ')[0],color:x.name.split(' ').slice(1).join(' '),hex:x.hex,min:x.min}}
- else if(k==='P'){const x=PARTS.find(p=>p.id===id);v={name:x.name,min:x.min}}
- else{const x=prod(+id);v={name:x.name,price:x.price,g:x.g,parts:{...x.parts}}}
- ui={form:{kind:k,mode:'edit',key,v,back:view}};go({tab:'form'})}
-
-function saveItem(){
- const f=ui.form,v=f.v,num=k=>Math.max(0,Math.round(+v[k]||0));
- if(f.kind==='F'){if(!String(v.color||'').trim())return f.err='색 이름을 적어주세요';
-  const name=`${v.mat} ${v.color.trim()}`;if(F.some(x=>x.name===name&&x.id!==f.key?.split(':')[1]&&!x.hidden))return f.err='같은 이름의 필라멘트가 이미 있어요';
-  if(f.mode==='new'){const id='f'+Date.now();F.push({id,name,hex:v.hex,spools:0,openG:0,min:num('min')});if(num('spools'))move('F:'+id,num('spools'),'spool','처음 등록');if(num('openG'))move('F:'+id,Math.min(1000,num('openG')),'g','처음 등록');return 'F:'+id}
-  const x=fil(f.key.split(':')[1]);Object.assign(x,{name,hex:v.hex,min:num('min')});return f.key}
- if(f.kind==='P'){const name=String(v.name||'').trim();if(!name)return f.err='이름을 적어주세요';
-  if(PARTS.some(x=>x.name===name&&'P:'+x.id!==f.key&&!x.hidden))return f.err='같은 이름의 부자재가 이미 있어요';
-  if(f.mode==='new'){const id='p'+Date.now();PARTS.push({id,name,qty:0,min:num('min')});if(num('qty'))move('P:'+id,num('qty'),'part','처음 등록');return 'P:'+id}
-  Object.assign(PARTS.find(p=>'P:'+p.id===f.key),{name,min:num('min')});return f.key}
- const name=String(v.name||'').trim();if(!name)return f.err='상품 이름을 적어주세요';if(!num('price'))return f.err='판매가를 적어주세요';
- if(f.mode==='new'){const id=Math.max(...P.map(p=>p.id))+1;P.push({id,name,price:num('price'),g:num('g'),parts:{...v.parts}});return 'R:'+id}
- Object.assign(prod(+f.key.split(':')[1]),{name,price:num('price'),g:num('g'),parts:{...v.parts}});return f.key}
-
-// 사유 목록 (docs/features/01-orders-inventory.md 와 같은 내용)
-const R_CANCEL=['고객 변심','입금 안 됨','재료·부자재 부족','제작 불가 (모델·사이즈 문제)','중복 입력','기타'];
-const R_UNDO=['잘못 입력 (항목 착오)','수량 착오','중복 입력','기타'];
-const R_FAIL=['노즐 막힘·압출 불량','베드 안착 불량','스파게티·지지대 문제','필라멘트 엉킴·끊김','정전·기기 오류','기타'];
-const estUse=sel=>{const per={};[...sel].forEach(k=>{const[a,b]=k.split(':').map(Number);const it=O.find(o=>o.id===a).items[b];const gi=prod(it.pid).g*it.qty*1.1;it.colors.forEach(c=>per[c]=(per[c]||0)+gi/it.colors.length)});Object.keys(per).forEach(c=>per[c]=Math.round(per[c]));return per};
-let sheet=null;
-function sheetHtml(){
- if(!sheet)return '';
- const chips=(list)=>`<div class="chips">${list.map((r,i)=>`<button data-why="${i}" class="${sheet.why===i?'on':''}">${r}</button>`).join('')}</div>`;
- let title='',body='',list=[],label='';
- if(sheet.type==='cancel'){const o=O.find(x=>x.id===sheet.id);list=R_CANCEL;title=`주문 #${o.id} 취소`;label='주문 취소';
-  const printed=o.items.filter(i=>i.st==='done');const parts={};printed.forEach(i=>Object.entries(prod(i.pid).parts).forEach(([k,n])=>parts[k]=(parts[k]||0)+n*i.qty));
-  body=printed.length?`<div class="keep"><b>재고로 되돌아가는 것</b>${Object.entries(parts).map(([k,n])=>`${PARTS.find(p=>p.id===k).name} ${n}개`).join(', ')||'없음'}</div><div class="keep"><b>되돌리지 않는 것</b>이미 출력에 쓴 필라멘트 (완성품은 남아요)</div>`:`<div class="keep">아직 출력 전이라 재고 변동은 없어요.</div>`}
- if(sheet.type==='undo'){const m=M.find(x=>x.id===sheet.id);list=R_UNDO;title='되돌리기';label='되돌리기';body=`<div class="keep">${stockOf(m.key).name} ${fmtD(m)} (${esc(m.reason)}) 기록을 반대로 되돌려요. 기록은 지워지지 않고 남아요.</div>`}
- if(sheet.type==='fail'){const j=J.find(x=>x.id==sheet.id);list=R_FAIL;title=`${j.printer} 출력 실패`;label='실패로 기록';
-  body=`<div class="why">어디쯤에서 멈췄나요? 그만큼 필라멘트를 빼요. 품목은 다시 출력 대기로 가요.</div><div class="chips" style="margin-bottom:10px">${[25,50,75,100].map(p=>`<button data-pct="${p}" class="${sheet.pct===p?'on':''}">${p}%</button>`).join('')}</div>
-  <div class="keep">${Object.entries(j.use).map(([c,g])=>`${fil(c).name} ${Math.round(g*sheet.pct/100)}g`).join(' · ')}</div>`}
- return `<div class="shade" data-act="closeSheet"><div class="sheet" data-stop="1"><h3>${title}</h3>${body}<div class="why" style="margin-top:12px">사유 (꼭 골라주세요)</div>${chips(list)}
-  <button class="big ${sheet.type==='undo'?'':'out'}" data-act="confirmSheet" ${sheet.why==null?'disabled style="opacity:.5"':''}>${label}</button><button class="big ghost" data-act="closeSheet" style="margin-top:8px">닫기</button></div></div>`}
-
-function render(){
- tabs();
- $s.innerHTML=view.tab==='new'?newOrder():view.tab==='detail'?detail():view.tab==='stockItem'?stockItem():view.tab==='form'?itemForm():{home,orders,print,stock}[view.tab]();
- document.getElementById('sheet').innerHTML=sheetHtml();
+ const month=O.filter(o=>o.paid&&!o.cancel),sales=PAST_SALES+month.reduce((s,o)=>s+total(o),0);
+ const T=tasks();
+ const list=T.map(x=>`<div class="task ${x.u}"><div class="m"${x.o?` data-a="open" data-v="${x.o}" style="cursor:pointer"`:''}><div class="t">${x.t}</div><div class="s">${x.s}</div></div><div class="acts">${x.a}</div></div>`).join('')||'<div class="done">지금 처리할 일이 없어요</div>';
+ const salesCard=`<div class="sales"><span>${today.getMonth()+1}월 매출 · ${PAST_N+month.length}건</span><b>${won(sales)}</b></div>`;
+ const bar=`<button class="btn" data-a="newOrder">+ 주문 입력</button>`;
+ if(PC())return{h:hdr('오늘')+`<div class="pcg"><div><h3>지금 할 일 <span>${T.length}</span></h3>${list}</div><div>${salesCard}<h3>최근 주문</h3>${O.filter(o=>stage(o)>=0&&stage(o)<4).slice(0,5).map(o=>oRow(o)).join('')}</div></div>`,bar};
+ return{h:hdr('오늘')+salesCard+`<h3>지금 할 일 <span>${T.length}</span></h3>`+list,bar};
 }
 
-function useFil(color,g,reason){const m=move('F:'+color,-g,'g',reason,0,true);const f=fil(color);if(f.spools<f.min)toast(`${f.name} 부족 · 텔레그램 알림 (시안)`);return m}
+// ---------------------------------------------------------------- 주문
+const oRow=(o,on)=>`<button class="row ${urg(o)} ${on?'sel':''}" data-a="open" data-v="${o.id}"><div class="m"><div class="t">${esc(o.who)} <span class="s">#${o.id} · ${CH[o.ch]}</span></div><div class="s">${esc(itemsText(o))}</div><div class="s" style="display:flex;gap:6px;align-items:center">${sws([...new Set(o.items.flatMap(i=>i.colors))],14)} ${won(total(o))}${o.due&&stage(o)<4&&stage(o)>=0?` · ${dday(o.due)}`:''}</div></div>${pill(o)}</button>`;
+function orders(){
+ const FL={all:'진행 중',pay:'입금 대기',make:'제작',ship:'발송할 것',end:'끝난 주문'};
+ const okF=o=>{const s=stage(o);return filter==='all'?s>=0&&s<4:filter==='pay'?s===0:filter==='make'?s===1||s===2:filter==='ship'?s===3:s===4||s<0};
+ const qq=q.trim().toLowerCase(),rank={r:0,o:1,'':2};
+ const list=O.filter(okF).filter(o=>!qq||`${o.who} ${o.id} ${itemsText(o)}`.toLowerCase().includes(qq)).sort((a,b)=>rank[urg(a)]-rank[urg(b)]);
+ const top=`<input class="search" id="q" data-in="q" placeholder="고객·주문번호·상품 검색" value="${esc(q)}"><div class="chips" style="margin-bottom:10px">${Object.entries(FL).map(([k,v])=>`<button class="chip ${filter===k?'on':''}" data-a="filter" data-v="${k}">${v}</button>`).join('')}</div>`;
+ const bar=`<button class="btn" data-a="newOrder">+ 주문 입력</button>`;
+ if(PC()){const cur=list.find(o=>o.id===view.id)||list[0];const d=cur?orderBody(cur):null;
+  const rows=list.map(o=>oRow(o,cur&&o.id===cur.id)).join('')||'<div class="done">해당하는 주문이 없어요</div>';
+  return{h:hdr('주문')+`<div class="pcg"><div>${top}${rows}</div><div class="pane">${d?`<div class="hdr"><h2>#${cur.id} ${esc(cur.who)}</h2>${pill(cur)}</div>${d.h}<div style="display:flex;gap:8px;margin-top:10px">${d.bar}</div>`:'<div class="done">주문을 고르세요</div>'}</div></div>`,bar}}
+ return{h:hdr('주문')+top+(list.map(o=>oRow(o)).join('')||'<div class="done">해당하는 주문이 없어요</div>'),bar};
+}
+function orderBody(o){
+ const s=stage(o),n=next(o),names=['입금','접수','제작','완료','발송'];
+ const steps=s<0?`<div class="keep"><b>취소된 주문</b>${esc(o.cancelWhy||'')}</div>`:`<div class="steps">${names.map((x,i)=>`${i?`<span class="ln ${i<=s?'on':''}"></span>`:''}<span class="st ${i<=s?'on':''} ${i===s?'cur':''}"><span class="dot"></span>${x}</span>`).join('')}</div>`;
+ const items=o.items.map(i=>{const p=prod(i.pid),st={wait:['대기',''],run:['출력 중','p-make'],done:['완성','p-done']}[i.st];return`<div class="card"><div style="display:flex;align-items:center;gap:10px">${sws(i.colors)}<div style="flex:1"><b>${p.name} ×${i.qty}</b><div style="font-size:13px;color:var(--mute)">${cname(i.colors)}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>${i.eng?`<span class="engrave">${esc(i.eng)}</span>`:''}</div>`}).join('');
+ const h=`<div style="font-size:13px;color:var(--mute)">${CH[o.ch]} · ${md(o.created)} 접수${o.due?` · 납기 ${md(o.due)} (${dday(o.due)})`:''}</div>${steps}${items}<div class="tot"><span>합계</span><span>${won(total(o))}</span></div>${o.ship?`<div class="keep"><b>발송</b>${esc(o.ship.c)} ${esc(o.ship.no)}</div>`:''}${s>=0&&s<4?`<button class="lnk" style="color:var(--red)" data-a="cancel" data-v="${o.id}">주문 취소</button>`:''}`;
+ const bar=n?(n[1]?`<button class="btn" data-a="${n[1]}" data-v="${o.id}">${n[0]}</button>`:`<button class="btn" disabled>${n[0]}</button>`):'';
+ return{h,bar};
+}
+function order(){const o=findO(view.id),b=orderBody(o);return{h:hdr(`#${o.id} ${esc(o.who)}`,'orders',pill(o))+b.h,bar:b.bar}}
 
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.tab){draft=null;ui={};go({tab:d.tab});return}
- if(d.layout){document.body.classList.toggle('pc',d.layout==='pc');document.querySelectorAll('[data-layout]').forEach(x=>x.classList.toggle('on',x.dataset.layout===d.layout));if(view.tab==='detail')view={tab:'orders',sel:view.id};render();return}
- if(d.go){const[t,f]=d.go.split(':');go({tab:t,filter:f});return}
- if(d.filter){view.filter=d.filter;render();return}
- if(d.open){ui={};if(PC())go({tab:'orders',filter:view.tab==='orders'?view.filter:'all',sel:+d.open});else go({tab:'detail',id:+d.open});return}
- if(d.act==='newOrder'){draft={ch:'dm',who:'',items:[],due:null};go({tab:'new',from:view.tab});return}
- if(d.act==='closeNew'){draft=null;go({tab:'home'});return}
- if(d.ch){draft.who=document.getElementById('who').value;draft.ch=d.ch;render();return}
- if(d.add){draft.who=document.getElementById('who').value;draft.items.push({pid:+d.add,qty:1,colors:['white'],eng:'',st:'wait'});render();return}
- if(d.q){const[ix,dv]=d.q.split(':').map(Number);const it=draft.items[ix];it.qty+=dv;if(it.qty<1)draft.items.splice(ix,1);draft.who=document.getElementById('who').value;render();return}
- if(d.col){const[ix,c]=d.col.split(':');const cs=draft.items[+ix].colors;if(cs.includes(c)){if(cs.length>1)cs.splice(cs.indexOf(c),1);else toast('색은 1개 이상 골라야 해요')}else if(cs.length>=16)toast('한 번에 최대 16색까지예요');else cs.push(c);draft.who=document.getElementById('who').value;render();return}
- if(d.due!==undefined){draft.due=d.due==='null'?null:+d.due;draft.who=document.getElementById('who').value;render();return}
- if(d.act==='saveNew'){draft.who=document.getElementById('who').value.trim()||'이름 없음';const o={id:seq++,ch:draft.ch,who:draft.who,paid:!['dm','friend'].includes(draft.ch),created:new Date(today),due:draft.due==null?null:dPlus(draft.due),items:draft.items};O.unshift(o);draft=null;toast(`#${o.id} 저장 · ${status(o)[0]}`);if(PC())go({tab:'orders',filter:'all',sel:o.id});else go({tab:'detail',id:o.id});return}
- if(d.act==='paid'){O.find(o=>o.id===(+d.id||curId())).paid=true;toast('입금 확인 · 접수로 바뀌었어요');render();return}
- if(d.act==='ship'){const no=document.getElementById('trk').value.trim();if(!no){toast('송장 번호를 넣어주세요');return}O.find(o=>o.id===(+d.id||curId())).ship={c:document.getElementById('carrier').value,no};toast('발송 완료');render();return}
- if(d.act==='cancel'){const id=+d.id||curId();const o=O.find(x=>x.id===id);if(o.items.some(i=>i.st==='run')){toast('출력 중인 품목이 있어요. 출력 완료·실패 처리 후 취소해 주세요');return}sheet={type:'cancel',id,why:null};render();return}
- if(d.pr){ui.printer=d.pr;render();return}
- if(d.sel){const s=ui.sel;s.has(d.sel)?s.delete(d.sel):s.add(d.sel);render();return}
- if(d.act==='startJob'){const items=[...ui.sel].map(k=>k.split(':').map(Number));items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='run');const colors=[...new Set(items.flatMap(([a,b])=>O.find(o=>o.id===a).items[b].colors))];const est=estUse(ui.sel),use={};colors.forEach(c=>use[c]=Math.max(0,Math.round(+((ui.useEdit||{})[c]??est[c]??0))));J.unshift({id:Date.now(),printer:ui.printer,colors,items,state:'run',use});toast(`${ui.printer} 출력 시작`);ui={};render();return}
- if(d.done){const j=J.find(x=>x.id==d.done);j.state='done';j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='done');
-  const tag=`${j.printer} 출력 완료 #${[...new Set(j.items.map(x=>x[0]))].join(',#')}`;let g=0;Object.entries(j.use).forEach(([c,gg])=>{g+=gg;useFil(c,gg,tag)});
-  const need={};j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];Object.entries(prod(it.pid).parts).forEach(([pid,n])=>{need[pid]=(need[pid]||0)+n*it.qty})});Object.entries(need).forEach(([pid,n])=>move('P:'+pid,-n,'part',tag,0,true));
-  toast(`${j.printer} 완료 · 필라멘트 ${g}g 차감`);render();return}
- if(d.fail){sheet={type:'fail',id:+d.fail,why:null,pct:50};render();return}
- if(d.cjob){const j=J.find(x=>x.id==d.cjob);j.state='cancel';j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='wait');toast(`${j.printer} 출력 취소 · 품목은 다시 대기, 재료는 그대로`);render();return}
- if(d.sk){ui={};go({tab:'stockItem',key:d.sk});return}
- if(d.mode){ui.st.mode=d.mode;ui.st.reason=null;render();return}
- if(d.unit){ui.st.unit=d.unit;ui.st.qty=d.unit==='spool'?1:100;render();return}
- if(d.sq){ui.st.qty=Math.max(1,ui.st.qty+(+d.sq)*(ui.st.unit==='g'?10:1));render();return}
- if(d.sqset){ui.st.qty=+d.sqset;render();return}
- if(d.rs!==undefined){ui.st.reason=+d.rs;render();return}
- if(d.act==='applyStock'){if(ui.over)return;const st=ui.st,key=view.key,isOut=st.mode==='out';const m=move(key,isOut?-st.qty:st.qty,st.unit,isOut?REASONS_OUT[st.reason]:'입고');ui.st.reason=null;toast(`${stockOf(key).name} ${fmtD(m)} ${isOut?'뺐어요':'입고'}`,m.id);render();return}
- if(d.undo){sheet={type:'undo',id:+d.undo,why:null};document.getElementById('toast').classList.remove('show');render();return}
- if(d.why!==undefined){sheet.why=+d.why;render();return}
- if(d.pct){sheet.pct=+d.pct;render();return}
- if(d.act==='closeSheet'){if(e.target.closest('[data-stop]')&&!e.target.closest('[data-act=closeSheet].big'))return;sheet=null;render();return}
- if(d.act==='confirmSheet'){const sh=sheet;sheet=null;
-  if(sh.type==='undo'){undo(sh.id,R_UNDO[sh.why]);toast('되돌렸어요')}
-  if(sh.type==='cancel'){const o=O.find(x=>x.id===sh.id);const why=R_CANCEL[sh.why];const parts={};o.items.filter(i=>i.st==='done').forEach(i=>Object.entries(prod(i.pid).parts).forEach(([k,n])=>parts[k]=(parts[k]||0)+n*i.qty));
-   Object.entries(parts).forEach(([k,n])=>move('P:'+k,n,'part',`주문 #${o.id} 취소 · 부자재 복구`,0,true));o.cancel=true;o.cancelReason=why;toast(`주문 #${o.id} 취소 · ${why}`)}
-  if(sh.type==='fail'){const j=J.find(x=>x.id==sh.id);j.state='fail';j.failReason=R_FAIL[sh.why];j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='wait');const tag=`${j.printer} 출력 실패 (${R_FAIL[sh.why]}, ${sh.pct}%)`;let g=0;Object.entries(j.use).forEach(([c,gg])=>{const x=Math.round(gg*sh.pct/100);g+=x;useFil(c,x,tag)});toast(`실패 기록 · 필라멘트 ${g}g 차감, 품목은 다시 대기`)}
-  render();return}
- if(d.addkind){openForm(d.addkind);return}
- if(d.edit){openForm(null,d.edit);return}
- if(d.fkind){const k=d.fkind;openForm(k);return}
- if(d.fmat){ui.form.v.mat=d.fmat;render();return}
- if(d.fpart){const ps=ui.form.v.parts;ps[d.fpart]?delete ps[d.fpart]:ps[d.fpart]=1;render();return}
- if(d.fpq){const[id,dv]=d.fpq.split(':');const ps=ui.form.v.parts;ps[id]=Math.max(1,(ps[id]||1)+(+dv));render();return}
- if(d.act==='closeForm'){const f=ui.form;if(f.mode==='edit'&&f.key[0]!=='R'){ui={};go({tab:'stockItem',key:f.key})}else{ui={};go({tab:'stock'})}return}
- if(d.act==='saveItem'){ui.form.err=null;const r=saveItem();if(ui.form.err){render();return}const isNew=ui.form.mode==='new';toast(isNew?'등록했어요':'저장했어요');ui={};if(r[0]==='R')go({tab:'stock'});else go({tab:'stockItem',key:r});return}
- if(d.act==='hideItem'){if(!ui.hideArm){ui.hideArm=true;render();return}const[k,id]=ui.form.key.split(':');(k==='F'?fil(id):k==='P'?PARTS.find(p=>p.id===id):prod(+id)).hidden=true;toast('목록에서 숨겼어요');ui={};go({tab:'stock'});return}
+// ---------------------------------------------------------------- 주문 입력 (3단계)
+function recentColors(){const r=[];O.forEach(o=>o.items.forEach(i=>i.colors.forEach(c=>{if(!r.includes(c)&&fil(c)&&!fil(c).hidden)r.push(c)})));return r.slice(0,6)}
+function recentWho(){const r=[];O.forEach(o=>{if(!r.find(x=>x.who===o.who))r.push({who:o.who,ch:o.ch})});return r.slice(0,6)}
+function newOrder(){
+ const d=draft,sum=d.items.reduce((s,i)=>s+prod(i.pid).price*i.qty,0),cnt=d.items.reduce((s,i)=>s+i.qty,0);
+ const prog=`<div class="prog">${[1,2,3].map(n=>`<i class="${n<=d.step?'on':''}"></i>`).join('')}</div>`;
+ let h='',bar='';
+ if(d.step===1){
+  h=hdr('주문 입력','closeNew')+prog+`<h3 style="margin-top:4px">상품 고르기</h3>`+VPr().map(p=>{const ix=d.items.findIndex(i=>i.pid===p.id),it=d.items[ix];
+   return it?`<div class="prod on" style="display:block"><div style="display:flex;align-items:center;gap:10px"><div class="m"><div class="t">${esc(p.name)}</div><div class="s">${won(p.price)}</div></div><div class="stepper"><button data-a="qty" data-v="${ix}|-1">−</button><span>${it.qty}</span><button data-a="qty" data-v="${ix}|1">+</button></div></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="colorbtn" data-a="colors" data-v="${ix}">${sws(it.colors)} ${it.colors.length}색 · 바꾸기</button>${it.eng||it.engOpen?`<input class="in" style="flex:1;min-width:120px;padding:7px 10px" data-in="eng" data-v="${ix}" placeholder="각인 문구" value="${esc(it.eng)}">`:`<button class="lnk" data-a="engOpen" data-v="${ix}">+ 각인</button>`}</div></div>`
+   :`<button class="prod" data-a="addP" data-v="${p.id}"><div class="m"><div class="t">${esc(p.name)}</div><div class="s">${won(p.price)}</div></div><span class="sm">+ 담기</span></button>`}).join('');
+  bar=`<button class="btn" data-a="step" data-v="2" ${cnt?'':'disabled'}>다음 · ${cnt}개${cnt?' · '+won(sum):''}</button>`;
+ }
+ if(d.step===2){
+  h=hdr('주문 입력','step:1')+prog+`<h3 style="margin-top:4px">누구 주문인가요?</h3><input class="in" id="who" data-in="who" placeholder="@아이디 또는 이름" value="${esc(d.who)}">
+  <span class="lbl">최근 고객</span><div class="chips">${recentWho().map(r=>`<button class="chip ${d.who===r.who?'on':''}" data-a="pickWho" data-v="${esc(r.who)}|${r.ch}">${esc(r.who)}</button>`).join('')}</div>
+  <span class="lbl">어디서 들어왔나요?</span><div class="chips">${Object.entries(CH).map(([k,v])=>`<button class="chip ${d.ch===k?'on':''}" data-a="ch" data-v="${k}">${v}</button>`).join('')}</div>
+  <span class="lbl">납기</span><div class="chips">${[['없음',''],['내일','1'],['3일 후','3'],['1주 후','7']].map(([l,v])=>`<button class="chip ${d.due===v?'on':''}" data-a="due" data-v="${v}">${l}</button>`).join('')}</div>`;
+  bar=`<button class="btn" data-a="step" data-v="3" ${d.who.trim()?'':'disabled'}>다음</button>`;
+ }
+ if(d.step===3){
+  const pay=['dm','friend'].includes(d.ch);
+  h=hdr('주문 입력','step:2')+prog+`<h3 style="margin-top:4px">확인</h3><div class="card"><b>${esc(d.who)}</b> · ${CH[d.ch]}${d.due!==''?` · 납기 ${md(dPlus(+d.due))}`:''}</div>
+  ${d.items.map(i=>`<div class="card" style="display:flex;align-items:center;gap:10px">${sws(i.colors)}<div style="flex:1"><b>${esc(prod(i.pid).name)} ×${i.qty}</b>${i.eng?` <span class="engrave" style="font-size:14px;margin:0">${esc(i.eng)}</span>`:''}</div>${won(prod(i.pid).price*i.qty)}</div>`).join('')}
+  <div class="tot"><span>합계</span><span>${won(sum)}</span></div><div class="keep">${pay?'저장하면 입금 대기로 들어가요. 입금되면 홈에서 바로 확인을 눌러요.':'결제가 끝난 주문이라 바로 접수로 들어가요.'}</div>`;
+  bar=`<button class="btn" data-a="saveOrder">저장</button>`;
+ }
+ return{h:PC()?`<div class="narrow">${h}</div>`:h,bar};
+}
+
+// ---------------------------------------------------------------- 출력
+const selColors=()=>[...new Set([...sel].flatMap(k=>{const[a,b]=k.split(':');return findO(a).items[b].colors}))];
+const estUse=()=>{const per={};[...sel].forEach(k=>{const[a,b]=k.split(':');const it=findO(a).items[b],gi=prod(it.pid).g*it.qty*1.1;it.colors.forEach(c=>per[c]=(per[c]||0)+gi/it.colors.length)});Object.keys(per).forEach(c=>per[c]=Math.round(per[c]));return per};
+function printV(){
+ const run=J.filter(j=>j.state==='run');
+ const wait=O.filter(o=>stage(o)>=1&&stage(o)<=2).flatMap(o=>o.items.map((i,ix)=>({o,i,ix}))).filter(x=>x.i.st==='wait');
+ const g={};wait.forEach(x=>(g[x.i.colors.join('+')]??=[]).push(x));
+ const jobs=run.map(j=>`<div class="task"><div class="m"><div class="t">${j.printer} 출력 중 ${sws(j.colors,14)}</div><div class="s">${Object.entries(j.use).map(([c,v])=>`${fil(c).name} ${v}g`).join(' · ')}</div><div class="s">${j.items.map(([a,b])=>`#${a} ${prod(findO(a).items[b].pid).name}×${findO(a).items[b].qty}`).join(', ')}</div></div><div class="acts"><button class="sm pri" data-a="jobDone" data-v="${j.id}">완료</button><button class="sm red" data-a="jobFail" data-v="${j.id}">실패</button><button class="sm" data-a="jobCancel" data-v="${j.id}">취소</button></div></div>`).join('')||'<div class="done" style="padding:12px">출력 중인 프린터가 없어요</div>';
+ const items=Object.entries(g).map(([c,xs])=>`<div style="display:flex;gap:6px;align-items:center;margin:12px 0 6px;font-size:13px;color:var(--mute)">${sws(c.split('+'),14)} ${cname(c.split('+'))}</div>${xs.map(x=>{const k=`${x.o.id}:${x.ix}`;return`<button class="row ${sel.has(k)?'on':''} ${urg(x.o)}" data-a="sel" data-v="${k}"><span class="chk">${sel.has(k)?'✓':''}</span><div class="m"><div class="t">${esc(prod(x.i.pid).name)} ×${x.i.qty}</div><div class="s">#${x.o.id} ${esc(x.o.who)}${x.o.due?` · ${dday(x.o.due)}`:''}</div>${x.i.eng?`<span class="engrave" style="font-size:15px">${esc(x.i.eng)}</span>`:''}</div></button>`}).join('')}`).join('')||'<div class="done">출력할 품목이 없어요</div>';
+ const colors=selColors();
+ const bar=`<button class="btn" data-a="prepare" ${sel.size&&colors.length<=16?'':'disabled'}>${sel.size?`${sel.size}개 · 색 ${colors.length}/16 · 출력 준비`:'올릴 품목을 고르세요'}</button>`;
+ if(PC())return{h:hdr('출력')+`<div class="pcg"><div><h3>올릴 품목 <span>같은 색끼리</span></h3>${items}</div><div><h3>출력 중</h3>${jobs}</div></div>`,bar};
+ return{h:hdr('출력')+`<h3>출력 중</h3>${jobs}<h3>올릴 품목 <span>같은 색끼리</span></h3>${items}`,bar};
+}
+
+// ---------------------------------------------------------------- 재고
+function stockV(){
+ const row=(k,x)=>{const isF=k[0]==='F';return`<button class="stock ${isLow(k[0],x)?'low':''}" data-a="item" data-v="${k}">${isF?`<span class="sw" style="width:34px;height:34px;background:${x.hex}"></span>`:''}<div class="m"><b>${esc(x.name)}</b><div style="font-size:12px;color:var(--mute)">${isF?`쓰는 중 약 ${x.openG}g · `:''}기준 ${x.min}</div></div><div class="n">${isF?x.spools:x.qty}<small>${isF?'스풀':'개'}</small></div></button>`};
+ const f=VF().map(x=>row('F:'+x.id,x)).join(''),p=VPa().map(x=>row('P:'+x.id,x)).join('');
+ const pr=VPr().map(r=>`<button class="stock" data-a="form" data-v="R:${r.id}"><div class="m"><b>${esc(r.name)}</b><div style="font-size:12px;color:var(--mute)">${r.g}g · ${Object.entries(r.parts).map(([k,n])=>`${esc(part(k).name)} ${n}`).join(', ')||'부자재 없음'}</div></div><div style="font-weight:700">${won(r.price)}</div></button>`).join('');
+ const side=`<button class="side" data-a="form" data-v="new">+ 새로 등록</button>`;
+ if(PC())return{h:hdr('재고','',side)+`<div class="pcg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><h3>필라멘트</h3>${f}</div><div><h3>부자재 <span>출력 완료 때 자동 차감</span></h3>${p}</div><div><h3>상품</h3>${pr}</div></div>`,bar:''};
+ return{h:hdr('재고','',side)+`<h3>필라멘트</h3>${f}<h3>부자재 <span>출력 완료 때 자동 차감</span></h3>${p}<h3>상품</h3>${pr}`,bar:''};
+}
+function hist(m){const x=stockOf(m.key);return`<div class="hist ${m.undone?'x':''}"><div class="m"><b>${esc(x.name)}</b><div class="s">${md(m.at)} · ${esc(m.why)}${m.auto?' · 자동':''}${m.undone?` · 되돌림 (${esc(m.undone)})`:''}</div></div><span class="d ${m.d>0?'p':'n'}">${fmtD(m)}</span>${!m.undone&&!m.auto?`<button class="sm" data-a="undoSheet" data-v="${m.id}">되돌리기</button>`:''}</div>`}
+function itemV(){
+ const k=view.key,x=stockOf(k),isF=k[0]==='F',log=M.filter(m=>m.key===k);
+ const h=hdr(esc(x.name),'stock',`<button class="side" data-a="form" data-v="${k}">수정</button>`)+`<div style="display:flex;align-items:center;gap:14px;margin:6px 0 4px">${isF?`<span class="sw" style="width:44px;height:44px;background:${x.hex}"></span>`:''}<span class="big">${isF?x.spools:x.qty}</span><span style="color:var(--mute)">${isF?`스풀 + 쓰는 중 약 ${x.openG}g`:'개'}<br>기준 ${x.min}${isLow(k[0],x)?' · <b style="color:var(--red)">부족</b>':''}</span></div>
+ <h3>기록 <span>출력 자동 차감은 되돌릴 수 없어요</span></h3>${log.map(hist).join('')||'<div class="done">기록이 없어요</div>'}`;
+ return{h:PC()?`<div class="narrow">${h}</div>`:h,bar:`<button class="btn red" data-a="io" data-v="${k}|out">− 빼기</button><button class="btn" data-a="io" data-v="${k}|in">+ 입고</button>`};
+}
+
+// ---------------------------------------------------------------- 등록·수정
+let form=null;
+const MATS=['PLA','PETG','TPU','ABS','기타'];
+function formV(){
+ const f=form,v=f.v,isNew=f.mode==='new';
+ const inp=(k,l,t='text',ph='')=>`<span class="lbl">${l}</span><input class="in" data-in="f" data-v="${k}" type="${t}" ${t==='number'?'inputmode="numeric" min="0"':''} value="${esc(v[k]??'')}" placeholder="${ph}">`;
+ let b='';
+ if(f.kind==='F')b=`<span class="lbl">소재</span><div class="chips">${MATS.map(m=>`<button class="chip ${v.mat===m?'on':''}" data-a="fmat" data-v="${m}">${m}</button>`).join('')}</div>${inp('color','색 이름','text','예: 민트')}<span class="lbl">색 견본</span><input class="in" data-in="f" data-v="hex" type="color" value="${v.hex||'#9ad8c8'}" style="height:48px;padding:4px">${isNew?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div>${inp('spools','새 스풀','number','0')}</div><div>${inp('openG','쓰는 중 g','number','0')}</div></div>`:''}${inp('min','기준 (이보다 적으면 부족)','number','1')}`;
+ if(f.kind==='P')b=`${inp('name','이름','text','예: 자석 10mm')}${isNew?inp('qty','지금 수량','number','0'):''}${inp('min','기준 (이보다 적으면 부족)','number','10')}`;
+ if(f.kind==='R')b=`${inp('name','상품 이름','text','예: 하트 키링')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div>${inp('price','판매가','number','10000')}</div><div>${inp('g','1개당 g (예상)','number','12')}</div></div><span class="lbl">1개당 부자재</span>${VPa().map(pa=>{const n=v.parts[pa.id]||0;return`<div class="row" style="cursor:default"><button class="chk" style="${n?'background:var(--acc);border-color:var(--acc)':''}" data-a="fpart" data-v="${pa.id}">${n?'✓':''}</button><div class="m"><div class="t">${esc(pa.name)}</div></div>${n?`<div class="stepper"><button data-a="fpq" data-v="${pa.id}|-1">−</button><span>${n}</span><button data-a="fpq" data-v="${pa.id}|1">+</button></div>`:''}</div>`}).join('')}`;
+ const h=hdr(isNew?'새로 등록':'수정','formClose')+(isNew?`<div class="chips" style="margin-bottom:4px">${[['F','필라멘트'],['P','부자재'],['R','상품']].map(([k,l])=>`<button class="chip ${f.kind===k?'on':''}" data-a="fkind" data-v="${k}">${l}</button>`).join('')}</div>`:'')+b+(f.err?`<div style="color:var(--red);font-size:13px;margin-top:10px">${esc(f.err)}</div>`:'')+(!isNew?`<button class="lnk" style="color:var(--red);margin-top:10px" data-a="hide">${f.hideArm?'한 번 더 누르면 숨겨요 (기록은 남아요)':'더 안 써요 · 목록에서 숨기기'}</button>`:'');
+ return{h:PC()?`<div class="narrow">${h}</div>`:h,bar:`<button class="btn" data-a="formSave">${isNew?'등록':'저장'}</button>`};
+}
+function openForm(key){
+ if(key==='new'){form={kind:'F',mode:'new',v:{mat:'PLA',hex:'#9ad8c8',spools:1,openG:0,min:1,parts:{}},back:view};go({t:'form'});return}
+ const[k,id]=key.split(':');let v;
+ if(k==='F'){const x=fil(id);v={mat:x.name.split(' ')[0],color:x.name.split(' ').slice(1).join(' '),hex:x.hex,min:x.min}}
+ else if(k==='P'){const x=part(id);v={name:x.name,min:x.min}}
+ else{const x=prod(+id);v={name:x.name,price:x.price,g:x.g,parts:{...x.parts}}}
+ form={kind:k,mode:'edit',key,v,back:view};go({t:'form'})}
+function saveForm(){
+ const f=form,v=f.v,n=k=>Math.max(0,Math.round(+v[k]||0)),myId=f.key?f.key.split(':')[1]:null,same=(arr,name)=>arr.some(x=>x.name===name&&!x.hidden&&String(x.id)!==String(myId));
+ if(f.kind==='F'){if(!String(v.color||'').trim())return'색 이름을 적어주세요';const name=`${v.mat} ${v.color.trim()}`;if(same(F,name))return'같은 이름이 이미 있어요';
+  if(f.mode==='new'){const id='f'+Date.now();F.push({id,name,hex:v.hex,spools:0,openG:0,min:n('min')});if(n('spools'))move('F:'+id,n('spools'),'spool','처음 등록');if(n('openG'))move('F:'+id,Math.min(1000,n('openG')),'g','처음 등록');f.key='F:'+id}else Object.assign(fil(myId),{name,hex:v.hex,min:n('min')});return null}
+ if(f.kind==='P'){const name=String(v.name||'').trim();if(!name)return'이름을 적어주세요';if(same(PARTS,name))return'같은 이름이 이미 있어요';
+  if(f.mode==='new'){const id='p'+Date.now();PARTS.push({id,name,qty:0,min:n('min')});if(n('qty'))move('P:'+id,n('qty'),'part','처음 등록');f.key='P:'+id}else Object.assign(part(myId),{name,min:n('min')});return null}
+ const name=String(v.name||'').trim();if(!name)return'상품 이름을 적어주세요';if(!n('price'))return'판매가를 적어주세요';if(same(P,name))return'같은 이름이 이미 있어요';
+ if(f.mode==='new')P.push({id:Math.max(...P.map(p=>p.id))+1,name,price:n('price'),g:n('g'),parts:{...v.parts}});else Object.assign(prod(+myId),{name,price:n('price'),g:n('g'),parts:{...v.parts}});f.key=null;return null}
+
+// ---------------------------------------------------------------- 아래에서 올라오는 창
+function sheetV(){
+ if(!sheet)return'';const s=sheet;let h='',btn='';
+ const why=list=>`<span class="lbl">사유 (꼭 골라주세요)</span><div class="chips">${list.map((r,i)=>`<button class="chip ${s.why===i?'on':''}" data-a="why" data-v="${i}">${r}</button>`).join('')}</div>`;
+ if(s.type==='colors'){const it=draft.items[s.ix],rec=recentColors();const cell=c=>`<button class="${it.colors.includes(c.id)?'on':''}" data-a="tcol" data-v="${c.id}"><span class="sw" style="background:${c.hex}"></span>${esc(c.name)}</button>`;
+  h=`<h4>${esc(prod(it.pid).name)} 색상</h4><div class="note">여러 색이면 여러 개 · ${it.colors.length}/16</div><span class="lbl">최근 쓴 색</span><div class="cgrid">${rec.map(id=>cell(fil(id))).join('')}</div>${(()=>{const rest=VF().filter(f=>!rec.includes(f.id));return rest.length?`<span class="lbl">전체</span><div class="cgrid">${rest.map(cell).join('')}</div>`:''})()}`;btn=`<button class="btn" data-a="closeSheet">완료 · ${it.colors.length}색</button>`}
+ if(s.type==='ship'){const o=findO(s.id);h=`<h4>#${o.id} ${esc(o.who)} 발송</h4><span class="lbl">택배사</span><div class="chips">${CARRIERS.map(c=>`<button class="chip ${s.c===c?'on':''}" data-a="carrier" data-v="${c}">${c}</button>`).join('')}</div><span class="lbl">송장 번호</span><input class="in" id="trk" data-in="trk" inputmode="numeric" placeholder="숫자만" value="${esc(s.no)}">`;btn=`<button class="btn" data-a="shipOk" ${s.no?'':'disabled'}>발송 완료</button>`}
+ if(s.type==='prepare'){const busy=new Set(J.filter(j=>j.state==='run').map(j=>j.printer)),est=estUse();s.use??={...est};
+  h=`<h4>출력 준비 · ${sel.size}개</h4><span class="lbl">프린터</span><div class="prn">${['P1S','X2D','A1'].map(p=>`<button class="${s.pr===p?'on':''}" ${busy.has(p)?'disabled':''} data-a="pr" data-v="${p}"><b>${p}</b><span>${busy.has(p)?'출력 중':'대기'}</span></button>`).join('')}</div>
+  <span class="lbl">색별 사용량 · Bambu Studio 값으로 고쳐주세요</span>${Object.keys(est).map(c=>`<div class="gin">${sws([c],20)}<span style="flex:1">${esc(fil(c).name)}</span><input data-in="use" data-v="${c}" type="number" inputmode="numeric" min="0" value="${esc(s.use[c])}"><span>g</span></div>`).join('')}`;
+  btn=`<button class="btn" data-a="start" ${s.pr?'':'disabled'}>${s.pr?s.pr+'에서 ':''}출력 시작</button>`}
+ if(s.type==='io'){const x=stockOf(s.key),isF=s.key[0]==='F',out=s.mode==='out',u=isF?(s.unit==='spool'?'스풀':'g'):'개';
+  const have=isF?(s.unit==='spool'?x.spools:x.spools*1000+x.openG):x.qty;s.over=out&&s.qty>have;
+  const quick=isF?(s.unit==='spool'?[1,2,3,5]:[50,100,250,500]):[1,5,10,50];
+  h=`<h4>${esc(x.name)} ${out?'빼기':'입고'}</h4>${isF?`<div class="chips" style="margin-bottom:10px"><button class="chip ${s.unit==='spool'?'on':''}" data-a="unit" data-v="spool">스풀</button><button class="chip ${s.unit==='g'?'on':''}" data-a="unit" data-v="g">g</button></div>`:''}
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="stepper"><button data-a="ioq" data-v="-1">−</button><span>${s.qty}</span><button data-a="ioq" data-v="1">+</button></div><span>${u}</span><div class="chips">${quick.map(n=>`<button class="chip ${s.qty===n?'on':''}" data-a="ioset" data-v="${n}">${n}</button>`).join('')}</div></div>
+  ${s.over?`<div style="color:var(--red);font-size:13px;margin-top:8px">지금 ${have.toLocaleString()}${u}뿐이에요</div>`:''}${out?why(R.out):''}`;
+  btn=`<button class="btn ${out?'red':''}" data-a="ioOk" ${s.over||(out&&s.why==null)?'disabled':''}>${out?'−':'+'}${s.qty}${u} ${out?'빼기':'입고'}</button>`}
+ if(s.type==='cancel'){const o=findO(s.id),parts={};o.items.filter(i=>i.st==='done').forEach(i=>Object.entries(prod(i.pid).parts).forEach(([k,n])=>parts[k]=(parts[k]||0)+n*i.qty));
+  h=`<h4>#${o.id} 주문 취소</h4>${Object.keys(parts).length?`<div class="keep"><b>재고로 돌아가요</b>${Object.entries(parts).map(([k,n])=>`${esc(part(k).name)} ${n}개`).join(', ')}</div><div class="keep"><b>돌아오지 않아요</b>이미 쓴 필라멘트 (완성품은 남아요)</div>`:'<div class="keep">아직 출력 전이라 재고 변동은 없어요</div>'}${why(R.cancel)}`;btn=`<button class="btn red" data-a="cancelOk" ${s.why==null?'disabled':''}>주문 취소</button>`}
+ if(s.type==='undo'){const m=M.find(x=>x.id===s.id);h=`<h4>되돌리기</h4><div class="keep">${esc(stockOf(m.key).name)} ${fmtD(m)} (${esc(m.why)})를 반대로 되돌려요. 기록은 남아요.</div>${why(R.undo)}`;btn=`<button class="btn" data-a="undoOk" ${s.why==null?'disabled':''}>되돌리기</button>`}
+ if(s.type==='fail'){const j=J.find(x=>x.id===s.id);h=`<h4>${j.printer} 출력 실패</h4><span class="lbl">어디쯤에서 멈췄나요? 그만큼 필라멘트를 빼요</span><div class="chips">${[25,50,75,100].map(p=>`<button class="chip ${s.pct===p?'on':''}" data-a="pct" data-v="${p}">${p}%</button>`).join('')}</div><div class="keep" style="margin-top:8px">${Object.entries(j.use).map(([c,g])=>`${esc(fil(c).name)} ${Math.round(g*s.pct/100)}g`).join(' · ')} · 품목은 다시 출력 대기</div>${why(R.fail)}`;btn=`<button class="btn red" data-a="failOk" ${s.why==null?'disabled':''}>실패로 기록</button>`}
+ return`<div class="shade" data-a="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>${h}<div style="display:flex;gap:8px;margin-top:16px">${s.type==='colors'?'':`<button class="btn sec" data-a="closeSheet">닫기</button>`}${btn}</div></div></div>`;
+}
+
+// ---------------------------------------------------------------- 그리기
+const ICON={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
+function render(){
+ const map={home,orders,order,new:newOrder,print:printV,stock:stockV,item:itemV,form:formV};
+ const v=map[view.t]();const sc=$('screen').scrollTop;
+ $('screen').innerHTML=v.h;$('bar').innerHTML=v.bar||'';
+ const tab={order:'orders',new:'home',item:'stock',form:'stock'}[view.t]||view.t,urgent=tasks().filter(x=>x.u==='r').length;
+ $('tabs').innerHTML=Object.entries({home:'홈',orders:'주문',print:'출력',stock:'재고'}).map(([k,l])=>`<button data-a="go" data-v="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${k==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}</button>`).join('');
+ $('sheet').innerHTML=sheetV();
+ if(view.keep)$('screen').scrollTop=sc;view.keep=false;
+}
+function go(v){if(typeof v==='string'){if(v.startsWith('step:')){draft.step=+v.slice(5);v={t:'new'}}else v={t:v}}view=v;render();$('screen').scrollTop=0}
+const stay=()=>{view.keep=true;render()};
+
+// ---------------------------------------------------------------- 동작
+const A={
+ layout:v=>{document.body.classList.toggle('pc',v==='pc');document.querySelectorAll('[data-a=layout]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(view.t==='order')view={t:'orders',id:view.id};render()},
+ go:v=>{if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
+ open:v=>{if(PC())go({t:'orders',id:+v});else go({t:'order',id:+v})},
+ filter:v=>{filter=v;stay()},
+ newOrder:()=>{draft={step:1,items:[],who:'',ch:'dm',due:''};go({t:'new'})},
+ addP:v=>{draft.items.push({pid:+v,qty:1,colors:[recentColors()[0]||VF()[0].id],eng:'',st:'wait'});stay()},
+ qty:v=>{const[i,d]=v.split('|').map(Number);draft.items[i].qty+=d;if(draft.items[i].qty<1)draft.items.splice(i,1);stay()},
+ colors:v=>{sheet={type:'colors',ix:+v};stay()},
+ tcol:v=>{const cs=draft.items[sheet.ix].colors;if(cs.includes(v)){if(cs.length>1)cs.splice(cs.indexOf(v),1);else toast('1색 이상 골라야 해요')}else if(cs.length>=16)toast('최대 16색이에요');else cs.push(v);stay()},
+ engOpen:v=>{draft.items[+v].engOpen=true;stay();document.querySelector(`[data-in=eng][data-v="${v}"]`)?.focus()},
+ step:v=>{draft.step=+v;go({t:'new'})},
+ pickWho:v=>{const i=v.lastIndexOf('|');draft.who=v.slice(0,i);draft.ch=v.slice(i+1);stay()},
+ ch:v=>{draft.ch=v;stay()},due:v=>{draft.due=v;stay()},
+ saveOrder:()=>{const d=draft,o={id:seq++,ch:d.ch,who:d.who.trim(),paid:!['dm','friend'].includes(d.ch),created:new Date(today),due:d.due===''?null:dPlus(+d.due),items:d.items.map(i=>({pid:i.pid,qty:i.qty,colors:[...i.colors],eng:i.eng,st:'wait'}))};O.unshift(o);draft=null;toast(`#${o.id} 저장 · ${ST[stage(o)][0]}`);go('home')},
+ paid:v=>{findO(v).paid=true;toast(`#${v} 입금 확인 · 접수`);stay()},
+ ship:v=>{sheet={type:'ship',id:+v,c:CARRIERS[0],no:''};stay()},
+ carrier:v=>{sheet.c=v;stay()},
+ shipOk:()=>{findO(sheet.id).ship={c:sheet.c,no:sheet.no};toast(`#${sheet.id} 발송 완료`);sheet=null;stay()},
+ goPrint:()=>go('print'),
+ cancel:v=>{const o=findO(v);if(o.items.some(i=>i.st==='run')){toast('출력 중인 품목이 있어요. 완료·실패 처리 후 취소해요');return}sheet={type:'cancel',id:+v,why:null};stay()},
+ cancelOk:()=>{const o=findO(sheet.id),why=R.cancel[sheet.why],parts={};o.items.filter(i=>i.st==='done').forEach(i=>Object.entries(prod(i.pid).parts).forEach(([k,n])=>parts[k]=(parts[k]||0)+n*i.qty));Object.entries(parts).forEach(([k,n])=>move('P:'+k,n,'part',`#${o.id} 취소 · 부자재 복구`,true));o.cancel=true;o.cancelWhy=why;sheet=null;toast(`#${o.id} 취소 · ${why}`);stay()},
+ why:v=>{sheet.why=+v;stay()},pct:v=>{sheet.pct=+v;stay()},
+ sel:v=>{sel.has(v)?sel.delete(v):sel.add(v);stay()},
+ prepare:()=>{sheet={type:'prepare',pr:null};stay()},
+ pr:v=>{sheet.pr=v;stay()},
+ start:()=>{const items=[...sel].map(k=>k.split(':').map(Number));items.forEach(([a,b])=>findO(a).items[b].st='run');const use={};Object.entries(sheet.use).forEach(([c,g])=>use[c]=Math.max(0,Math.round(+g||0)));J.unshift({id:Date.now(),printer:sheet.pr,colors:Object.keys(use),items,state:'run',use});toast(`${sheet.pr} 출력 시작`);sel=new Set();sheet=null;stay()},
+ jobDone:v=>{const j=J.find(x=>x.id==v);j.state='done';j.items.forEach(([a,b])=>findO(a).items[b].st='done');const tag=`${j.printer} 출력 완료 #${[...new Set(j.items.map(x=>x[0]))].join(',#')}`;let g=0;Object.entries(j.use).forEach(([c,u])=>{g+=u;move('F:'+c,-u,'g',tag,true)});const need={};j.items.forEach(([a,b])=>{const it=findO(a).items[b];Object.entries(prod(it.pid).parts).forEach(([k,n])=>need[k]=(need[k]||0)+n*it.qty)});Object.entries(need).forEach(([k,n])=>move('P:'+k,-n,'part',tag,true));toast(`${j.printer} 완료 · 필라멘트 ${g}g 차감`);stay()},
+ jobFail:v=>{sheet={type:'fail',id:+v,pct:50,why:null};stay()},
+ failOk:()=>{const j=J.find(x=>x.id===sheet.id);j.state='fail';j.items.forEach(([a,b])=>findO(a).items[b].st='wait');const tag=`${j.printer} 실패 · ${R.fail[sheet.why]} (${sheet.pct}%)`;let g=0;Object.entries(j.use).forEach(([c,u])=>{const x=Math.round(u*sheet.pct/100);g+=x;move('F:'+c,-x,'g',tag,true)});toast(`실패 기록 · ${g}g 차감 · 품목은 다시 대기`);sheet=null;stay()},
+ jobCancel:v=>{const j=J.find(x=>x.id==v);j.state='cancel';j.items.forEach(([a,b])=>findO(a).items[b].st='wait');toast(`${j.printer} 출력 취소 · 재료는 그대로`);stay()},
+ item:v=>go({t:'item',key:v}),
+ io:v=>{const[k,m]=v.split('|');sheet={type:'io',key:k,mode:m,unit:k[0]==='F'?'spool':'part',qty:k[0]==='F'?1:10,why:null};stay()},
+ unit:v=>{sheet.unit=v;sheet.qty=v==='spool'?1:100;stay()},
+ ioq:v=>{sheet.qty=Math.max(1,sheet.qty+(+v)*(sheet.unit==='g'?10:1));stay()},ioset:v=>{sheet.qty=+v;stay()},
+ ioOk:()=>{const s=sheet,out=s.mode==='out',m=move(s.key,out?-s.qty:s.qty,s.unit,out?R.out[s.why]:'입고');sheet=null;toast(`${stockOf(s.key).name} ${fmtD(m)}`,m.id);stay()},
+ undoSheet:v=>{$('toast').classList.remove('show');sheet={type:'undo',id:+v,why:null};stay()},
+ undoOk:()=>{const m=M.find(x=>x.id===sheet.id);applyRaw(m.key,-m.d,m.unit);m.undone=R.undo[sheet.why];sheet=null;toast('되돌렸어요');stay()},
+ closeSheet:(v,e)=>{sheet=null;stay()},
+ form:v=>openForm(v),
+ fkind:v=>{form.kind=v;form.err=null;stay()},fmat:v=>{form.v.mat=v;stay()},
+ fpart:v=>{const p=form.v.parts;p[v]?delete p[v]:p[v]=1;stay()},
+ fpq:v=>{const[id,d]=v.split('|');form.v.parts[id]=Math.max(1,(form.v.parts[id]||1)+(+d));stay()},
+ formSave:()=>{const err=saveForm();if(err){form.err=err;stay();return}toast(form.mode==='new'?'등록했어요':'저장했어요');if(form.key&&form.kind!=='R')go({t:'item',key:form.key});else go('stock')},
+ hide:()=>{if(!form.hideArm){form.hideArm=true;stay();return}const[k,id]=form.key.split(':');(k==='F'?fil(id):k==='P'?part(id):prod(+id)).hidden=true;toast('목록에서 숨겼어요');go('stock')},
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+ if(el.classList.contains('shade')&&e.target!==el)return; // 창 안쪽을 눌렀을 때는 닫지 않음
+ const f=A[el.dataset.a];if(f)f(el.dataset.v,e)});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)return;
+ if(k==='q'){q=t.value;const pos=t.selectionStart;stay();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}
+ if(k==='who'){draft.who=t.value;const b=document.querySelector('#bar .btn');if(b)b.disabled=!t.value.trim()}
+ if(k==='eng')draft.items[+t.dataset.v].eng=t.value;
+ if(k==='trk'){sheet.no=t.value.trim();const b=document.querySelector('[data-a=shipOk]');if(b)b.disabled=!sheet.no}
+ if(k==='use')sheet.use[t.dataset.v]=t.value;
+ if(k==='f')form.v[t.dataset.v]=t.value;
 });
-document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('shade')){sheet=null;render()}});
-document.addEventListener('input',e=>{if(e.target.dataset.useg!==undefined){(ui.useEdit||(ui.useEdit={}))[e.target.dataset.useg]=e.target.value;return}if(e.target.dataset.f!==undefined&&ui.form){ui.form.v[e.target.dataset.f]=e.target.value;return}if(e.target.dataset.eng!==undefined&&draft)draft.items[+e.target.dataset.eng].eng=e.target.value});
 render();
 }
 </script>
