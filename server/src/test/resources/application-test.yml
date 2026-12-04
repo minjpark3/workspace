@@ -1,9 +1,3 @@
 mjos:
   api:
     key: test-key
-  printers:
-    poll-seconds: 3600
-  schedule:
-    morning-cron: "-"
-    evening-cron: "-"
-    followup-cron: "-"

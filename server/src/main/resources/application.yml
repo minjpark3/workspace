@@ -22,66 +22,12 @@ management:
       exposure:
         include: health,info
 
-logging:
-  level:
-    com.mjos: INFO
-
 mjos:
   zone: Asia/Seoul
   api:
-    # n8n·관리 도구가 /api/** 호출 시 X-API-Key 헤더로 보내는 값
+    # 웹앱·외부 도구가 /api/** 호출 시 X-API-Key 헤더로 보내는 값 (로컬 실행에서는 생략 가능)
     key: ${MJOS_API_KEY:}
   telegram:
+    # 알림 전용. 비워두면 알림은 로그로만 남는다
     bot-token: ${TELEGRAM_BOT_TOKEN:}
     allowed-chat-ids: ${TELEGRAM_ALLOWED_CHAT_IDS:}
-  ai:
-    api-key: ${ANTHROPIC_API_KEY:}
-    model: ${AI_MODEL:claude-opus-5-5}
-    monthly-budget-usd: ${AI_MONTHLY_BUDGET_USD:20}
-    # 모델을 바꾸면 단가도 같이 바꿔야 예산 상한 계산이 맞습니다 (USD / 1M tokens)
-    input-usd-per-mtok: ${AI_INPUT_USD_PER_MTOK:4.0}
-    output-usd-per-mtok: ${AI_OUTPUT_USD_PER_MTOK:20.0}
-  printers:
-    # mock: 가짜 프린터 데이터 / homeassistant: 실제 ha-bambulab 센서
-    mode: ${PRINTER_MODE:mock}
-    ha-url: ${HA_URL:http://home-assistant:8123}
-    ha-token: ${HA_TOKEN:}
-    poll-seconds: 30
-    # ha-bambulab 엔티티: sensor.<prefix>_<suffix>
-    suffix-status: print_status
-    suffix-progress: print_progress
-    suffix-remaining: remaining_time
-    suffix-task: task_name
-    list:
-      - code: P1S
-        name: P1S Combo
-        entity-prefix: ${PRINTER_P1S_PREFIX:p1s}
-        power-watts: 150
-      - code: X2D
-        name: X2D Combo
-        entity-prefix: ${PRINTER_X2D_PREFIX:x2d}
-        power-watts: 250
-      - code: A1
-        name: A1 Combo
-        entity-prefix: ${PRINTER_A1_PREFIX:a1}
-        power-watts: 100
-  printing:
-    daily-print-hours: ${PRINT_DAILY_HOURS:16}
-    buffer-days: 1
-    electricity-krw-per-kwh: 150
-    # 판매 채널별 수수료율(대략치). 실제 계약 수수료로 꼭 바꾸세요.
-    platform-fee-rates:
-      smartstore: 0.055
-      coupang: 0.108
-      idus: 0.20
-      direct: 0.0
-  calendar:
-    calendar-id: ${GOOGLE_CALENDAR_ID:}
-    credentials-file: ${GOOGLE_CREDENTIALS_FILE:}
-  study:
-    daily-review-cap: ${STUDY_DAILY_REVIEW_CAP:5}
-    intervals: 1,3,7,14,30
-  schedule:
-    morning-cron: "0 30 7 * * *"
-    evening-cron: "0 0 22 * * *"
-    followup-cron: "0 0 9 * * *"

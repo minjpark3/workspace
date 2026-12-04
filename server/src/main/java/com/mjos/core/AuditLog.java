@@ -38,8 +38,8 @@ public class AuditLog {
         if ("ERROR".equals(level)) log.error("[{}] {}", source, message);
         else log.info("[{}] {} {}", level, source, message);
         try {
-            jdbc.sql("insert into audit_error_logs(source, level, message, detail, idempotency_key) values (?,?,?,?,?)")
-                    .params(source, level, message, detail, idempotencyKey)
+            jdbc.sql("insert into audit_logs(source, level, message, detail) values (?,?,?,?)")
+                    .params(source, level, message, detail)
                     .update();
         } catch (Exception e) {
             log.error("audit 기록 실패", e);

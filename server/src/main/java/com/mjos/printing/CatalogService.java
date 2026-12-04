@@ -1,123 +1,166 @@
 package com.mjos.printing;
 
 import com.mjos.core.BusinessException;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-/** 상품·자재·BOM 등록. */
+/**
+ * 필라멘트·부자재·상품 등록, 수정, 숨기기.
+ * 삭제 대신 숨긴다: 예전 주문과 재고 기록이 깨지지 않게. 숨긴 항목은 목록·주문 입력에 나오지 않는다.
+ */
 @Service
 public class CatalogService {
 
-    public record MaterialReq(@NotBlank String code, @NotBlank String kind, @NotBlank String name,
-                              String material, String color, @NotBlank String unit,
-                              BigDecimal unitCost, BigDecimal safetyStock) {}
+    public static final Set<String> MATERIALS = Set.of("PLA", "PETG", "TPU", "ABS", "기타");
 
-    public record BomReq(@NotBlank String materialCode, @NotNull @Positive BigDecimal qtyPerUnit) {}
+    public record FilamentForm(String material, String colorName, String hex, Integer minSpools, Integer initialSpools, Integer initialOpenG) {}
 
-    public record ProductReq(@NotBlank String sku, @NotBlank String name, @NotNull BigDecimal price,
-                             @Positive int printMinutes, BigDecimal packagingCost, BigDecimal lossFactor,
-                             @Valid List<BomReq> bom) {}
+    public record PartForm(String name, Integer minQty, Integer initialQty) {}
 
-    public record Product(long id, String sku, String name, BigDecimal price, int printMinutes,
-                          BigDecimal packagingCost, BigDecimal lossFactor) {}
+    public record ProductForm(String name, Integer price, Integer gramsEst, Map<Long, Integer> parts) {}
 
-    public record BomRow(long materialId, String materialCode, String kind, BigDecimal qtyPerUnit, boolean isFilament,
-                         BigDecimal unitCost) {}
+    public record Product(long id, String name, int price, int gramsEst, List<ProductPart> parts) {}
+
+    public record ProductPart(long partId, String partName, int qty) {}
 
     private final JdbcClient jdbc;
+    private final StockService stock;
 
-    public CatalogService(JdbcClient jdbc) {
+    public CatalogService(JdbcClient jdbc, StockService stock) {
         this.jdbc = jdbc;
+        this.stock = stock;
     }
 
-    public long upsertMaterial(MaterialReq r) {
-        return jdbc.sql("""
-                insert into materials(code, kind, name, material, color, unit, unit_cost, safety_stock)
-                values (?,?,?,?,?,?,?,?)
-                on conflict (code) do update set kind=excluded.kind, name=excluded.name, material=excluded.material,
-                  color=excluded.color, unit=excluded.unit, unit_cost=excluded.unit_cost, safety_stock=excluded.safety_stock
-                returning id""")
-                .params(r.code().toUpperCase(), r.kind().toUpperCase(), r.name(), r.material(), r.color(), r.unit(),
-                        r.unitCost() == null ? BigDecimal.ZERO : r.unitCost(),
-                        r.safetyStock() == null ? BigDecimal.ZERO : r.safetyStock())
-                .query(Long.class).single();
-    }
-
+    // ------------------------------------------------------------ 필라멘트
     @Transactional
-    public long upsertProduct(ProductReq r) {
-        long id = jdbc.sql("""
-                insert into products(sku, name, price, print_minutes, packaging_cost, loss_factor)
-                values (?,?,?,?,?,?)
-                on conflict (sku) do update set name=excluded.name, price=excluded.price, print_minutes=excluded.print_minutes,
-                  packaging_cost=excluded.packaging_cost, loss_factor=excluded.loss_factor
-                returning id""")
-                .params(r.sku().toUpperCase(), r.name(), r.price(), r.printMinutes(),
-                        r.packagingCost() == null ? BigDecimal.ZERO : r.packagingCost(),
-                        r.lossFactor() == null ? new BigDecimal("1.10") : r.lossFactor())
-                .query(Long.class).single();
-        jdbc.sql("delete from product_bom where product_id = ?").param(id).update();
-        if (r.bom() != null) {
-            for (BomReq b : r.bom()) {
-                var m = jdbc.sql("select id, kind from materials where code = ?").param(b.materialCode().toUpperCase())
-                        .query((rs, i) -> new Object[]{rs.getLong(1), rs.getString(2)}).optional()
-                        .orElseThrow(() -> new BusinessException("자재 코드 없음: " + b.materialCode()));
-                jdbc.sql("insert into product_bom(product_id, material_id, qty_per_unit, is_filament) values (?,?,?,?)")
-                        .params(id, m[0], b.qtyPerUnit(), "FILAMENT".equals(m[1])).update();
-            }
-        }
+    public long createFilament(FilamentForm f) {
+        validate(f);
+        long id = unique(() -> jdbc.sql("insert into filaments(material, color_name, hex, min_spools) values (?,?,?,?) returning id")
+                .params(f.material(), f.colorName().trim(), hex(f.hex()), nz(f.minSpools(), 1)).query(Long.class).single());
+        stock.initial(StockService.ItemType.FILAMENT, id, "spool", nz(f.initialSpools(), 0));
+        int open = nz(f.initialOpenG(), 0);
+        if (open > 1000) throw new BusinessException("쓰는 중인 스풀은 1000g 이하로 적어주세요");
+        stock.initial(StockService.ItemType.FILAMENT, id, "g", open);
         return id;
     }
 
+    public void updateFilament(long id, FilamentForm f) {
+        validate(f);
+        int n = unique(() -> jdbc.sql("update filaments set material=?, color_name=?, hex=?, min_spools=? where id=? and not hidden")
+                .params(f.material(), f.colorName().trim(), hex(f.hex()), nz(f.minSpools(), 1), id).update());
+        if (n == 0) throw new BusinessException("필라멘트가 없어요");
+    }
+
+    private static void validate(FilamentForm f) {
+        if (f.material() == null || !MATERIALS.contains(f.material())) throw new BusinessException("소재를 골라주세요");
+        if (f.colorName() == null || f.colorName().isBlank()) throw new BusinessException("색 이름을 적어주세요");
+    }
+
+    // ------------------------------------------------------------ 부자재
+    @Transactional
+    public long createPart(PartForm f) {
+        if (f.name() == null || f.name().isBlank()) throw new BusinessException("이름을 적어주세요");
+        long id = unique(() -> jdbc.sql("insert into parts(name, min_qty) values (?,?) returning id")
+                .params(f.name().trim(), nz(f.minQty(), 0)).query(Long.class).single());
+        stock.initial(StockService.ItemType.PART, id, "ea", nz(f.initialQty(), 0));
+        return id;
+    }
+
+    public void updatePart(long id, PartForm f) {
+        if (f.name() == null || f.name().isBlank()) throw new BusinessException("이름을 적어주세요");
+        int n = unique(() -> jdbc.sql("update parts set name=?, min_qty=? where id=? and not hidden")
+                .params(f.name().trim(), nz(f.minQty(), 0), id).update());
+        if (n == 0) throw new BusinessException("부자재가 없어요");
+    }
+
+    // ------------------------------------------------------------ 상품
+    @Transactional
+    public long createProduct(ProductForm f) {
+        validate(f);
+        long id = unique(() -> jdbc.sql("insert into products(name, price, grams_est) values (?,?,?) returning id")
+                .params(f.name().trim(), f.price(), nz(f.gramsEst(), 0)).query(Long.class).single());
+        saveParts(id, f.parts());
+        return id;
+    }
+
+    @Transactional
+    public void updateProduct(long id, ProductForm f) {
+        validate(f);
+        int n = unique(() -> jdbc.sql("update products set name=?, price=?, grams_est=? where id=? and not hidden")
+                .params(f.name().trim(), f.price(), nz(f.gramsEst(), 0), id).update());
+        if (n == 0) throw new BusinessException("상품이 없어요");
+        jdbc.sql("delete from product_parts where product_id = ?").param(id).update();
+        saveParts(id, f.parts());
+    }
+
+    private static void validate(ProductForm f) {
+        if (f.name() == null || f.name().isBlank()) throw new BusinessException("상품 이름을 적어주세요");
+        if (f.price() == null || f.price() <= 0) throw new BusinessException("판매가를 적어주세요");
+    }
+
+    private void saveParts(long productId, Map<Long, Integer> parts) {
+        if (parts == null) return;
+        parts.forEach((partId, qty) -> {
+            if (qty == null || qty <= 0) return;
+            stock.part(partId);   // 없는 부자재면 예외
+            jdbc.sql("insert into product_parts(product_id, part_id, qty) values (?,?,?)").params(productId, partId, qty).update();
+        });
+    }
+
     public List<Product> products() {
-        return jdbc.sql("select id, sku, name, price, print_minutes, packaging_cost, loss_factor from products where active order by sku")
-                .query(Product.class).list();
+        return jdbc.sql("select id, name, price, grams_est from products where not hidden order by id")
+                .query((rs, i) -> new Product(rs.getLong(1), rs.getString(2), rs.getInt(3), rs.getInt(4), productParts(rs.getLong(1))))
+                .list();
     }
 
-    public record ProductOption(long id, String sku, String name, BigDecimal price, int printMinutes, boolean hasFilament) {}
-
-    public List<ProductOption> productOptions() {
-        return jdbc.sql("""
-                select p.id, p.sku, p.name, p.price, p.print_minutes,
-                       exists(select 1 from product_bom b where b.product_id = p.id and b.is_filament) as has_filament
-                from products p where p.active order by p.name""").query(ProductOption.class).list();
+    public Product product(long id) {
+        return jdbc.sql("select id, name, price, grams_est from products where id = ?").param(id)
+                .query((rs, i) -> new Product(rs.getLong(1), rs.getString(2), rs.getInt(3), rs.getInt(4), productParts(rs.getLong(1))))
+                .optional().orElseThrow(() -> new BusinessException("상품이 없어요"));
     }
 
-    public Product productById(long id) {
-        return jdbc.sql("select id, sku, name, price, print_minutes, packaging_cost, loss_factor from products where id = ?")
-                .param(id).query(Product.class).optional().orElseThrow(() -> new BusinessException("상품 없음"));
+    List<ProductPart> productParts(long productId) {
+        return jdbc.sql("select pp.part_id, p.name as part_name, pp.qty from product_parts pp join parts p on p.id = pp.part_id where pp.product_id = ? order by p.id")
+                .param(productId).query(ProductPart.class).list();
     }
 
-    public Product productBySku(String sku) {
-        return jdbc.sql("select id, sku, name, price, print_minutes, packaging_cost, loss_factor from products where sku = ? and active")
-                .param(sku.toUpperCase()).query(Product.class).optional()
-                .orElseThrow(() -> new BusinessException("상품 SKU 없음: " + sku + " (/products 로 목록 확인)"));
+    // ------------------------------------------------------------ 숨기기
+    public void hide(String kind, long id) {
+        String table = switch (kind) {
+            case "filament" -> "filaments";
+            case "part" -> "parts";
+            case "product" -> "products";
+            default -> throw new BusinessException("알 수 없는 종류");
+        };
+        if (jdbc.sql("update " + table + " set hidden = true where id = ? and not hidden").param(id).update() == 0) {
+            throw new BusinessException("이미 숨겼거나 없는 항목이에요");
+        }
     }
 
-    public List<BomRow> bom(long productId) {
-        return jdbc.sql("""
-                select b.material_id, m.code as material_code, m.kind, b.qty_per_unit, b.is_filament, m.unit_cost
-                from product_bom b join materials m on m.id = b.material_id where b.product_id = ?""")
-                .param(productId).query(BomRow.class).list();
+    // ------------------------------------------------------------ 도우미
+    private static int nz(Integer v, int dflt) {
+        if (v == null) return dflt;
+        if (v < 0) throw new BusinessException("0 이상으로 적어주세요");
+        return v;
     }
 
-    public record MaterialRef(long id, String code, BigDecimal unitCost) {}
-
-    public String materialCode(long id) {
-        return jdbc.sql("select code from materials where id = ?").param(id).query(String.class).optional()
-                .orElseThrow(() -> new BusinessException("자재 없음"));
+    private static String hex(String h) {
+        return h != null && h.matches("#[0-9a-fA-F]{6}") ? h.toLowerCase() : "#cccccc";
     }
 
-    public MaterialRef material(String code) {
-        return jdbc.sql("select id, code, unit_cost from materials where code = ?").param(code.toUpperCase())
-                .query(MaterialRef.class).optional()
-                .orElseThrow(() -> new BusinessException("자재 코드 없음: " + code));
+    private interface Sql<T> { T run(); }
+
+    private static <T> T unique(Sql<T> s) {
+        try {
+            return s.run();
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException("같은 이름이 이미 있어요");
+        }
     }
 }

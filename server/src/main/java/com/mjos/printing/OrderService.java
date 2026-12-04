@@ -2,221 +2,222 @@ package com.mjos.printing;
 
 import com.mjos.config.MjosProperties;
 import com.mjos.core.BusinessException;
-import com.mjos.core.Domain;
-import com.mjos.core.Fmt;
-import com.mjos.core.Idempotency;
-import com.mjos.core.TaskScheduleService;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Positive;
+import com.mjos.core.Reasons;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.OffsetDateTime;
+import java.util.*;
 
+/**
+ * 주문: 입력 → (입금 대기) → 접수 → 제작 중 → 제작 완료 → 발송 완료, 어느 단계에서든 취소.
+ * 단계는 저장하지 않고 입금·품목 상태·발송·취소에서 계산한다.
+ */
 @Service
 public class OrderService {
 
-    public record NewItem(@NotBlank String sku, @Positive int quantity, BigDecimal unitPrice,
-                          String optionText, String filamentCode) {}
+    public static final Map<String, String> CHANNELS = new LinkedHashMap<>();
+    static {
+        CHANNELS.put("dm", "인스타 DM");
+        CHANNELS.put("friend", "지인");
+        CHANNELS.put("smartstore", "스마트스토어");
+        CHANNELS.put("idus", "아이디어스");
+    }
+    /** 결제가 끝난 채 들어오는 채널 → 바로 접수 */
+    private static final Set<String> PREPAID = Set.of("smartstore", "idus");
+    public static final int MAX_COLORS = 16;
 
-    public record NewOrder(String idempotencyKey, @NotBlank String channel, String externalOrderId, String customerName,
-                           LocalDate dueDate, BigDecimal shippingCost, BigDecimal salesAmount,
-                           @NotEmpty @Valid List<NewItem> items, String memo) {}
+    public enum Stage {
+        CANCELLED("취소"), AWAITING_PAYMENT("입금 대기"), RECEIVED("접수"), MAKING("제작 중"), MADE("제작 완료"), SHIPPED("발송 완료");
+        public final String label;
+        Stage(String l) { this.label = l; }
+    }
 
-    public record Created(long orderId, boolean duplicate, LocalDate estimatedShipDate, String message) {}
+    public record NewItem(long productId, int qty, List<Long> colors, String engraving) {}
 
-    public record Order(long id, String channel, String externalOrderId, String customerName, String status,
-                        LocalDate dueDate, LocalDate estimatedShipDate, BigDecimal salesAmount, int printMinutes,
-                        String itemsText) {}
+    public record NewOrder(String channel, String customer, LocalDate dueDate, List<NewItem> items) {}
 
-    private static final String ORDER_SQL = """
-            select o.id, o.channel, o.external_order_id, o.customer_name, o.status, o.due_date, o.estimated_ship_date,
-                   o.sales_amount, o.print_minutes,
-                   string_agg(p.name || ' x' || i.quantity || coalesce(' ' || i.option_text, ''), ', ') as items_text
-            from orders o left join order_items i on i.order_id = o.id left join products p on p.id = i.product_id
-            %s group by o.id %s""";
+    public record Item(long id, long productId, String productName, int qty, int unitPrice, String engraving, String status,
+                       List<Long> colors) {}
+
+    public record Order(long id, String channel, String customer, LocalDate dueDate, OffsetDateTime createdAt,
+                        OffsetDateTime paidAt, String shipCarrier, String shipNo, OffsetDateTime shippedAt,
+                        OffsetDateTime cancelledAt, String cancelReason, List<Item> items) {
+        public int total() { return items.stream().mapToInt(i -> i.unitPrice() * i.qty()).sum(); }
+
+        public Stage stage() {
+            if (cancelledAt != null) return Stage.CANCELLED;
+            if (paidAt == null) return Stage.AWAITING_PAYMENT;
+            if (shippedAt != null) return Stage.SHIPPED;
+            if (items.stream().allMatch(i -> i.status().equals("DONE"))) return Stage.MADE;
+            if (items.stream().anyMatch(i -> !i.status().equals("WAIT"))) return Stage.MAKING;
+            return Stage.RECEIVED;
+        }
+    }
+
+    public record Customer(String customer, String channel) {}
+
+    public record MonthSales(int orders, long sales) {}
+
+    private record Head(long id, String channel, String customer, LocalDate dueDate, OffsetDateTime createdAt,
+                        OffsetDateTime paidAt, String shipCarrier, String shipNo, OffsetDateTime shippedAt,
+                        OffsetDateTime cancelledAt, String cancelReason) {}
 
     private final JdbcClient jdbc;
     private final CatalogService catalog;
-    private final InventoryService inventory;
-    private final PrinterService printers;
-    private final TaskScheduleService tasks;
-    private final Idempotency idempotency;
+    private final StockService stock;
     private final MjosProperties props;
 
-    public OrderService(JdbcClient jdbc, CatalogService catalog, InventoryService inventory, PrinterService printers,
-                        TaskScheduleService tasks, Idempotency idempotency, MjosProperties props) {
+    public OrderService(JdbcClient jdbc, CatalogService catalog, StockService stock, MjosProperties props) {
         this.jdbc = jdbc;
         this.catalog = catalog;
-        this.inventory = inventory;
-        this.printers = printers;
-        this.tasks = tasks;
-        this.idempotency = idempotency;
+        this.stock = stock;
         this.props = props;
     }
 
+    // ------------------------------------------------------------ 입력
     @Transactional
-    public Created create(NewOrder req) {
-        if (req.idempotencyKey() != null && !idempotency.claim(req.idempotencyKey(), "order")) {
-            long existing = jdbc.sql("select id from orders where idempotency_key = ?").param(req.idempotencyKey())
-                    .query(Long.class).optional().orElse(-1L);
-            return new Created(existing, true, null, "이미 등록된 주문입니다 (#" + existing + ")");
-        }
-
-        // 1) 상품·BOM 해석 + 원가 추정
-        record Resolved(NewItem item, CatalogService.Product product, List<CatalogService.BomRow> bom, Long filamentOverrideId,
-                        BigDecimal filamentOverrideCost) {}
-        List<Resolved> resolved = new ArrayList<>();
-        List<CostCalculator.ItemSpec> specs = new ArrayList<>();
-        BigDecimal sales = BigDecimal.ZERO;
-        for (NewItem it : req.items()) {
-            var product = catalog.productBySku(it.sku());
-            var bom = catalog.bom(product.id());
-            Long overrideId = null;
-            BigDecimal overrideCost = null;
-            if (it.filamentCode() != null && !it.filamentCode().isBlank()) {
-                var m = catalog.material(it.filamentCode());
-                overrideId = m.id();
-                overrideCost = m.unitCost();
-            }
-            final BigDecimal oc = overrideCost;
-            var lines = bom.stream().map(b -> new CostCalculator.BomLine(b.qtyPerUnit(), b.isFilament(),
-                    b.isFilament() && oc != null ? oc : b.unitCost())).toList();
-            specs.add(new CostCalculator.ItemSpec(it.quantity(), product.printMinutes(), product.packagingCost(), product.lossFactor(), lines));
-            BigDecimal unitPrice = it.unitPrice() != null ? it.unitPrice() : product.price();
-            sales = sales.add(unitPrice.multiply(BigDecimal.valueOf(it.quantity())));
-            resolved.add(new Resolved(it, product, bom, overrideId, overrideCost));
-        }
-        if (req.salesAmount() != null) sales = req.salesAmount();
-        BigDecimal shipping = req.shippingCost() == null ? BigDecimal.ZERO : req.shippingCost();
-        var cost = CostCalculator.estimate(specs, sales, shipping, props.printing().feeRate(req.channel()),
-                printers.avgPowerWatts(), props.printing().electricityKrwPerKwh());
-
-        // 2) 예상 출고일
-        LocalDate today = LocalDate.now(props.zoneId());
-        LocalDate eta = EtaCalculator.estimate(runningRemaining(), queuedMinutes(), cost.printMinutes(),
-                props.printing().dailyPrintHours(), props.printing().bufferDays(), today);
-
-        // 3) 저장
-        long orderId = jdbc.sql("""
-                insert into orders(channel, external_order_id, customer_name, due_date, estimated_ship_date, sales_amount,
-                  shipping_cost, platform_fee, material_cost, packaging_cost, electricity_cost, print_minutes, memo, idempotency_key)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id""")
-                .params(req.channel().toLowerCase(), req.externalOrderId(), req.customerName(), req.dueDate(), eta,
-                        cost.sales(), cost.shipping(), cost.platformFee(), cost.material(), cost.packaging(),
-                        cost.electricity(), cost.printMinutes(), req.memo(), req.idempotencyKey())
+    public Order create(NewOrder o) {
+        if (o.channel() == null || !CHANNELS.containsKey(o.channel())) throw new BusinessException("채널을 골라주세요");
+        if (o.customer() == null || o.customer().isBlank()) throw new BusinessException("고객을 적어주세요");
+        if (o.items() == null || o.items().isEmpty()) throw new BusinessException("상품을 1개 이상 담아주세요");
+        boolean prepaid = PREPAID.contains(o.channel());
+        long id = jdbc.sql("insert into orders(channel, customer, due_date, paid_at) values (?,?,?,?) returning id")
+                .params(o.channel(), o.customer().trim(), o.dueDate(), prepaid ? OffsetDateTime.now() : null)
                 .query(Long.class).single();
-
-        // 4) 주문 품목 + 예약 재고
-        for (Resolved r : resolved) {
-            BigDecimal unitPrice = r.item().unitPrice() != null ? r.item().unitPrice() : r.product().price();
-            jdbc.sql("insert into order_items(order_id, product_id, quantity, unit_price, option_text, filament_material_id) values (?,?,?,?,?,?)")
-                    .params(orderId, r.product().id(), r.item().quantity(), unitPrice, r.item().optionText(), r.filamentOverrideId())
-                    .update();
-            for (var b : r.bom()) {
-                long materialId = b.isFilament() && r.filamentOverrideId() != null ? r.filamentOverrideId() : b.materialId();
-                BigDecimal factor = b.isFilament() ? r.product().lossFactor() : BigDecimal.ONE;
-                BigDecimal qty = b.qtyPerUnit().multiply(BigDecimal.valueOf(r.item().quantity())).multiply(factor);
-                inventory.reserve(materialId, orderId, qty, "주문 #" + orderId + " 예약");
+        for (NewItem it : o.items()) {
+            if (it.qty() <= 0) throw new BusinessException("수량은 1 이상이어야 해요");
+            List<Long> colors = it.colors() == null ? List.of() : it.colors().stream().distinct().toList();
+            if (colors.isEmpty()) throw new BusinessException("색을 1개 이상 골라주세요");
+            if (colors.size() > MAX_COLORS) throw new BusinessException("한 품목에 색은 최대 " + MAX_COLORS + "개예요");
+            var p = catalog.product(it.productId());
+            long itemId = jdbc.sql("insert into order_items(order_id, product_id, qty, unit_price, engraving) values (?,?,?,?,?) returning id")
+                    .params(id, p.id(), it.qty(), p.price(), blankToNull(it.engraving())).query(Long.class).single();
+            int ord = 0;
+            for (Long c : colors) {
+                stock.filament(c);   // 없는 색이면 예외
+                jdbc.sql("insert into order_item_colors(item_id, filament_id, ord) values (?,?,?)").params(itemId, c, ord++).update();
             }
         }
-        if (req.idempotencyKey() != null) idempotency.attachResult(req.idempotencyKey(), "order:" + orderId);
-
-        // 5) 일정
-        LocalDate deadline = req.dueDate() != null ? req.dueDate() : eta;
-        String title = "출고 마감 주문#" + orderId + " " + summaryOf(resolved.stream().map(r -> r.product().name() + " x" + r.item().quantity()).toList());
-        tasks.upsertForRef(Domain.PRINTING, "ORDER", orderId, title, "채널: " + req.channel(), null, deadline, 2);
-
-        // 6) 결과 메시지
-        StringBuilder msg = new StringBuilder("🧾 주문 #" + orderId + " 등록 (" + req.channel() + ")\n");
-        resolved.forEach(r -> msg.append("- ").append(r.product().name()).append(" x").append(r.item().quantity())
-                .append(r.item().optionText() == null ? "" : " " + r.item().optionText()).append('\n'));
-        msg.append("매출 ").append(Fmt.won(cost.sales())).append(" · 예상 순이익 ").append(Fmt.won(cost.net())).append('\n');
-        msg.append("출력 ").append(Fmt.minutes(cost.printMinutes())).append(" · 예상 출고일 ").append(eta);
-        if (req.dueDate() != null && eta.isAfter(req.dueDate())) msg.append("\n⚠️ 납기(").append(req.dueDate()).append(")보다 늦을 수 있어요!");
-        var shortages = inventory.shortages();
-        if (!shortages.isEmpty()) msg.append("\n⚠️ 재고 부족: ").append(inventory.shortageLine());
-        return new Created(orderId, false, eta, msg.toString());
+        return get(id);
     }
 
-    private static String summaryOf(List<String> parts) {
-        String s = String.join(", ", parts);
-        return s.length() > 80 ? s.substring(0, 80) + "…" : s;
+    @Transactional
+    public Order confirmPayment(long id) {
+        int n = jdbc.sql("update orders set paid_at = now() where id = ? and paid_at is null and cancelled_at is null").param(id).update();
+        if (n == 0) throw new BusinessException("입금 대기 중인 주문이 아니에요");
+        return get(id);
     }
 
-    public List<Integer> runningRemaining() {
-        return printers.all().stream()
-                .map(p -> "PRINTING".equals(p.status()) || "PAUSED".equals(p.status()) ? p.remainingMin() : 0)
+    @Transactional
+    public Order ship(long id, String carrier, String trackingNo) {
+        if (carrier == null || carrier.isBlank()) throw new BusinessException("택배사를 골라주세요");
+        if (trackingNo == null || trackingNo.isBlank()) throw new BusinessException("송장 번호를 적어주세요");
+        if (get(id).stage() != Stage.MADE) throw new BusinessException("제작이 끝난 주문만 발송할 수 있어요");
+        jdbc.sql("update orders set ship_carrier=?, ship_no=?, shipped_at=now() where id=? and shipped_at is null")
+                .params(carrier.trim(), trackingNo.trim(), id).update();
+        return get(id);
+    }
+
+    /**
+     * 취소: 출력 중인 품목이 있으면 불가. 이미 출력된 품목의 부자재는 재고로 되돌리고, 필라멘트는 되돌리지 않는다.
+     */
+    @Transactional
+    public Order cancel(long id, String reason) {
+        Reasons.require(Reasons.Kind.ORDER_CANCEL, reason);
+        Order o = get(id);
+        if (o.stage() == Stage.CANCELLED || o.stage() == Stage.SHIPPED) throw new BusinessException("취소할 수 없는 주문이에요");
+        if (o.items().stream().anyMatch(i -> i.status().equals("PRINTING"))) {
+            throw new BusinessException("출력 중인 품목이 있어요. 출력 완료·실패를 먼저 처리해 주세요");
+        }
+        int n = jdbc.sql("update orders set cancelled_at = now(), cancel_reason = ? where id = ? and cancelled_at is null").params(reason, id).update();
+        if (n == 0) throw new BusinessException("이미 취소된 주문이에요");
+        Map<Long, Integer> parts = new LinkedHashMap<>();
+        for (Item i : o.items()) {
+            if (!i.status().equals("DONE")) continue;
+            catalog.productParts(i.productId()).forEach(pp -> parts.merge(pp.partId(), pp.qty() * i.qty(), Integer::sum));
+        }
+        parts.forEach((partId, qty) -> stock.autoMove(StockService.ItemType.PART, partId, "ea", qty,
+                "#" + id + " 취소 · 부자재 복구", "ORDER", id));
+        return get(id);
+    }
+
+    // ------------------------------------------------------------ 조회
+    public Order get(long id) {
+        Head h = jdbc.sql("select * from orders where id = ?").param(id).query(Head.class).optional()
+                .orElseThrow(() -> new BusinessException("주문 #" + id + "이 없어요"));
+        return withItems(List.of(h)).get(0);
+    }
+
+    /** @param filter open(진행 중) / pay / make / ship / done(발송·취소) */
+    public List<Order> list(String filter, String q) {
+        List<Head> heads = jdbc.sql("select * from orders order by created_at desc limit 500").query(Head.class).list();
+        String qq = q == null ? "" : q.trim().toLowerCase();
+        return withItems(heads).stream()
+                .filter(o -> switch (filter == null ? "open" : filter) {
+                    case "pay" -> o.stage() == Stage.AWAITING_PAYMENT;
+                    case "make" -> o.stage() == Stage.RECEIVED || o.stage() == Stage.MAKING;
+                    case "ship" -> o.stage() == Stage.MADE;
+                    case "done" -> o.stage() == Stage.SHIPPED || o.stage() == Stage.CANCELLED;
+                    default -> o.stage() != Stage.SHIPPED && o.stage() != Stage.CANCELLED;
+                })
+                .filter(o -> qq.isEmpty() || (o.customer() + " " + o.id() + " " + o.items().stream().map(Item::productName).reduce("", String::concat))
+                        .toLowerCase().contains(qq))
                 .toList();
     }
 
-    public long queuedMinutes() {
-        return jdbc.sql("select coalesce(sum(print_minutes),0) from orders where status = 'RECEIVED'").query(Long.class).single();
+    /** 최근 고객 (주문 입력 2단계의 버튼) */
+    public List<Customer> recentCustomers(int limit) {
+        return jdbc.sql("""
+                select customer, channel from (
+                  select distinct on (customer) customer, channel, created_at from orders order by customer, created_at desc
+                ) t order by created_at desc limit ?""").param(limit).query(Customer.class).list();
     }
 
-    public double queueHours() {
-        return EtaCalculator.queueHours(runningRemaining(), queuedMinutes());
+    /** 최근 쓴 색 (색 선택 창 맨 위) */
+    public List<Long> recentColors(int limit) {
+        return jdbc.sql("""
+                select c.filament_id from order_item_colors c join order_items i on i.id = c.item_id
+                join filaments f on f.id = c.filament_id where not f.hidden
+                group by c.filament_id order by max(i.id) desc limit ?""").param(limit).query(Long.class).list();
     }
 
-    /** 출력 완료 → 예약 재고를 실제 차감으로 전환 */
-    @Transactional
-    public String markPrinted(long id) {
-        int n = jdbc.sql("update orders set status='PRINTED', updated_at=now() where id=? and status='RECEIVED'").param(id).update();
-        if (n == 0) throw new BusinessException("주문 #" + id + "는 '접수' 상태가 아닙니다");
-        inventory.consumeOrder(id);
-        return "🖨 주문 #" + id + " 출력 완료 처리 — 예약 재고를 실제 차감했습니다. 발송 후 /order ship " + id;
+    public MonthSales monthSales() {
+        LocalDate first = LocalDate.now(props.zoneId()).withDayOfMonth(1);
+        OffsetDateTime from = first.atStartOfDay(props.zoneId()).toOffsetDateTime();
+        OffsetDateTime to = first.plusMonths(1).atStartOfDay(props.zoneId()).toOffsetDateTime();
+        return jdbc.sql("""
+                select count(distinct o.id) as orders, coalesce(sum(i.unit_price * i.qty), 0) as sales
+                from orders o join order_items i on i.order_id = o.id
+                where o.paid_at >= ? and o.paid_at < ? and o.cancelled_at is null""")
+                .params(from, to).query(MonthSales.class).single();
     }
 
-    @Transactional
-    public String ship(long id) {
-        int n = jdbc.sql("update orders set status='SHIPPED', shipped_at=now(), updated_at=now() where id=? and status in ('RECEIVED','PRINTED')").param(id).update();
-        if (n == 0) throw new BusinessException("주문 #" + id + "는 발송할 수 없는 상태입니다");
-        // 출력 완료 처리 없이 바로 발송한 경우에도 재고는 차감
-        inventory.consumeOrder(id);
-        tasks.closeForRef("ORDER", id, false);
-        return "🚚 주문 #" + id + " 발송 완료";
+    // ------------------------------------------------------------ 내부
+    private List<Order> withItems(List<Head> heads) {
+        if (heads.isEmpty()) return List.of();
+        List<Long> ids = heads.stream().map(Head::id).toList();
+        Map<Long, List<Long>> colors = new HashMap<>();
+        jdbc.sql("""
+                select c.item_id, c.filament_id from order_item_colors c join order_items i on i.id = c.item_id
+                where i.order_id in (:ids) order by c.item_id, c.ord""").param("ids", ids)
+                .query((rs, n) -> Map.entry(rs.getLong(1), rs.getLong(2))).list()
+                .forEach(e -> colors.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        Map<Long, List<Item>> items = new HashMap<>();
+        jdbc.sql("""
+                select i.order_id, i.id, i.product_id, p.name, i.qty, i.unit_price, i.engraving, i.status
+                from order_items i join products p on p.id = i.product_id where i.order_id in (:ids) order by i.id""")
+                .param("ids", ids)
+                .query((rs, n) -> Map.entry(rs.getLong(1), new Item(rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getInt(5),
+                        rs.getInt(6), rs.getString(7), rs.getString(8), colors.getOrDefault(rs.getLong(2), List.of()))))
+                .list().forEach(e -> items.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        return heads.stream().map(h -> new Order(h.id(), h.channel(), h.customer(), h.dueDate(), h.createdAt(), h.paidAt(),
+                h.shipCarrier(), h.shipNo(), h.shippedAt(), h.cancelledAt(), h.cancelReason(), items.getOrDefault(h.id(), List.of()))).toList();
     }
 
-    /** 승인 후 실행 (OrderCancelHandler) */
-    @Transactional
-    public String cancel(long id) {
-        int n = jdbc.sql("update orders set status='CANCELLED', updated_at=now() where id=? and status in ('RECEIVED','PRINTED')").param(id).update();
-        if (n == 0) throw new BusinessException("주문 #" + id + "는 취소할 수 없는 상태입니다");
-        inventory.releaseOrder(id);
-        tasks.closeForRef("ORDER", id, true);
-        return "🗑 주문 #" + id + " 취소 — 예약 재고 해제, 캘린더 일정 삭제";
-    }
-
-    public Order get(long id) {
-        return jdbc.sql(ORDER_SQL.formatted("where o.id = ?", "")).param(id).query(Order.class).optional()
-                .orElseThrow(() -> new BusinessException("주문 #" + id + " 없음"));
-    }
-
-    public List<Order> activeOrders() {
-        return jdbc.sql(ORDER_SQL.formatted("where o.status in ('RECEIVED','PRINTED')", "order by coalesce(o.due_date, o.estimated_ship_date), o.id"))
-                .query(Order.class).list();
-    }
-
-    public long countCreatedSince(java.time.OffsetDateTime since) {
-        return jdbc.sql("select count(*) from orders where created_at >= ?").param(since).query(Long.class).single();
-    }
-
-    public String text() {
-        var list = activeOrders();
-        if (list.isEmpty()) return "🧾 진행 중인 주문 없음\n신규: /order new SKU 수량 [필라멘트코드] [납기 YYYY-MM-DD]";
-        StringBuilder sb = new StringBuilder("🧾 진행 주문 " + list.size() + "건 (대기열 " + String.format("%.1f", queueHours()) + "시간)\n");
-        for (Order o : list) {
-            sb.append("\n#").append(o.id()).append(" [").append("RECEIVED".equals(o.status()) ? "접수" : "출력완료").append("] ")
-                    .append(o.itemsText()).append("\n   ")
-                    .append(o.dueDate() != null ? "납기 " + o.dueDate() + " · " : "")
-                    .append("예상출고 ").append(o.estimatedShipDate());
-        }
-        return sb.toString();
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
     }
 }

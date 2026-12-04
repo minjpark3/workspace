@@ -2,37 +2,28 @@ package com.mjos.telegram;
 
 import com.mjos.config.MjosProperties;
 import com.mjos.core.Notifier;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
-/** 허용된 chat_id 전원에게 발송 (보통 본인 1명). */
+/** 허용된 chat_id 전원에게 알림 발송 (보통 본인 1명). */
 @Component
 public class TelegramNotifier implements Notifier {
 
     private final TelegramApi api;
     private final MjosProperties props;
-    private final DevConsole dev;
 
-    public TelegramNotifier(TelegramApi api, MjosProperties props, DevConsole dev) {
+    public TelegramNotifier(TelegramApi api, MjosProperties props) {
         this.api = api;
         this.props = props;
-        this.dev = dev;
     }
 
     @Override
     public void send(String text) {
-        send(text, List.of());
-    }
-
-    @Override
-    public void send(String text, List<List<Button>> rows) {
-        List<Long> targets = props.telegram() == null ? List.of() : props.telegram().allowed();
-        if (dev.enabled()) api.sendMessage(DevConsole.CHAT_ID, text, rows);
+        var targets = props.telegram() == null ? java.util.List.<Long>of() : props.telegram().allowed();
         if (targets.isEmpty()) {
-            org.slf4j.LoggerFactory.getLogger(TelegramNotifier.class).info("[알림 대상 chat_id 없음] {}", text);
+            LoggerFactory.getLogger(TelegramNotifier.class).info("[알림 대상 chat_id 없음] {}", text);
             return;
         }
-        for (Long chatId : targets) api.sendMessage(chatId, text, rows);
+        targets.forEach(id -> api.send(id, text));
     }
 }
