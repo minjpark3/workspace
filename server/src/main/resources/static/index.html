@@ -37,7 +37,11 @@ button{cursor:pointer}
 .sched{display:grid;gap:2px;margin-bottom:6px}
 h3 .more2{float:right;border:0;background:none;color:var(--acc2);font-size:13px;font-weight:600;padding:0}
 /* 캘린더 */
-.calchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.calchips .chip{flex:none}
+.chips.calchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-18px;margin-right:-18px;padding:0 18px}.calchips .chip{flex:none}
+.hdr h2 small{font-size:15px;color:var(--mute);font-weight:600;margin-left:8px;letter-spacing:0}
+.prod .sm{display:inline-flex;align-items:center}
+body:not(.pc) .cd{min-height:46px}
+body:not(.pc) .task{flex-wrap:wrap}body:not(.pc) .task .m{flex:1 1 170px}body:not(.pc) .task .acts{margin-left:auto}
 .calnav{display:flex;align-items:center;gap:6px;margin:2px 0 10px}
 .calnav b{font-size:18px;flex:1;text-align:center}
 .calnav button{border:1px solid var(--line);background:var(--app);border-radius:10px;min-width:40px;min-height:38px;font-size:15px;color:var(--ink)}
@@ -353,12 +357,13 @@ function home(){
  const T=H.tasks;
  const list=T.map(x=>`<div class="task ${U[x.urgency]}"><div class="m" data-a="link" data-v="${esc(x.link||'')}" style="cursor:pointer"><div class="t">${areaTag(x.area)}${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div><div class="acts">${x.actions.map(a=>`<button class="sm ${a.kind==='job.fail'?'red':a.kind==='go'||a.kind==='stock.in'?'':'pri'}" data-a="${ACT[a.kind]||'go'}" data-v="${esc(a.target)}">${esc(a.label)}</button>`).join('')}</div></div>`).join('')||'<div class="done">지금 처리할 일이 없어요</div>';
  const sch=H.schedule;
- const schedule=`<h3>오늘 일정 <span>${sch.length}</span><button class="more2" data-a="go" data-v="calendar">전체 일정 ›</button></h3><div class="sched">${sch.map(e=>`<div data-a="link" data-v="${esc(e.link||'')}" style="cursor:pointer"><time>${esc(e.time)}</time><span>${areaTag(e.area)}${esc(e.title)}</span></div>`).join('')||'<div>오늘 일정이 없어요</div>'}</div>`;
+ const schedule=`<h3>오늘 일정 · ${sch.length}<button class="more2" data-a="go" data-v="calendar">전체 일정 ›</button></h3><div class="sched">${sch.map(e=>`<div data-a="link" data-v="${esc(e.link||'')}" style="cursor:pointer"><time>${esc(e.time)}</time><span>${areaTag(e.area)}${esc(e.title)}</span></div>`).join('')||'<div>오늘 일정이 없어요</div>'}</div>`;
  const salesCard=`<div class="sales"><span>${today.getMonth()+1}월 매출 · ${S.sales.orders}건</span><b>${won(S.sales.sales)}</b></div>`;
- const bar=`<button class="btn" data-a="newOrder">+ 주문 입력</button>`;
+ const bar=`<button class="btn" data-a="addMenu">+ 추가</button>`;
+ const dayT=`오늘<small>${today.getMonth()+1}월 ${today.getDate()}일 (${'일월화수목금토'[today.getDay()]})</small>`;
  const recent=S.orders.filter(o=>stage(o)>=0&&stage(o)<4).slice(0,5);
- if(PC())return{h:hdr('오늘')+`<div class="pcg"><div><h3>지금 할 일 <span>${T.length}</span></h3>${list}</div><div>${salesCard}${schedule}<h3>최근 주문</h3>${recent.map(o=>oRow(o)).join('')||'<div class="done">진행 중인 주문이 없어요</div>'}</div></div>`,bar};
- return{h:hdr('오늘')+salesCard+schedule+`<h3>지금 할 일 <span>${T.length}</span></h3>`+list,bar};
+ if(PC())return{h:hdr(dayT)+`<div class="pcg"><div><h3>지금 할 일 <span>${T.length}</span></h3>${list}</div><div>${salesCard}${schedule}<h3>최근 주문</h3>${recent.map(o=>oRow(o)).join('')||'<div class="done">진행 중인 주문이 없어요</div>'}</div></div>`,bar};
+ return{h:hdr(dayT)+salesCard+schedule+`<h3>지금 할 일 <span>${T.length}</span></h3>`+list,bar};
 }
 
 // ---------------------------------------------------------------- 주문
@@ -369,7 +374,7 @@ function orders(){
  const okF=o=>{const s=stage(o);return filter==='all'?s>=0&&s<4:filter==='pay'?s===0:filter==='make'?s===1||s===2:filter==='ship'?s===3:s===4||s<0};
  const qq=q.trim().toLowerCase(),rank={r:0,o:1,'':2};
  const list=S.orders.filter(okF).filter(o=>!qq||`${o.customer} ${o.id} ${itemsText(o)}`.toLowerCase().includes(qq)).sort((a,b)=>rank[urg(a)]-rank[urg(b)]);
- const top=`<input class="search" id="q" data-in="q" placeholder="고객·주문번호·상품 검색" value="${esc(q)}"><div class="chips" style="margin-bottom:10px">${Object.entries(FL).map(([k,v])=>`<button class="chip ${filter===k?'on':''}" data-a="filter" data-v="${k}">${v}</button>`).join('')}</div>`;
+ const top=`<input class="search" id="q" data-in="q" placeholder="고객·주문번호·상품 검색" value="${esc(q)}"><div class="chips calchips" style="margin-bottom:10px">${Object.entries(FL).map(([k,v])=>`<button class="chip ${filter===k?'on':''}" data-a="filter" data-v="${k}">${v}</button>`).join('')}</div>`;
  const bar=`<button class="btn" data-a="newOrder">+ 주문 입력</button>`;
  if(PC()){const cur=list.find(o=>o.id===view.id)||list[0];const d=cur?orderBody(cur):null;
   const rows=list.map(o=>oRow(o,cur&&o.id===cur.id)).join('')||'<div class="done">해당하는 주문이 없어요</div>';
@@ -425,7 +430,7 @@ function printV(){
  const jobs=S.jobs.map(j=>{const cs=Object.keys(j.usage).map(Number);return`<div class="task"><div class="m"><div class="t">${j.printer} 출력 중 ${sws(cs,14)}</div><div class="s">${Object.entries(j.usage).map(([c,v])=>`${esc(col(+c).name)} ${v}g`).join(' · ')}</div><div class="s">${j.items.map(i=>`#${i.orderId} ${esc(i.productName)}×${i.qty}`).join(', ')}</div></div><div class="acts"><button class="sm pri" data-a="jobDone" data-v="${j.id}">완료</button><button class="sm red" data-a="jobFail" data-v="${j.id}">실패</button><button class="sm" data-a="jobCancel" data-v="${j.id}">취소</button></div></div>`}).join('')||'<div class="done" style="padding:12px">출력 중인 프린터가 없어요</div>';
  const items=Object.entries(g).map(([c,xs])=>{const ids=c?c.split('+').map(Number):[];return`<div style="display:flex;gap:6px;align-items:center;margin:12px 0 6px;font-size:13px;color:var(--mute)">${sws(ids,14)} ${esc(cname(ids))}</div>${xs.map(w=>{const o=findO(w.orderId),d=pd(w.dueDate);return`<button class="row ${sel.has(w.itemId)?'on':''} ${o?urg(o):''}" data-a="sel" data-v="${w.itemId}"><span class="chk">${sel.has(w.itemId)?'✓':''}</span><div class="m"><div class="t">${esc(w.productName)} ×${w.qty}</div><div class="s">#${w.orderId} ${esc(w.customer)}${d?` · ${dday(d)}`:''}</div>${w.engraving?`<span class="engrave" style="font-size:15px">${esc(w.engraving)}</span>`:''}</div></button>`}).join('')}`}).join('')||'<div class="done">출력할 품목이 없어요<br><span style="font-size:13px">입금 확인된 주문의 품목이 여기 모여요</span></div>';
  const colors=selColors();
- const bar=`<button class="btn" data-a="prepare" ${sel.size&&colors.length<=16?'':'disabled'}>${sel.size?`${sel.size}개 · 색 ${colors.length}/16 · 출력 준비`:'올릴 품목을 고르세요'}</button>`;
+ const bar=!Object.keys(g).length?'':`<button class="btn" data-a="prepare" ${sel.size&&colors.length<=16?'':'disabled'}>${sel.size?`${sel.size}개 · 색 ${colors.length}/16 · 출력 준비`:'올릴 품목을 고르세요'}</button>`;
  if(PC())return{h:hdr('3D · 출력')+`<div class="pcg"><div><h3>올릴 품목 <span>같은 색끼리</span></h3>${items}</div><div><h3>출력 중</h3>${jobs}</div></div>`,bar};
  return{h:hdr('3D')+sub3d('print')+`<h3 style="margin-top:4px">출력 중</h3>${jobs}<h3>올릴 품목 <span>같은 색끼리</span></h3>${items}`,bar};
 }
@@ -484,6 +489,7 @@ async function saveForm(){
 function sheetV(){
  if(!sheet)return'';const s=sheet;let h='',btn='';
  const why=list=>`<span class="lbl">사유 (꼭 골라주세요)</span><div class="chips">${list.map((r,i)=>`<button class="chip ${s.why===i?'on':''}" data-a="why" data-v="${i}">${esc(r)}</button>`).join('')}</div>`;
+ if(s.type==='add'){const it=(a,t,d)=>`<button class="stock" data-a="${a}"><div class="m"><b>${t}</b><div style="font-size:12px;color:var(--mute)">${d}</div></div>›</button>`;h=`<h4>무엇을 추가할까요?</h4>`+it('newOrder','3D 주문','상품 · 색 · 고객')+it('addCal','일정','상담 · 실측 · 개인 약속')+it('newPost','인테리어 꿀팁 홍보물','주제 하나 → 카드뉴스 · 릴스 · 블로그 · 칼럼');btn=''}
  if(s.type==='colors'){const it=draft.items[s.ix],rec=S.recentColors.filter(id=>visColors().includes(id));const cell=c=>`<button class="${it.colors.includes(c.id)?'on':''}" data-a="tcol" data-v="${c.id}"><span class="sw" style="background:${esc(c.hex)}"></span>${esc(c.name)}</button>`;
   const rest=S.filaments.filter(f=>!rec.includes(f.id));
   h=`<h4>${esc(prod(it.productId).name)} 색상</h4><div class="note">여러 색이면 여러 개 · ${it.colors.length}/16</div>${rec.length?`<span class="lbl">최근 쓴 색</span><div class="cgrid">${rec.map(id=>cell(S.filaments.find(f=>f.id===id))).join('')}</div>`:''}${rest.length?`<span class="lbl">${rec.length?'전체':'색'}</span><div class="cgrid">${rest.map(cell).join('')}</div>`:''}`;btn=`<button class="btn" data-a="closeSheet">완료 · ${it.colors.length}색</button>`}
@@ -542,7 +548,7 @@ async function upload(files){const fd=new FormData();[...files].forEach(f=>fd.ap
 
 function promoList(){
  const wk=`<div class="week"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이번 주 꿀팁</b><span class="${P.weekDone?'posted':''}" style="font-size:13px;${P.weekDone?'':'color:var(--mute)'}">${P.weekDone?'올림 ✓':'아직 없음'} · 주 1회</span></div><div style="font-size:13px;color:var(--mute);margin-top:2px">누구나 보는 인테리어 꿀팁 하나 → 카드뉴스 · 쇼츠/릴스 · 블로그 · 홈페이지 칼럼</div></div>`;
- const list=P.posts.map(p=>{const st=PSTAGE[p.stage];return`<button class="row" data-a="link" data-v="post/${p.id}" style="display:block;width:100%;text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><div class="t">${esc(p.title)}</div><span class="pill ${st[1]}">${st[0]}${p.stage==='POSTED'?' '+p.postedCount+'/4':''}</span></div>
+ const list=P.posts.map(p=>{const st=PSTAGE[p.stage];return`<button class="row" data-a="link" data-v="post/${p.id}" style="display:block;width:100%;text-align:left"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div class="t">${esc(p.title)}</div><span class="pill ${st[1]}">${st[0]}${p.stage==='POSTED'?' '+p.postedCount+'/4':''}</span></div>
   <div class="s">${md(day0(p.createdAt))}${p.projectId?' · 현장 '+esc(proj(p.projectId)?.name||'연결'):''}</div>
   <div class="fmts">${FMT.map(([k,l])=>{const o=p.outputs[k];return`<div class="fmt ${o?.postedAt?'ok':o?'mid':''}">${l}${o?.postedAt?' ✓':''}</div>`}).join('')}</div></button>`}).join('')||'<div class="done">아직 홍보물이 없어요<br><span style="font-size:13px">[+ 새 꿀팁]으로 주제부터 골라요</span></div>';
  const h=hdr('인테리어')+inSub('promo')+wk+`<h3>꿀팁 콘텐츠</h3>`+list;
@@ -908,12 +914,12 @@ function interior(){
  const sorted=[...I.open].sort((a,b)=>(a.checkAt?0:1)-(b.checkAt?0:1)||(a.checkAt&&b.checkAt?new Date(a.checkAt)-new Date(b.checkAt):0));
  const open=sorted.map(inqCard).join('')||'<div class="done">연락할 문의가 없어요</div>';
  const done=I.recentDone.map(inqCard).join('')||'<div class="done" style="padding:12px">아직 없어요</div>';
- const note=`<div class="sample">홈페이지 견적 문의를 그대로 보여줘요. 새 문의 알림은 홈페이지 텔레그램 봇이 보내요.</div>`;
+ const note=``;
  if(PC())return{h:hdr('인테리어')+sub+note+`<div class="pcg"><div><h3>연락할 문의 <span>${I.open.length}</span></h3>${open}</div><div><h3>최근 연락 완료</h3>${done}</div></div>`,bar:''};
  return{h:hdr('인테리어')+sub+note+`<h3>연락할 문의 <span>${I.open.length}</span></h3>${open}<h3>최근 연락 완료</h3>${done}`,bar:''};
 }
 const content=()=>soon('콘텐츠',['인테리어 꿀팁 릴스 · MOLD MOLT · 유튜브 제작 단계','팩트체크 승인','현장 클립으로 릴스 초벌 만들기'],'기능 4에서 만들어요');
-const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="calendar"><div class="m"><b>전체 일정</b><div style="font-size:12px;color:var(--mute)">출고 마감 · 문의 확인 · 홍보물 · 직접 넣은 일정</div></div>›</button><button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (기능 5)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">3D ▸ 재고 ▸ 새로 등록</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">텔레그램 알림 · 계정 (나중에)</div></div>›</button>`,bar:''});
+const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="content"><div class="m"><b>콘텐츠</b><div style="font-size:12px;color:var(--mute)">유튜브 · MOLD MOLT (준비 중)</div></div>›</button><button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (준비 중)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">필라멘트 · 부자재 · 상품</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">로그인된 기기 · 홈 화면에 추가</div></div>›</button>`,bar:''});
 const study=()=>soon('공부',['과목·단원 진도','오답 노트 + 간격 반복 복습 (하루 상한)','시험·접수 일정'],'기능 5에서 만들어요');
 // ---------------------------------------------------------------- 캘린더 (규칙은 서버 CalendarService, 모양은 구글 캘린더 일정과 같음)
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -941,7 +947,7 @@ function calendarV(){
  grid+='</div>';
  const dd=pd(cal.day),dl=evs.filter(e=>onDay(e,cal.day));
  const list=`<h3>${dd.getMonth()+1}월 ${dd.getDate()}일 (${'일월화수목금토'[dd.getDay()]})${cal.day===t?' · 오늘':''} <span>${dl.length}</span></h3>`
-  +(dl.map(e=>`<button class="evl" data-a="calEv" data-v="${esc(e.id)}"><time>${evTime(e)}</time><div class="m">${areaTag(e.area)}${esc(e.title)}${e.memo?`<small>${esc(e.memo)}</small>`:''}</div>${e.editable?'':`<span class="go">${SRC[e.source]||''} ›</span>`}</button>`).join('')||'<div class="done">일정이 없어요</div>');
+  +(dl.map(e=>`<button class="evl" data-a="calEv" data-v="${esc(e.id)}"><time>${evTime(e)}</time><div class="m">${areaTag(e.area)}${esc(e.title)}${e.memo&&!/^https?:\/\/\S+$/.test(e.memo)?`<small>${esc(e.memo)}</small>`:''}</div>${e.editable?'':`<span class="go">${SRC[e.source]||''} ›</span>`}</button>`).join('')||'<div class="done">일정이 없어요</div>');
  const bar=`<button class="btn" data-a="calNew">+ ${dd.getMonth()+1}/${dd.getDate()} 일정 넣기</button>`;
  const top=hdr('일정');
  if(PC())return{h:top+`<div class="pcg"><div>${nav}${chips}${grid}</div><div>${list}</div></div>`,bar};
@@ -1002,7 +1008,7 @@ function render(){
  const v=(map[view.t]||home)();const sc=$('screen').scrollTop;
  $('screen').innerHTML=v.h;$('bar').innerHTML=v.bar||'';
  const is3d=['orders','order','print','stock','item','form','new'].includes(view.t);
- const area=view.t==='home'||(view.t==='calendar'&&!PC())?'home':is3d?'3d':['study','settings','more'].includes(view.t)?'more':['promo','post','newPost'].includes(view.t)?'interior':view.t;
+ const area=view.t==='home'?'home':is3d?'3d':['study','settings','more'].concat(PC()?[]:['content']).includes(view.t)?'more':['promo','post','newPost'].includes(view.t)?'interior':view.t;
  if(['orders','print','stock'].includes(view.t))last3d=view.t;
  const urgent=H.tasks.filter(x=>x.urgency==='RED').length;
  const ico=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
@@ -1012,7 +1018,7 @@ function render(){
   $('tabs').innerHTML=it('home','홈','home',area==='home')+it('calendar','일정','cal',view.t==='calendar')+`<div class="nav-g">3D 프린터</div>`+it('orders','주문','orders',subOf==='orders')+it('print','출력','print',subOf==='print')+it('stock','재고','stock',subOf==='stock')
    +`<div class="nav-g">다른 영역</div>`+it('interior','인테리어','in',area==='interior')+it('content','콘텐츠','co',area==='content')+it('study','공부','more',view.t==='study')+it('settings','설정','more',view.t==='settings');
  } else {
-  $('tabs').innerHTML=[['home','홈','home'],['3d','3D','print'],['interior','인테리어','in'],['content','콘텐츠','co'],['more','더보기','more']].map(([k,l,i])=>`<button data-a="go" data-v="${k==='3d'?'last3d':k}" class="${area===k?'on':''}">${ico(i)}${l}${k==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}</button>`).join('');
+  $('tabs').innerHTML=[['home','홈','home'],['3d','3D','print'],['interior','인테리어','in'],['calendar','일정','cal'],['more','더보기','more']].map(([k,l,i])=>`<button data-a="go" data-v="${k==='3d'?'last3d':k}" class="${area===k?'on':''}">${ico(i)}${l}${k==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}</button>`).join('');
  }
  $('sheet').innerHTML=sheetV();
  if(view.keep)$('screen').scrollTop=sc;view.keep=false;
@@ -1080,6 +1086,8 @@ const A={
  calArea:v=>{cal.area=v;stay()},
  calEv:v=>{const e=CAL.ev.find(x=>x.id===v);if(!e)return;if(e.editable){sheet=calSheet(e);stay()}else link(e.link)},
  calNew:()=>{sheet=calSheet(null);stay()},
+ addMenu:()=>{sheet={type:'add'};stay()},
+ addCal:async()=>{sheet=null;await goCal(ymd(today));sheet=calSheet(null);stay()},
  calSet:v=>{const[k,x]=v.split(':');sheet.v[k]=k==='allDay'?x==='1':x;stay()},
  calSave:()=>{const s=sheet,v=s.v,body={title:v.title.trim(),area:v.area,memo:v.memo,allDay:v.allDay,date:v.date,endDate:v.allDay?v.endDate:null,startTime:v.allDay?null:v.startTime,endTime:v.allDay?null:(v.endTime||null)};
   act(()=>s.id?api('PUT',`/api/calendar/events/${s.id}`,body):api('POST','/api/calendar/events',body),e=>{sheet=null;cal.day=evDays(e)[0];const m=cal.day.slice(0,7)!==cal.month;cal.month=cal.day.slice(0,7);toast(s.id?'고쳤어요':'일정을 넣었어요');(m?loadCal():Promise.resolve()).then(stay)})},
