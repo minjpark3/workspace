@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MJ OS 시안 · 인테리어</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#0c0e14);--app:light-dark(#ffffff,#14171f);--card:light-dark(#f4f5f9,#1c2030);--ink:light-dark(#101219,#eef0f6);--mute:light-dark(#62687a,#9aa1b5);--line:light-dark(#e2e4ec,#2a2f42);--acc:#2747f5;--acc2:light-dark(#2747f5,#7d93ff);--red:#d92d2d;--ora:#e8710a;--ok:light-dark(#11804a,#3ccf86)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.page{max-width:1320px;margin:0 auto;padding:24px max(4vw,16px);display:grid;gap:14px;justify-items:center}
+.intro{width:100%;max-width:820px;text-align:center}
+.intro h1{font-size:clamp(26px,4vw,36px);margin:0 0 4px;letter-spacing:-.02em;font-weight:800}
+.intro p{color:var(--mute);margin:0 0 10px;font-size:14px}
+.switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--app)}
+.switch button{border:0;background:none;border-radius:999px;padding:7px 16px;font-size:14px;min-height:36px}
+.switch button.on{background:var(--ink);color:var(--app)}
+.phone{width:390px;height:820px;background:var(--app);border-radius:44px;box-shadow:0 0 0 10px light-dark(#16181f,#000),0 30px 60px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column;position:relative}
+#main{flex:1;display:flex;flex-direction:column;min-height:0}
+#screen{flex:1;overflow-y:auto;padding:0 18px 18px}
+#bar:empty{display:none}
+.sub{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin:0 0 10px}
+.sub button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font-size:14px;color:var(--mute);font-weight:600}
+.sub button.on{background:var(--app);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.area{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.a-3d{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc2)}
+.a-in{background:color-mix(in srgb,#0f9d8a 15%,transparent);color:light-dark(#0b7d6e,#4fd1bd)}
+.a-co{background:color-mix(in srgb,#c2410c 13%,transparent);color:light-dark(#b23c0b,#fb923c)}
+.a-st{background:color-mix(in srgb,#7c3aed 13%,transparent);color:light-dark(#6d28d9,#b69cff)}
+.sched{display:grid;gap:2px;margin-bottom:6px}
+.sched div{display:flex;gap:12px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.sched time{font-weight:800;min-width:44px;font-variant-numeric:tabular-nums}
+.soon{text-align:center;padding:40px 10px;color:var(--mute)}
+.soon h4{color:var(--ink);font-size:18px;margin:0 0 6px}
+.soon ul{text-align:left;display:inline-block;margin:12px 0 0;padding-left:18px;font-size:14px}
+.sample{font-size:12px;color:var(--mute);margin:-2px 0 8px}
+.nav-g{font-size:12px;color:var(--mute);font-weight:700;padding:12px 14px 4px}
+#bar{padding:10px 14px;border-top:1px solid var(--line);background:var(--app);display:flex;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:4px 6px 16px;background:var(--app)}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:12px;color:var(--mute);min-height:50px;position:relative}
+.tabs button.on{color:var(--acc2);font-weight:700}
+.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:0 5px;line-height:17px}
+.hdr{position:sticky;top:0;background:var(--app);z-index:2;display:flex;align-items:center;gap:6px;padding:12px 0 8px;margin-bottom:4px}
+.hdr h2{font-size:22px;font-weight:800;margin:0;flex:1;letter-spacing:-.02em}
+.hdr .bk{border:0;background:none;width:44px;height:44px;margin-left:-10px;font-size:28px;color:var(--acc2);display:grid;place-items:center}
+.hdr .side{border:1px solid var(--line);background:var(--app);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px}
+h3{font-size:14px;margin:18px 0 8px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.btn{flex:1;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;min-height:52px}
+.btn.sec{background:var(--card);color:var(--ink);flex:0 0 auto;padding:0 18px}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+.sm{border:1px solid var(--line);background:var(--app);border-radius:10px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.sm.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.sm.red{color:var(--red)}
+.task{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--card);margin-bottom:8px;border-left:4px solid transparent}
+.task.r{border-left-color:var(--red)}.task.o{border-left-color:var(--ora)}
+.task .m{flex:1}
+.task .t{font-weight:700;line-height:1.35}
+.task .s{font-size:13px;color:var(--mute)}
+.task .s b{color:var(--red)}
+.task .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.done{text-align:center;color:var(--mute);padding:28px 0}
+.sales{display:flex;justify-content:space-between;align-items:baseline;background:var(--acc);color:#fff;border-radius:16px;padding:14px 16px;margin:4px 0}
+.sales b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sales span{font-size:13px;opacity:.85}
+.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.p-pay{background:color-mix(in srgb,var(--ora) 16%,transparent);color:var(--ora)}
+.p-new,.p-make{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2)}
+.p-done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.p-red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.sw{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);display:inline-block}
+.sws{display:inline-flex;gap:3px;align-items:center;flex:none}
+.more{font-size:11px;font-weight:700;background:var(--line);border-radius:999px;padding:0 6px;line-height:18px}
+.search{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--app);border-radius:999px;padding:0 13px;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--app);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px 12px 12px 14px;margin-bottom:8px;border-left:4px solid transparent}
+.row.r{border-left-color:var(--red)}.row.o{border-left-color:var(--ora)}
+.row.sel{outline:2px solid var(--acc)}
+.row .m{flex:1}.row .t{font-weight:700}.row .s{font-size:13px;color:var(--mute)}
+.steps{display:flex;align-items:center;margin:6px 0 14px}
+.steps .st{display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--mute);flex:none;width:44px}
+.steps .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--app)}
+.steps .st.on{color:var(--ink);font-weight:700}.steps .st.on .dot{background:var(--acc);border-color:var(--acc)}
+.steps .st.cur .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+.steps .ln{flex:1;height:2px;background:var(--line);margin-bottom:18px}.steps .ln.on{background:var(--acc)}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
+.engrave{display:inline-block;margin-top:6px;font-weight:800;font-size:18px;background:color-mix(in srgb,var(--ora) 14%,var(--app));border-radius:8px;padding:1px 8px}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:10px 2px}
+.prog{display:flex;gap:4px;margin:2px 0 10px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--acc)}
+.prod{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:left}
+.prod .m{flex:1}.prod .t{font-weight:700}.prod .s{font-size:13px;color:var(--mute)}
+.prod.on{outline:2px solid var(--acc)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--app)}
+.stepper button{border:0;background:none;width:38px;height:36px;font-size:20px}
+.stepper span{min-width:28px;text-align:center;font-weight:800}
+.colorbtn{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);background:var(--app);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px}
+.lnk{border:0;background:none;color:var(--acc2);font-size:14px;padding:6px 0;min-height:36px}
+.in{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--app);color:var(--ink)}
+.lbl{font-size:13px;color:var(--mute);margin:12px 0 6px;display:block}
+.stock{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:left}
+.stock .m{flex:1}.stock .n{font-size:26px;font-weight:800;text-align:right;line-height:1}.stock .n small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.stock.low{box-shadow:inset 4px 0 0 var(--red)}
+.big{font-size:48px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.hist{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist .m{flex:1}.hist .s{font-size:12px;color:var(--mute)}
+.hist .d{font-weight:800;white-space:nowrap}.hist .d.p{color:var(--ok)}.hist .d.n{color:var(--red)}
+.hist.x{opacity:.45}.hist.x .d{text-decoration:line-through}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;background:var(--app)}
+.on>.chk{background:var(--acc);border-color:var(--acc)}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;z-index:30}
+.sheet{background:var(--app);width:100%;border-radius:22px 22px 0 0;padding:8px 18px 20px;max-height:86%;overflow-y:auto}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h4{font-size:19px;margin:0 0 10px;font-weight:800}
+.sheet .note{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.keep{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0}
+.keep b{display:block}
+.prn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prn button{border:1.5px solid var(--line);background:var(--app);border-radius:14px;min-height:62px}
+.prn button b{display:block;font-size:17px}.prn button span{font-size:12px;color:var(--mute)}
+.prn button.on{border-color:var(--acc);color:var(--acc2)}.prn button:disabled{opacity:.4;cursor:default}
+.gin{display:flex;align-items:center;gap:8px;margin:6px 0}
+.gin input{width:96px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--app);color:var(--ink);text-align:right}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cgrid button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--app);border-radius:12px;min-height:44px;padding:0 10px;font-size:14px;text-align:left}
+.cgrid button.on{border-color:var(--acc);font-weight:700}
+.cgrid button .sw{width:22px;height:22px}
+.toast{position:absolute;left:14px;right:14px;bottom:132px;background:var(--ink);color:var(--app);border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:40;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast button{border:0;background:none;color:#8fa2ff;font-weight:700;padding:0}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.pcg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.pane{border:1px solid var(--line);border-radius:16px;padding:0 18px 16px;position:sticky;top:64px;background:var(--app)}
+.pane .hdr{position:static}
+body.pc .phone{width:100%;max-width:1280px;height:800px;border-radius:14px;flex-direction:row;box-shadow:0 0 0 1px var(--line),0 24px 50px rgba(0,0,0,.14)}
+body.pc .tabs{order:-1;display:flex;flex-direction:column;gap:4px;width:210px;flex:none;border-top:0;border-right:1px solid var(--line);padding:22px 12px;background:var(--card)}
+body.pc .tabs::before{content:"MJ OS";font-weight:800;font-size:20px;padding:0 12px 14px}
+body.pc .tabs button{display:flex;align-items:center;gap:12px;font-size:15px;padding:0 14px;border-radius:10px;min-height:42px}
+body.pc .tabs button.subn{padding-left:50px;font-size:14px;min-height:36px}
+body.pc .sub{display:none}
+body.pc .tabs button.on{background:var(--app)}
+body.pc .tabs .badge{position:static;margin-left:auto}
+body.pc #screen{padding:0 32px 24px}
+body.pc #bar{padding:12px 32px;justify-content:flex-end}
+body.pc #bar .btn{flex:0 0 auto;min-width:220px;padding:0 24px}
+body.pc .shade{align-items:center;justify-content:center}
+body.pc .sheet{max-width:480px;border-radius:20px}
+body.pc .toast{left:auto;right:24px;width:380px;bottom:84px}
+body.pc .narrow{max-width:620px}
+@media(max-width:860px){.phone{width:100%;max-width:430px;height:min(820px,calc(100svh - 110px));border-radius:26px;box-shadow:0 0 0 1px var(--line)}body.pc .tabs{width:68px}body.pc .tabs::before{display:none}body.pc .tabs button{font-size:0;justify-content:center}.pcg{grid-template-columns:minmax(0,1fr)!important}.pane{position:static}}
+
+/* ---- 인테리어 시안 추가 ---- */
+.a-in{background:color-mix(in srgb,#0f9d8a 15%,transparent);color:light-dark(#0b7d6e,#4fd1bd)}
+.inq .msg{font-size:14px;margin:6px 0 8px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.inq .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.inq .meta span{background:var(--app);border-radius:6px;padding:1px 7px}
+.inq .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.when{font-size:13px;font-weight:700;color:var(--acc2)}
+.when.r{color:var(--red)}
+.week{background:var(--card);border-radius:16px;padding:14px;margin:4px 0 6px}
+.week b{font-size:18px}
+.fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.fmt{border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;background:var(--app);color:var(--mute)}
+.fmt.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:700}
+.fmt.mid{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2);font-weight:700}
+.stage{display:flex;gap:4px;margin:4px 0 12px}
+.stage button{flex:1;border:0;border-radius:10px;padding:8px 2px;font-size:12px;background:var(--card);color:var(--mute);font-weight:600}
+.stage button.on{background:var(--ink);color:var(--app)}
+.stage button.ok{color:var(--ok)}
+.aibox{border:1.5px dashed var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.aibox h5{margin:0 0 4px;font-size:15px}
+.aibox .note{font-size:13px;color:var(--mute);margin:0 0 10px}
+.aibox .row2{display:flex;gap:6px;flex-wrap:wrap}
+.aibox textarea{width:100%;min-height:80px;margin-top:8px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--app);color:var(--ink)}
+.eng{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--line);color:var(--mute)}
+.pt{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.pt .m{flex:1}.pt .s{font-size:13px;color:var(--mute)}
+.chk2{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;background:var(--app)}
+.chk2.on{background:var(--ok);border-color:var(--ok)}
+.flag{font-size:11px;font-weight:700;color:var(--ora);background:color-mix(in srgb,var(--ora) 14%,transparent);border-radius:6px;padding:1px 6px;margin-left:4px}
+.ftabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px}
+.ftabs button{border:1px solid var(--line);background:var(--app);border-radius:999px;padding:0 13px;min-height:36px;font-size:14px;white-space:nowrap}
+.ftabs button.on{background:var(--ink);color:var(--app);border-color:var(--ink);font-weight:700}
+.ftabs button i{font-style:normal;color:var(--ok);margin-left:3px}
+/* 포트폴리오 사진 자리 (시안: 실제 사진 대신 색 면) */
+.ph{background:var(--g);position:relative;overflow:hidden}
+.ph::after{content:attr(data-l);position:absolute;left:8px;bottom:6px;font-size:11px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.projs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.proj{border:2px solid transparent;border-radius:14px;padding:0;background:var(--card);text-align:left;overflow:hidden}
+.proj.on{border-color:var(--acc)}
+.proj .ph{height:84px}
+.proj div.t{padding:7px 9px 9px;font-size:13px;font-weight:700;line-height:1.3}
+.proj div.t span{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.topic{display:flex;align-items:center;gap:10px;width:100%;border:2px solid transparent;background:var(--card);border-radius:12px;padding:11px 12px;margin-bottom:6px;text-align:left;font-weight:600}
+.topic.on{border-color:var(--acc)}
+.topic small{display:block;font-weight:400;color:var(--mute)}
+/* 카드뉴스 (DESIGN MONSTER 템플릿) */
+.cards{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.dm{--dk:#17181A;--or:#E06B3A;--bg2:#F5F3EE;flex:none;width:232px;aspect-ratio:4/5;border-radius:6px;position:relative;overflow:hidden;scroll-snap-align:start;font-family:'Space Grotesk','Inter','Noto Sans KR',sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2);border:0;padding:0;text-align:left;color:var(--dk)}
+.dm .brand{position:absolute;top:14px;left:16px;font-size:9px;font-weight:700;letter-spacing:.14em}
+.dm .pg{position:absolute;top:14px;right:16px;font-size:9px;opacity:.7}
+.dm.cover{color:#fff}
+.dm.cover .ph{position:absolute;inset:0}
+.dm.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,24,26,.15),rgba(23,24,26,.85));z-index:1}
+.dm.cover>*{z-index:2}
+.dm.cover .tt{position:absolute;left:16px;right:16px;bottom:44px;font-size:22px;font-weight:800;line-height:1.25;letter-spacing:-.02em;font-family:'Noto Sans KR',sans-serif}
+.dm.cover .st{position:absolute;left:16px;bottom:22px;font-size:11px;color:var(--or);font-weight:700;font-family:'Noto Sans KR',sans-serif}
+.dm.body{background:var(--bg2)}
+.dm.body .no{position:absolute;left:16px;top:40px;font-size:44px;font-weight:700;color:var(--or);line-height:1}
+.dm.body .tt{position:absolute;left:16px;right:16px;top:98px;font-size:19px;font-weight:800;line-height:1.3;font-family:'Noto Sans KR',sans-serif}
+.dm.body .bd{position:absolute;left:16px;right:16px;top:134px;font-size:12px;line-height:1.6;color:#3a3b3f;font-family:'Noto Sans KR',sans-serif}
+.dm.body .ln{position:absolute;left:16px;bottom:20px;width:24px;height:3px;background:var(--or)}
+.dm.end{background:var(--dk);color:#fff}
+.dm.end .tt{position:absolute;left:16px;right:16px;top:90px;font-size:20px;font-weight:800;line-height:1.35;font-family:'Noto Sans KR',sans-serif}
+.dm.end .ln{position:absolute;left:16px;top:70px;width:28px;height:3px;background:var(--or)}
+.dm.end .ct{position:absolute;left:16px;right:16px;bottom:22px;font-size:11px;line-height:1.6;color:#cfcac0;font-family:'Noto Sans KR',sans-serif}
+.dm.end .ct b{display:block;color:#fff;font-family:'Space Grotesk',sans-serif;letter-spacing:.12em;font-size:13px;margin-bottom:2px}
+.cap{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:6px 0}
+/* 릴스 미리보기 */
+.reelwrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.reel{width:180px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;background:#000;flex:none;margin:0 auto}
+.reel .ph{position:absolute;inset:0;animation:kb 3s linear forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.reel .ph{animation:none}}
+.reel .sub2{position:absolute;left:10px;right:10px;bottom:40px;background:rgba(23,24,26,.82);color:#fff;border-left:3px solid #E06B3A;font-size:12px;font-weight:700;padding:6px 8px;line-height:1.4;font-family:'Noto Sans KR',sans-serif}
+.reel .hook{position:absolute;inset:0;background:#17181A;color:#fff;display:grid;place-items:center;text-align:center;padding:18px;font-size:16px;font-weight:800;line-height:1.35;font-family:'Noto Sans KR',sans-serif}
+.reel .hook span{color:#E06B3A}
+.reel .bar2{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:3px}
+.reel .bar2 i{flex:1;height:2px;background:rgba(255,255,255,.35);border-radius:1px}.reel .bar2 i.on{background:#fff}
+.scenes{flex:1;min-width:220px}
+.scene{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px;margin-bottom:6px}
+.scene .ph{width:44px;height:56px;border-radius:8px;flex:none}
+.scene .m{flex:1;font-size:13px}.scene .m b{display:block;font-size:14px}
+.scene.cur{outline:2px solid var(--acc)}
+.prog2{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0}.prog2 i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.blog{background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+.blog h4{margin:0 0 8px;font-size:17px}
+.blog .imgph{border:1px dashed var(--line);border-radius:8px;padding:10px;text-align:center;color:var(--mute);font-size:12px;margin:8px 0}
+.posted{font-size:13px;color:var(--ok);font-weight:700}
+body.pc .dm{width:260px}
+body.pc .reel{width:220px}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>MJ OS 시안 · 인테리어 (기능 3)</h1>
+    <p>문의 확인 + AI 팁 홍보물. 눌러지는 시안이고 데이터는 예시예요. 사진 자리는 실제 포트폴리오 사진이 들어갈 곳이에요.</p>
+    <div class="switch"><button data-a="layout" data-v="phone" class="on">휴대폰</button><button data-a="layout" data-v="pc">PC</button></div>
+  </div>
+  <div class="phone">
+    <div id="main"><div id="screen"></div><div id="bar"></div></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="sheet"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script>
+{
+// ---------------------------------------------------------------- 도우미
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PC=()=>document.body.classList.contains('pc');
+const $=id=>document.getElementById(id);
+const DAY=['일','월','화','수','목','금','토'];
+const now=new Date();const today=new Date(now);today.setHours(0,0,0,0);
+const dPlus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
+const md=d=>`${d.getMonth()+1}/${d.getDate()}(${DAY[d.getDay()]})`;
+const days=d=>Math.round((new Date(d).setHours(0,0,0,0)-today)/864e5);
+const ago=d=>{const n=-days(d);return n===0?'오늘':n===1?'어제':`${n}일 전`};
+const AREA={'3d':['3D','a-3d'],in:['인테리어','a-in'],co:['콘텐츠','a-co'],st:['공부','a-st']};
+const areaTag=a=>`<span class="area ${AREA[a][1]}">${AREA[a][0]}</span>`;
+const hdr=(title,back,side='')=>`<div class="hdr">${back?`<button class="bk" data-a="go" data-v="${back}" aria-label="뒤로">‹</button>`:''}<h2>${title}</h2>${side}</div>`;
+let tt;function toast(m){$('toast').innerHTML=`<span>${esc(m)}</span>`;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),2400)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){}toast(msg)}
+
+// ---------------------------------------------------------------- 예시 데이터 (홈페이지 문의·포트폴리오에서 읽어온다고 가정)
+const at=(d,h,m)=>{const x=dPlus(d);x.setHours(h,m);return x};
+const Q=[
+ {id:41,company:'브루잉랩 커피',name:'박**',phone:'010-0000-1234',space:'요식업 · F&B',size:'25평',msg:'성수동 1층 카페 오픈 예정입니다. 철거부터 전체 공사 견적 받고 싶어요. 주방은 오픈형 희망합니다.',recv:at(0,9,12)},
+ {id:40,company:'온담치과',name:'이**',phone:'010-0000-5678',space:'병원 · 클리닉',size:'40평',msg:'분당 신규 개원 준비 중입니다. 3월 오픈 목표이고 대기실 분위기가 중요해요.',recv:at(-2,14,40),sched:at(0,15,0)},
+ {id:39,company:'(주)루프랩',name:'최**',phone:'010-0000-9012',space:'오피스',size:'60평',msg:'판교 사무실 이전합니다. 회의실 4개, 라운지 공간 필요합니다.',recv:at(-1,18,5)},
+ {id:38,company:'더플랫 필라테스',name:'정**',phone:'010-0000-3456',space:'기타',size:'30평',msg:'용인 수지 필라테스 스튜디오 인테리어 문의',recv:at(-4,11,0),contacted:at(-3,10,0)},
+];
+const G=['linear-gradient(135deg,#8c6a4f,#3b2f27)','linear-gradient(135deg,#c9c3b6,#6f6a61)','linear-gradient(135deg,#4c5a63,#1f2629)','linear-gradient(135deg,#d7b58c,#8a6340)','linear-gradient(135deg,#9aa59b,#3f4a43)','linear-gradient(135deg,#b9a48f,#4e4036)'];
+const PF=[
+ {id:1,name:'몰드몰트 쇼룸',space:'리테일 · 쇼룸',date:'2026-10',photos:['매장 전경','진열 벽','조명 디테일','입구']},
+ {id:2,name:'연남동 베이커리 카페',space:'요식업 · F&B',date:'2026-08',photos:['홀 전경','오픈 주방','분전반 교체','바 카운터']},
+ {id:3,name:'강남 피부과 의원',space:'병원 · 클리닉',date:'2026-06',photos:['대기실','상담실','복도 동선','데스크']},
+ {id:4,name:'판교 스타트업 오피스',space:'오피스',date:'2026-04',photos:['라운지','회의실','업무 공간','천장 설비']},
+];
+let gi=0;PF.forEach(p=>p.photos=p.photos.map(l=>({l,g:G[gi++%G.length]})));
+const photo=(pid,ix)=>PF.find(p=>p.id===pid).photos[ix];
+const phEl=(p,cls='',st='')=>`<div class="ph ${cls}" data-l="${esc(p.l)}" style="--g:${p.g};${st}"></div>`;
+const TOPICS=['상가 계약 전 꼭 확인할 4가지','카페 창업, 주방 위치가 공사비를 바꾸는 이유','병원 대기실, 환자 동선부터 설계하는 이유','사무실 이전 전 원상복구 범위 정하는 법'];
+
+// 예시 AI 결과 (구독 Claude·Gemini에 붙여넣고 받은 결과라고 가정)
+const SAMPLE={
+ points:[
+  {t:'전기 용량',s:'주방기기·냉난방을 감당할 수 있는지 계약 전력부터 확인. 증설은 신청 기간과 비용이 든다.',flag:true},
+  {t:'급배수 위치',s:'주방·화장실이 기존 배관에서 멀수록 바닥 공사 범위가 커진다.',flag:false},
+  {t:'소방 설비',s:'용도·면적에 따라 감지기·스프링클러 이설이 필요할 수 있다. 소방 관련 서류 확인.',flag:true},
+  {t:'건물 관리 규정',s:'공사 가능 시간, 소음·자재 반입 규정을 관리사무소에 미리 확인.',flag:false}],
+ card:{cover:{t:'상가 계약 전\n꼭 확인할 4가지',s:'공사비가 달라지는 체크리스트'},
+  slides:[{t:'전기 용량',b:'주방기기와 냉난방을 감당할 수 있는지 계약 전력부터 확인하세요. 증설에는 신청 기간과 비용이 듭니다.'},
+   {t:'급배수 위치',b:'주방·화장실이 기존 배관에서 멀어질수록 바닥 공사 범위가 커집니다.'},
+   {t:'소방 설비',b:'용도와 면적에 따라 감지기·스프링클러 이설이 필요할 수 있습니다. 관련 서류를 함께 확인하세요.'},
+   {t:'건물 관리 규정',b:'공사 가능 시간, 소음·자재 반입 규정은 관리사무소에 미리 확인하는 것이 좋습니다.'}],
+  end:{t:'계약 전 현장 점검,\n함께 확인해 드립니다',c:'서울·경기 상업공간 인테리어\n상담 문의는 프로필 링크'},
+  caption:'상가 계약서에 도장 찍기 전, 이 4가지는 꼭 확인하세요.\n계약 후에 발견하면 공사 기간과 비용이 모두 늘어납니다.\n\n현장 점검이 필요하시면 프로필 링크로 문의 주세요.',
+  tags:'#상가인테리어 #상업공간인테리어 #카페인테리어 #매장인테리어 #서울인테리어 #경기인테리어 #창업준비 #디자인몬스터'},
+ reel:[{hook:true,t:'계약서에 도장 찍기 전,\n이 4가지는 꼭 보세요',sec:3},
+  {t:'1. 전기 용량 — 장비를 감당할 수 있나요?',sec:3,p:[2,2]},
+  {t:'2. 급배수 — 배관에서 멀면 공사가 커집니다',sec:3,p:[2,1]},
+  {t:'3. 소방 — 감지기·스프링클러 이설 여부',sec:3,p:[4,3]},
+  {t:'4. 관리 규정 — 공사 가능 시간 확인',sec:3,p:[1,0]},
+  {t:'현장 점검은 DESIGN MONSTER와 함께',sec:3,p:[2,0]}],
+ blog:{t:'상가 계약 전 꼭 확인해야 할 인테리어 체크리스트 4가지 (전기·급배수·소방·관리규정)',b:'상가를 계약하고 나서야 공사가 어렵다는 걸 알게 되는 경우가 많습니다. 서울·경기에서 카페, 병원, 오피스 공사를 진행하며 가장 자주 마주친 네 가지를 정리했습니다.\n\n1. 전기 용량\n주방기기와 냉난방 장비를 감당할 수 있는지 …'},
+ column:{t:'상가 계약 전, 인테리어 관점에서 확인할 네 가지',b:'계약 전 한 번의 현장 점검이 공사 기간과 비용을 크게 줄입니다. …'}
+};
+
+// 홍보물
+const POSTS=[
+ {id:2,week:0,title:'상가 계약 전 꼭 확인할 4가지',src:{type:'ai'},stage:2,points:SAMPLE.points.map(p=>({...p,ok:true})),approved:true,
+  out:{card:JSON.parse(JSON.stringify(SAMPLE.card)),reel:null,blog:null,column:null},posted:{card:null,reel:null,blog:null,column:null},ai:{}},
+ {id:1,week:-1,title:'좁은 쇼룸을 넓어 보이게 — 몰드몰트',src:{type:'pf',pid:1},stage:3,approved:true,points:[],
+  out:{card:1,reel:1,blog:1,column:1},posted:{card:dPlus(-5),reel:dPlus(-4),blog:dPlus(-5),column:null},ai:{}},
+];
+const FMT=[['card','카드뉴스'],['reel','릴스'],['blog','블로그'],['column','칼럼']];
+
+// ---------------------------------------------------------------- 상태
+let view={t:'home'},lastIn='inq',sheet=null,post=null,fmt='card',reelI=0,reelTimer=null,render;
+
+// ---------------------------------------------------------------- 홈 (인테리어 할 일이 공통 규칙으로 들어옴)
+function inqUrg(q){if(q.contacted)return'';if(q.sched&&days(q.sched)<=0)return'r';if(-days(q.recv)>=1)return'o';return''}
+function tasks(){
+ const L=[];const tag=areaTag('in');
+ Q.filter(q=>!q.contacted).forEach(q=>{const u=inqUrg(q);
+  L.push({u,t:tag+`${esc(q.company)} ${q.sched&&days(q.sched)<=0?'확인 일정':'문의'}`,s:`${esc(q.space)} · ${esc(q.size)} · ${ago(q.recv)} 받음${q.sched?` · 확인 ${q.sched.getHours()}:${String(q.sched.getMinutes()).padStart(2,'0')}`:''}`,
+   a:`<a class="sm pri" href="tel:${q.phone}" style="display:inline-flex;align-items:center;text-decoration:none">전화</a><button class="sm" data-a="contacted" data-v="${q.id}">연락 완료</button>`,go:'inq'})});
+ const cur=POSTS.find(p=>p.week===0);
+ if(!cur)L.push({u:'o',t:tag+'이번 주 팁 아직 없음',s:'주 1회 · 포트폴리오나 AI 제안에서 주제 고르기',a:`<button class="sm pri" data-a="newPost">만들기</button>`,go:'promo'});
+ else{const left=FMT.filter(([k])=>!cur.posted[k]).map(([,l])=>l);if(left.length)L.push({u:'',t:tag+`이번 주 팁 · ${esc(cur.title)}`,s:`${left.join('·')} 남음`,a:`<button class="sm" data-a="openPost" data-v="${cur.id}">이어서</button>`,go:'promo'})}
+ L.push({u:'r',t:areaTag('3d')+'#102 김** 발송',s:'붕어빵 클리커 ×10 · 납기 오늘 · <i>기능 1 예시</i>',a:`<button class="sm" data-a="go" data-v="3d">3D</button>`});
+ const rank={r:0,o:1,'':2};return L.sort((a,b)=>rank[a.u]-rank[b.u]);
+}
+function home(){
+ const T=tasks();
+ const list=T.map(x=>`<div class="task ${x.u}"><div class="m" ${x.go?`data-a="go" data-v="${x.go}" style="cursor:pointer"`:''}><div class="t">${x.t}</div><div class="s">${x.s}</div></div><div class="acts">${x.a}</div></div>`).join('');
+ const sch=[{t:'종일',a:'3d',x:'#102 김** 출고 마감'},...Q.filter(q=>q.sched&&days(q.sched)===0&&!q.contacted).map(q=>({t:`${q.sched.getHours()}:${String(q.sched.getMinutes()).padStart(2,'0')}`,a:'in',x:`${esc(q.company)} 확인·연락`}))];
+ const schedule=`<h3>오늘 일정 <span>${sch.length}</span></h3><div class="sched">${sch.map(e=>`<div><time>${e.t}</time><span>${areaTag(e.a)}${e.x}</span></div>`).join('')}</div>`;
+ if(PC())return{h:hdr('오늘')+`<div class="pcg"><div><h3>지금 할 일 <span>${T.length}</span></h3>${list}</div><div>${schedule}</div></div>`,bar:''};
+ return{h:hdr('오늘')+schedule+`<h3>지금 할 일 <span>${T.length}</span></h3>`+list,bar:''};
+}
+
+// ---------------------------------------------------------------- 인테리어 ▸ 문의
+const subIn=cur=>`<div class="sub">${[['inq','문의'],['promo','홍보물']].map(([k,l])=>`<button class="${cur===k?'on':''}" data-a="go" data-v="${k}">${l}</button>`).join('')}</div>`;
+const tm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+function inqCard(q){
+ const u=inqUrg(q);
+ return`<div class="task ${u} inq" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div class="t" style="font-weight:700">${esc(q.company)} <span style="font-weight:400;color:var(--mute);font-size:13px">${esc(q.name)}</span></div><span class="s" style="font-size:12px;color:var(--mute);white-space:nowrap">${ago(q.recv)} ${tm(q.recv)}</span></div>
+ <div class="meta"><span>${esc(q.space)}</span><span>${esc(q.size)}</span></div><div class="msg">${esc(q.msg)}</div>
+ ${q.sched?`<div class="when ${days(q.sched)<=0?'r':''}">확인 일정 · ${days(q.sched)===0?'오늘':md(q.sched)} ${tm(q.sched)}</div>`:''}
+ ${q.contacted?`<div class="posted">연락 완료 · ${md(q.contacted)}</div>`:`<div class="acts"><a class="sm pri" href="tel:${q.phone}" style="display:inline-flex;align-items:center;text-decoration:none">전화</a><button class="sm" data-a="contacted" data-v="${q.id}">연락 완료</button><button class="sm" data-a="sched" data-v="${q.id}">${q.sched?'일정 바꾸기':'확인 일정'}</button><button class="sm" data-a="site">홈페이지</button></div>`}</div>`;
+}
+function inq(){
+ const open=Q.filter(q=>!q.contacted).sort((a,b)=>({r:0,o:1,'':2}[inqUrg(a)]-{r:0,o:1,'':2}[inqUrg(b)])),done=Q.filter(q=>q.contacted);
+ const note=`<div class="sample">홈페이지(DESIGN MONSTER) 견적 문의를 그대로 읽어와요 · 새 문의 알림은 홈페이지 텔레그램 봇</div>`;
+ const body=`${note}<h3 style="margin-top:4px">미연락 <span>${open.length}</span></h3>${open.map(inqCard).join('')||'<div class="done">모두 연락했어요</div>'}<h3>최근 연락 완료</h3>${done.map(inqCard).join('')}`;
+ if(PC())return{h:hdr('인테리어 · 문의')+`<div class="pcg" style="grid-template-columns:1fr 1fr"><div>${note}<h3 style="margin-top:4px">미연락 <span>${open.length}</span></h3>${open.map(inqCard).join('')}</div><div><h3>최근 연락 완료</h3>${done.map(inqCard).join('')}</div></div>`,bar:''};
+ return{h:hdr('인테리어')+subIn('inq')+body,bar:''};
+}
+
+// ---------------------------------------------------------------- 인테리어 ▸ 홍보물
+function fmtState(p,k){return p.posted[k]?'ok':p.out[k]?'mid':''}
+function postCard(p){
+ const st=['주제','내용 확인','만드는 중','올림'][p.stage];
+ return`<button class="row" data-a="openPost" data-v="${p.id}" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div class="t">${esc(p.title)}</div><span class="pill ${p.stage===3?'p-done':'p-make'}">${st}</span></div>
+  <div class="s">${p.week===0?'이번 주':p.week===-1?'지난주':''} · ${p.src.type==='pf'?'포트폴리오 · '+esc(PF.find(x=>x.id===p.src.pid).name):'AI 제안 주제'}</div>
+  <div class="fmts">${FMT.map(([k,l])=>`<div class="fmt ${fmtState(p,k)}">${l}${p.posted[k]?' ✓':''}</div>`).join('')}</div></button>`;
+}
+function promo(){
+ const cur=POSTS.find(p=>p.week===0);
+ const wk=`<div class="week"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이번 주 팁</b><span style="font-size:13px;color:var(--mute)">주 1회 · ${cur?'진행 중':'아직 없음'}</span></div><div style="font-size:13px;color:var(--mute);margin-top:2px">팁 하나 → 카드뉴스 · 릴스 · 블로그 · 홈페이지 칼럼</div></div>`;
+ const list=POSTS.map(postCard).join('');
+ const bar=`<button class="btn" data-a="newPost">+ 새 홍보물</button>`;
+ if(PC())return{h:hdr('인테리어 · 홍보물')+`<div class="narrow">${wk}<h3>홍보물</h3>${list}</div>`,bar};
+ return{h:hdr('인테리어')+subIn('promo')+wk+`<h3>홍보물</h3>`+list,bar};
+}
+
+// ---------------------------------------------------------------- AI 맡기기 상자 (구독 복사 방식)
+const AINAME={topic:'주제 제안',points:'핵심 내용 정리',card:'카드뉴스 문구',reel:'릴스 장면 대본',blog:'블로그 글',column:'홈페이지 칼럼'};
+function aiBox(kind,title,desc){
+ const s=post.ai[kind]||{};
+ return`<div class="aibox"><h5>${title}</h5><div class="note">${desc}</div>
+  <div class="row2"><button class="sm pri" data-a="aiCopy" data-v="${kind}">① 요청문 복사</button><a class="sm" href="https://claude.ai/new" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Claude 열기</a><a class="sm" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Gemini 열기</a><button class="lnk" data-a="aiPeek" data-v="${kind}">요청문 보기</button></div>
+  <textarea data-in="paste" data-v="${kind}" placeholder="② AI 답변을 통째로 여기에 붙여넣기">${esc(s.text||'')}</textarea>
+  <div class="row2" style="margin-top:8px"><button class="sm pri" data-a="aiIn" data-v="${kind}">③ 넣기</button><button class="lnk" data-a="aiSample" data-v="${kind}">시안용: 예시 답변 넣기</button></div>
+  <div class="sample" style="margin-top:6px">홈서버 로컬 AI·API를 붙이면 ①~③ 대신 [AI로 만들기] 버튼 하나가 돼요</div></div>`;
+}
+function prompt(kind){
+ const base=`너는 DESIGN MONSTER(서울·경기 상업공간 인테리어 회사)의 홍보 담당이다.\n말투: 신뢰감 있는 전문가 존댓말. 금지: 과장 표현, 근거 없는 수치, 다른 업체 비방.\n`;
+ const t=post?post.title:'';
+ return base+({topic:'상업공간(오피스·리테일·F&B·병원) 인테리어 팁 주제 5개를 제안해줘. 최근에 다룬 주제와 겹치지 않게.',
+  points:`주제: "${t}"\n핵심 요점 3~5개를 정리해줘. 법규·수치가 들어간 요점은 [확인필요]를 붙여줘.\n형식: - 요점 제목 | 한두 문장 설명`,
+  card:`승인된 요점으로 인스타 카드뉴스 6장 문구를 써줘.\n형식: [표지] 제목 / 부제, [1]~[4] 소제목(15자) / 설명(60자), [마무리] 문구, [본문], [해시태그]`,
+  reel:`승인된 요점으로 15~20초 릴스 장면 대본을 써줘.\n형식: [훅] 첫 3초 문구, [장면N] 자막 한 줄 | 길이(초) | 어울리는 사진, [끝] 상담 안내`,
+  blog:'승인된 요점으로 네이버 블로그 글을 써줘. 검색용 제목, 소제목, 사진 자리 [사진: 설명] 표시.',
+  column:'블로그 글을 홈페이지 칼럼으로 다듬어줘. 더 짧고 단정하게.'}[kind]);
+}
+
+// ---------------------------------------------------------------- 홍보물 만들기 (주제 → 내용 확인 → 만들기 → 올림)
+function postV(){
+ const p=post;
+ const stages=['주제','내용 확인','만들기'];
+ const st=`<div class="stage">${stages.map((s,i)=>`<button class="${view.step===i?'on':''} ${i<p.stage||p.stage===3?'ok':''}" data-a="step" data-v="${i}" ${i>Math.min(p.stage,2)?'disabled':''}>${i<p.stage||p.stage===3?'✓ ':''}${s}</button>`).join('')}</div>`;
+ let h='',bar='';
+ if(view.step===0){
+  h=`<h3 style="margin-top:4px">포트폴리오에서 <span>현장 기록 우선</span></h3><div class="projs">${PF.map(x=>`<button class="proj ${p.src.type==='pf'&&p.src.pid===x.id?'on':''}" data-a="pickPf" data-v="${x.id}">${phEl(x.photos[0])}<div class="t">${esc(x.name)}<span>${esc(x.space)} · ${x.date}</span></div></button>`).join('')}</div>
+  ${p.src.type==='pf'?`<span class="lbl">이 현장에서 말하고 싶은 것 (짧게)</span><input class="in" data-in="memo" value="${esc(p.src.memo||'')}" placeholder="예: 좁은 매장을 넓어 보이게 한 조명·진열">`:''}
+  <h3>AI 제안 주제</h3>${(p.topics||[]).map(t=>`<button class="topic ${p.src.type==='ai'&&p.title===t?'on':''}" data-a="pickTopic" data-v="${esc(t)}">${esc(t)}</button>`).join('')}
+  ${p.topics?'':aiBox('topic','AI에게 주제 제안받기','최근 홍보물과 겹치지 않는 주제 5개')}`;
+  bar=`<button class="btn" data-a="toPoints" ${p.title?'':'disabled'}>${p.title?'다음 · 내용 정리':'주제를 고르세요'}</button>`;
+ }
+ if(view.step===1){
+  h=`<div class="card"><b>${esc(p.title)}</b></div>`+(p.points.length?`<h3>핵심 내용 <span>사실 확인 후 승인</span></h3>${p.points.map((x,i)=>`<div class="pt"><button class="chk2 ${x.ok?'on':''}" data-a="ptOk" data-v="${i}" aria-label="확인">${x.ok?'✓':''}</button><div class="m"><b>${esc(x.t)}</b>${x.flag?'<span class="flag">확인 필요</span>':''}<div class="s">${esc(x.s)}</div></div></div>`).join('')}
+   <div class="keep">틀린 정보로 홍보하면 역효과라서, <b style="display:inline">확인 필요</b> 표시는 모두 확인해야 승인할 수 있어요</div>`
+   :aiBox('points','AI에게 핵심 내용 정리 맡기기','요점 3~5개 · 법규·수치는 "확인 필요"로 표시돼요'));
+  const ready=p.points.length&&p.points.every(x=>!x.flag||x.ok);
+  bar=p.approved?`<button class="btn" data-a="step" data-v="2">다음 · 만들기</button>`:`<button class="btn" data-a="approve" ${ready?'':'disabled'}>${p.points.length?(ready?'승인하고 만들기':'확인 필요 항목을 체크하세요'):'AI 결과를 먼저 넣어주세요'}</button>`;
+ }
+ if(view.step===2){
+  const tabs=`<div class="ftabs">${FMT.map(([k,l])=>`<button class="${fmt===k?'on':''}" data-a="fmt" data-v="${k}">${l}${p.posted[k]?'<i>✓</i>':p.out[k]?'<i style="color:var(--acc2)">●</i>':''}</button>`).join('')}</div>`;
+  h=tabs+fmtView();
+  const o=p.out[fmt];
+  bar=!o?'':p.posted[fmt]?`<button class="btn" disabled>${md(p.posted[fmt])} 올림</button>`:fmt==='column'?`<button class="btn" data-a="publish">홈페이지에 게시</button>`:`<button class="btn sec" data-a="save">${fmt==='card'?'이미지 저장':fmt==='reel'?'영상 저장':'전체 복사'}</button><button class="btn" data-a="markPosted">올렸어요</button>`;
+ }
+ const head=hdr(esc(p.title||'새 홍보물'),'promo');
+ return{h:PC()&&view.step===2?head+st+h:(PC()?`<div class="narrow">${head+st+h}</div>`:head+st+h),bar};
+}
+function slideHtml(c,i,n){
+ if(i===0){const pf=post.src.type==='pf'?post.src.pid:2;return`<button class="dm cover" data-a="editSlide" data-v="0">${phEl(photo(pf,0))}<span class="brand">DESIGN MONSTER</span><span class="pg">1/${n}</span><div class="tt">${esc(c.cover.t).replace(/\n/g,'<br>')}</div><div class="st">${esc(c.cover.s)}</div></button>`}
+ if(i===n-1)return`<button class="dm end" data-a="editSlide" data-v="${i}"><span class="brand" style="color:#E06B3A">DESIGN MONSTER</span><span class="pg">${n}/${n}</span><div class="ln"></div><div class="tt">${esc(c.end.t).replace(/\n/g,'<br>')}</div><div class="ct"><b>DESIGN MONSTER</b>${esc(c.end.c).replace(/\n/g,'<br>')}</div></button>`;
+ const s=c.slides[i-1];return`<button class="dm body" data-a="editSlide" data-v="${i}"><span class="brand">DESIGN MONSTER</span><span class="pg">${i+1}/${n}</span><div class="no">0${i}</div><div class="tt">${esc(s.t)}</div><div class="bd">${esc(s.b)}</div><div class="ln"></div></button>`;
+}
+function fmtView(){
+ const p=post,o=p.out[fmt];
+ if(!o){
+  const d={card:['카드뉴스 문구 맡기기','AI가 문구를 쓰면 MJ OS가 DESIGN MONSTER 템플릿으로 이미지 6장을 만들어요'],reel:['릴스 대본 맡기기','AI가 장면 대본을 쓰면, 포트폴리오 사진을 골라 MJ OS가 영상(9:16)으로 만들어요'],blog:['블로그 글 맡기기','검색용 제목 + 본문 + 사진 자리'],column:['칼럼 맡기기','블로그 글을 홈페이지용으로 짧게 다듬어요']}[fmt];
+  return aiBox(fmt,d[0],d[1]);
+ }
+ if(fmt==='card'){
+  if(o===1)return`<div class="done">지난주에 만든 카드뉴스예요</div>`;
+  const n=o.slides.length+2;
+  return`<div class="sample">눌러서 글 고치기 · 고치면 이미지가 바로 다시 만들어져요 · 실제 1080×1350</div><div class="cards">${Array.from({length:n},(_,i)=>slideHtml(o,i,n)).join('')}</div>
+   <h3>인스타 본문 <button class="lnk" data-a="copyCap">복사</button></h3><div class="cap">${esc(o.caption)}\n\n${esc(o.tags)}</div>`;
+ }
+ if(fmt==='reel'){
+  if(o===1)return`<div class="done">지난주에 만든 릴스예요</div>`;
+  const sc=o.scenes,cur=sc[reelI%sc.length],tot=sc.reduce((a,b)=>a+b.sec,0);
+  const frame=cur.hook?`<div class="hook"><div>${esc(cur.t).replace(/\n/g,'<br>')}<br><span style="font-size:11px">DESIGN MONSTER</span></div></div>`:`${phEl(photo(cur.p[0],cur.p[1]),'','animation-duration:'+cur.sec+'s')}<div class="sub2">${esc(cur.t)}</div>`;
+  return`<div class="reelwrap"><div><div class="reel" id="reel"><div class="bar2">${sc.map((_,i)=>`<i class="${i<=reelI%sc.length?'on':''}"></i>`).join('')}</div>${frame}</div><div class="sample" style="text-align:center;margin-top:6px">미리보기 · ${tot}초 · 1080×1920</div></div>
+   <div class="scenes"><h3 style="margin-top:0">장면 <span>사진을 눌러 바꾸기</span></h3>${sc.map((s,i)=>`<div class="scene ${i===reelI%sc.length?'cur':''}">${s.hook?'<div class="ph" style="--g:#17181A" data-l="훅"></div>':`<button data-a="pickPhoto" data-v="${i}" style="border:0;padding:0;background:none">${phEl(photo(s.p[0],s.p[1]),'','width:44px;height:56px;border-radius:8px')}</button>`}<div class="m"><b>${s.hook?'첫 3초':'장면 '+i} · ${s.sec}초</b>${esc(s.t.replace(/\n/g,' '))}</div></div>`).join('')}
+   ${o.rendered?`<div class="posted">영상 파일 준비됨 (MP4 · ${tot}초)</div>`:o.rendering!=null?`<div class="prog2"><i style="width:${o.rendering}%"></i></div><div class="sample">영상 만드는 중… ${o.rendering}%</div>`:`<button class="btn" style="width:100%;margin-top:6px" data-a="renderReel">영상 만들기</button>`}
+   <div class="sample" style="margin-top:6px">배경 음악은 인스타·유튜브 앱에서 넣어요 (저작권 걱정 없음)</div></div></div>`;
+ }
+ if(fmt==='blog'){if(o===1)return`<div class="done">지난주에 올린 블로그 글이에요</div>`;return`<div class="blog"><h4>${esc(o.t)}</h4>${esc(o.b).replace(/\n/g,'<br>')}<div class="imgph">[사진: 오픈 주방 배관 위치 — 연남동 베이커리 카페]</div>…</div>`}
+ if(fmt==='column'){if(o===1)return`<div class="done">아직 홈페이지에 게시하지 않았어요</div>`;return`<div class="blog"><h4>${esc(o.t)}</h4>${esc(o.b)}<div class="imgph">대표 사진: 포트폴리오에서 자동</div></div>`}
+}
+
+// ---------------------------------------------------------------- 아래에서 올라오는 창
+function sheetV(){
+ if(!sheet)return'';const s=sheet;let h='',btn='';
+ if(s.type==='sched'){const q=Q.find(x=>x.id===s.id);
+  h=`<h4>${esc(q.company)} 확인 일정</h4><span class="lbl">언제</span><div class="chips">${[['오늘',0],['내일',1],['모레',2],['다음 주',7]].map(([l,d])=>`<button class="chip ${s.d===d?'on':''}" data-a="sd" data-v="${d}">${l}</button>`).join('')}</div><span class="lbl">몇 시</span><div class="chips">${['10:00','13:00','15:00','17:00','19:00'].map(t=>`<button class="chip ${s.t===t?'on':''}" data-a="st" data-v="${t}">${t}</button>`).join('')}</div><div class="keep" style="margin-top:10px">홈의 오늘 일정·할 일에 나와요</div>`;
+  btn=`<button class="btn" data-a="schedOk">${md(dPlus(s.d))} ${s.t} 저장</button>`}
+ if(s.type==='peek'){h=`<h4>${AINAME[s.kind]} 요청문</h4><div class="cap" style="font-size:13px">${esc(prompt(s.kind))}</div>`;btn=`<button class="btn" data-a="aiCopy" data-v="${s.kind}">복사</button>`}
+ if(s.type==='slide'){const c=post.out.card,i=s.i,n=c.slides.length+2;
+  const f=(k,l,v,area)=>`<span class="lbl">${l}</span>${area?`<textarea class="in" data-in="sl" data-v="${k}" rows="3">${esc(v)}</textarea>`:`<input class="in" data-in="sl" data-v="${k}" value="${esc(v)}">`}`;
+  h=`<h4>${i+1}번째 장 고치기</h4>`+(i===0?f('t','제목 (줄바꿈 가능)',c.cover.t,1)+f('s','부제',c.cover.s):i===n-1?f('t','마무리 문구',c.end.t,1)+f('c','연락 안내',c.end.c,1):f('t','소제목',c.slides[i-1].t)+f('b','설명',c.slides[i-1].b,1));
+  btn=`<button class="btn" data-a="closeSheet">완료</button>`}
+ if(s.type==='photo'){const sc=post.out.reel.scenes[s.i];
+  h=`<h4>장면 ${s.i} 사진</h4><div class="note">AI 힌트에 맞는 현장 사진을 먼저 보여줘요</div>${PF.map(x=>`<span class="lbl">${esc(x.name)}</span><div class="projs" style="grid-template-columns:repeat(4,1fr)">${x.photos.map((ph,j)=>`<button class="proj ${sc.p[0]===x.id&&sc.p[1]===j?'on':''}" data-a="setPhoto" data-v="${x.id}|${j}">${phEl(ph,'','height:70px')}</button>`).join('')}</div>`).join('')}`;
+  btn=`<button class="btn" data-a="closeSheet">완료</button>`}
+ if(s.type==='posted'){h=`<h4>${FMT.find(f=>f[0]===fmt)[1]} 올렸어요</h4><span class="lbl">게시물 주소 (선택)</span><input class="in" placeholder="https://instagram.com/p/…">`;btn=`<button class="btn" data-a="postedOk">기록</button>`}
+ return`<div class="shade" data-a="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>${h}<div style="display:flex;gap:8px;margin-top:16px"><button class="btn sec" data-a="closeSheet">닫기</button>${btn}</div></div></div>`;
+}
+
+// ---------------------------------------------------------------- 다른 영역 (자리만)
+const soon=(title,txt)=>({h:hdr(title)+`<div class="soon"><h4>${txt}</h4>이 시안은 인테리어(기능 3) 화면만 담았어요</div>`,bar:''});
+
+// ---------------------------------------------------------------- 그리기
+const ICON={in:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',co:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',inq:'<path d="M4 5h16v11H8l-4 4z"/>',promo:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 15l5-5 4 4 3-3 4 4"/>'};
+render=function(){
+ const map={home,inq,promo,post:postV,'3d':()=>soon('3D','기능 1 화면 (완성)'),content:()=>soon('콘텐츠','기능 4에서 만들어요'),more:()=>soon('더보기','공부·설정')};
+ const v=map[view.t]();const sc=$('screen').scrollTop;
+ $('screen').innerHTML=v.h;$('bar').innerHTML=v.bar||'';
+ const area=['inq','promo','post'].includes(view.t)?'interior':view.t;
+ if(['inq','promo'].includes(view.t))lastIn=view.t;
+ const urgent=tasks().filter(x=>x.u==='r').length;
+ const ico=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
+ if(PC()){
+  const subOf=view.t==='post'?'promo':view.t;
+  const it=(v,label,icon,on)=>`<button data-a="go" data-v="${v}" class="${on?'on':''}">${ico(icon)}${label}${v==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}${v==='inq'?`<span class="badge" style="background:var(--acc)">${Q.filter(q=>!q.contacted).length}</span>`:''}</button>`;
+  $('tabs').innerHTML=it('home','홈','home',area==='home')+`<div class="nav-g">3D 프린터</div>`+it('3d','주문·출력·재고','print',area==='3d')+`<div class="nav-g">인테리어</div>`+it('inq','문의','inq',subOf==='inq')+it('promo','홍보물','promo',subOf==='promo')+`<div class="nav-g">다른 영역</div>`+it('content','콘텐츠','co',area==='content')+it('more','더보기','more',area==='more');
+ }else{
+  $('tabs').innerHTML=[['home','홈','home'],['3d','3D','print'],['interior','인테리어','in'],['content','콘텐츠','co'],['more','더보기','more']].map(([k,l,i])=>`<button data-a="go" data-v="${k==='interior'?'lastIn':k}" class="${area===k?'on':''}">${ico(i)}${l}${k==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}</button>`).join('');
+ }
+ $('sheet').innerHTML=sheetV();
+ if(view.keep)$('screen').scrollTop=sc;view.keep=false;
+ clearTimeout(reelTimer);
+ if(view.t==='post'&&view.step===2&&fmt==='reel'&&post.out.reel&&post.out.reel!==1&&!sheet){const sc2=post.out.reel.scenes;reelTimer=setTimeout(()=>{reelI=(reelI+1)%sc2.length;stay()},sc2[reelI%sc2.length].sec*1000)}
+};
+function go(v){if(typeof v==='string')v={t:v};view=v;render();$('screen').scrollTop=0}
+const stay=()=>{view.keep=true;render()};
+
+// ---------------------------------------------------------------- 동작
+function fill(kind){
+ const p=post;
+ if(kind==='topic')p.topics=[...TOPICS];
+ if(kind==='points')p.points=SAMPLE.points.map(x=>({...x,ok:false}));
+ if(kind==='card')p.out.card=JSON.parse(JSON.stringify(SAMPLE.card));
+ if(kind==='reel'){p.out.reel={scenes:JSON.parse(JSON.stringify(SAMPLE.reel))};reelI=0}
+ if(kind==='blog')p.out.blog={...SAMPLE.blog};
+ if(kind==='column')p.out.column={...SAMPLE.column};
+}
+const A={
+ layout:v=>{document.body.classList.toggle('pc',v==='pc');document.querySelectorAll('[data-a=layout]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()},
+ go:v=>{if(v==='lastIn'){go(lastIn);return}go(v)},
+ contacted:v=>{const q=Q.find(x=>x.id===+v);q.contacted=new Date();toast(`${q.company} 연락 완료 · 홈페이지에도 체크됨`);stay()},
+ sched:v=>{const q=Q.find(x=>x.id===+v);sheet={type:'sched',id:+v,d:0,t:'15:00'};stay()},
+ sd:v=>{sheet.d=+v;stay()},st:v=>{sheet.t=v;stay()},
+ schedOk:()=>{const q=Q.find(x=>x.id===sheet.id),[h,m]=sheet.t.split(':').map(Number);q.sched=at(sheet.d,h,m);toast(`${q.company} 확인 일정 ${md(q.sched)} ${sheet.t}`);sheet=null;stay()},
+ site:()=>toast('홈페이지 관리자 › 견적 문의로 열려요 (시안)'),
+ newPost:()=>{post={id:Date.now(),week:POSTS.some(p=>p.week===0)?1:0,title:'',src:{type:null},stage:0,points:[],approved:false,out:{card:null,reel:null,blog:null,column:null},posted:{card:null,reel:null,blog:null,column:null},ai:{}};POSTS.unshift(post);fmt='card';go({t:'post',step:0})},
+ openPost:v=>{post=POSTS.find(p=>p.id===+v);fmt=FMT.map(f=>f[0]).find(k=>!post.posted[k])||'card';reelI=0;go({t:'post',step:Math.min(post.stage,2)})},
+ step:v=>{view.step=+v;go(view)},
+ pickPf:v=>{const x=PF.find(p=>p.id===+v);post.src={type:'pf',pid:x.id,memo:post.src.memo};post.title=`${x.name} — 현장에서 배운 팁`;stay()},
+ pickTopic:v=>{post.src={type:'ai'};post.title=v;stay()},
+ toPoints:()=>{post.stage=Math.max(post.stage,1);go({t:'post',step:1})},
+ ptOk:v=>{const x=post.points[+v];x.ok=!x.ok;stay()},
+ approve:()=>{post.approved=true;post.stage=2;toast('내용 승인 · 이제 4가지 형태로 만들어요');go({t:'post',step:2})},
+ fmt:v=>{fmt=v;reelI=0;stay()},
+ aiCopy:v=>copy(prompt(v),'요청문을 복사했어요 · Claude나 Gemini에 붙여넣으세요'),
+ aiPeek:v=>{sheet={type:'peek',kind:v};stay()},
+ aiSample:v=>{(post.ai[v]??={}).text='(예시) AI 답변이 여기에 붙여넣어져요…';stay()},
+ aiIn:v=>{const t=(post.ai[v]||{}).text||'';if(!t.trim()){toast('AI 답변을 붙여넣어 주세요');return}fill(v);delete post.ai[v];toast(`${AINAME[v]} 넣었어요`);stay()},
+ editSlide:v=>{sheet={type:'slide',i:+v};stay()},
+ copyCap:()=>copy(post.out.card.caption+'\n\n'+post.out.card.tags,'인스타 본문을 복사했어요'),
+ pickPhoto:v=>{sheet={type:'photo',i:+v};stay()},
+ setPhoto:v=>{const[a,b]=v.split('|').map(Number);post.out.reel.scenes[sheet.i].p=[a,b];post.out.reel.rendered=false;stay()},
+ renderReel:()=>{const o=post.out.reel;o.rendering=0;const tick=()=>{o.rendering=Math.min(100,o.rendering+20);if(o.rendering>=100){o.rendering=null;o.rendered=true;toast('영상이 준비됐어요')}else setTimeout(tick,350);if(view.t==='post')stay()};setTimeout(tick,350);stay()},
+ save:()=>toast(fmt==='card'?'이미지 6장을 저장했어요 (사진첩)':fmt==='reel'?(post.out.reel.rendered?'영상을 저장했어요':'먼저 영상을 만들어주세요'):'글 전체를 복사했어요'),
+ markPosted:()=>{sheet={type:'posted'};stay()},
+ postedOk:()=>{post.posted[fmt]=new Date();sheet=null;if(FMT.every(([k])=>post.posted[k]))post.stage=3;toast('올림 기록했어요');stay()},
+ publish:()=>{post.posted.column=new Date();if(FMT.every(([k])=>post.posted[k]))post.stage=3;toast('홈페이지 칼럼에 게시했어요');stay()},
+ closeSheet:()=>{sheet=null;stay()},
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+ if(el.classList.contains('shade')&&e.target!==el)return;
+ const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset.v,e)}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)return;
+ if(k==='paste')(post.ai[t.dataset.v]??={}).text=t.value;
+ if(k==='memo')post.src.memo=t.value;
+ if(k==='sl'){const c=post.out.card,i=sheet.i,n=c.slides.length+2,o=i===0?c.cover:i===n-1?c.end:c.slides[i-1];o[t.dataset.v]=t.value;
+  const cards=document.querySelector('.cards');if(cards)cards.innerHTML=Array.from({length:n},(_,j)=>slideHtml(c,j,n)).join('')}
+});
+render();
+}
+</script>
+</body>
+</html>
