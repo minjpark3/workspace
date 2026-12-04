@@ -294,8 +294,9 @@ class PrintingRulesTest {
             orders.create(new NewOrder("dm", "입금대기", LocalDate.now().plusDays(5), List.of(new NewItem(clicker, 1, List.of(brown), null))));
             stock.stockOut(ItemType.FILAMENT, black, "spool", 1, "파손·불량");   // 검정 0스풀 → 부족
 
-            List<Task> tasks = home.tasks();
-            assertThat(tasks).allMatch(t -> t.area() == Area.THREE_D);
+            // 다른 영역(인테리어 주 1회 팁 등)도 홈에 할 일을 내므로 3D 것만 본다
+            List<Task> tasks = home.tasks().stream().filter(t -> t.area() == Area.THREE_D).toList();
+            assertThat(tasks).isNotEmpty();
             assertThat(tasks.get(0).urgency()).isEqualTo(Task.Urgency.RED);
             assertThat(tasks).anyMatch(t -> t.title().contains("오늘마감") && t.urgency() == Task.Urgency.RED);
             assertThat(tasks).anyMatch(t -> t.title().contains("PETG 검정 부족") && t.actions().get(0).kind().equals("stock.in"));

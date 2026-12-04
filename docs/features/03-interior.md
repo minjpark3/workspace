@@ -1,6 +1,10 @@
 # 기능 3. 인테리어 — 문의 확인 + AI 팁 홍보물 (정의 v1)
 
-> 상태: **A. 문의 확인 구현 완료 (2026-12-04)** · B. 홍보물은 화면 시안 확인 중 ([시안](../mockups/03-interior.html))
+> 상태: **A. 문의 확인 · B. 홍보물 만들기 구현 완료 (2026-12-04)** ([시안](../mockups/03-interior.html)) · 다음: 자동 업로드(인스타·유튜브), AI 자동 실행
+>
+> B 구현: `server/.../promo/` — PromptBuilder(요청문, 모두 JSON 답), AnswerParser(붙여넣은 답에서 JSON 찾기·검사), PromoService(주제→내용 승인→형태별→올림), PromoHome(홈 할 일), PromoController(`/api/promo`). 테이블 `promo_ideas`·`promo_posts`·`promo_outputs`(V3).
+> 카드뉴스 PNG·릴스 MP4는 웹앱(`index.html`의 drawCard·drawReel)이 canvas로 그린다. 서버에 ffmpeg가 필요 없고 휴대폰에서도 된다. 릴스는 실제 길이만큼 걸리고(화면을 켜 둔 채로), Chrome·Safari 최신이면 MP4, 아니면 WebM.
+> 칼럼은 [홈페이지에 게시]로 홈페이지 `/api/mjos/columns`에 바로 올라간다.
 >
 > A 구현: `server/.../interior/` — SiteClient(홈페이지 `/api/mjos` 호출, 키 `X-MJOS-Key`), InquiryService(문의 + 확인 일정, 20초 캐시), InteriorHome(홈 할 일·일정), InteriorController(`/api/interior/inquiries`). 확인 일정 테이블 `interior_checks`(V2). 설정 `SITE_URL`, `SITE_MJOS_KEY`.
 > 진행 상황은 [ROADMAP.md](../ROADMAP.md)에서 관리한다.
