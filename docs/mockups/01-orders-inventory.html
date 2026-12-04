@@ -123,9 +123,20 @@ body.pc .tabs button{display:flex;align-items:center;gap:12px;font-size:15px;pad
 body.pc .tabs button.on{background:var(--app);box-shadow:0 1px 0 var(--line)}
 body.pc #screen{padding:22px 32px 32px}
 body.pc .todo{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.pc .shade{position:fixed}
+body.pc .sheet{max-width:520px;margin:0 auto;border-radius:20px}
+body.pc .shade{align-items:center}
 body.pc .toast{left:auto;right:24px;width:360px}
 body.pc #screen>.back+h2,body.pc #screen>.back~*{max-width:640px}
 @media(max-width:860px){body.pc .tabs{width:72px}body.pc .tabs::before{display:none}body.pc .tabs button{font-size:0;justify-content:center}.pcg,.pcg2,.pcg3{grid-template-columns:minmax(0,1fr)}}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:20}
+.sheet{background:var(--app);width:100%;border-radius:20px 20px 0 0;padding:18px 18px 22px;max-height:80%;overflow-y:auto}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.sheet .why{font-size:13px;color:var(--mute);margin-bottom:10px}
+.keep{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.keep b{display:block;margin-bottom:2px}
+.gin{display:flex;align-items:center;gap:8px;margin:6px 0}
+.gin input{width:90px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--app);color:var(--ink);text-align:right}
 .empty{color:var(--mute);text-align:center;padding:24px 0;font-size:14px}
 </style>
 </head>
@@ -148,6 +159,7 @@ body.pc #screen>.back+h2,body.pc #screen>.back~*{max-width:640px}
     <div class="sbar"><span>9:41</span><span>MJ OS</span></div>
     <div id="screen"></div>
     <div class="toast" id="toast"></div>
+    <div id="sheet"></div>
     <nav class="tabs" id="tabs"></nav>
   </div>
 </div>
@@ -173,7 +185,7 @@ const O=[
  {id:101,ch:'idus',who:'이**',paid:true,created:dPlus(-3),due:dPlus(2),items:[{pid:3,qty:2,colors:['black'],eng:'',st:'run'},{pid:2,qty:2,colors:['white'],eng:'SORA',st:'done'}]},
  {id:100,ch:'dm',who:'@yeon_j',paid:true,created:dPlus(-6),due:null,ship:{c:'CJ대한통운',no:'6123 4512 0087'},items:[{pid:2,qty:1,colors:['white'],eng:'JIN',st:'done'}]}
 ];
-const J=[{id:1,printer:'X2D',colors:['black'],items:[[101,0]],state:'run'}];
+const J=[{id:1,printer:'X2D',colors:['black'],items:[[101,0]],state:'run',use:{black:96}}];
 const PAST_SALES=968000,PAST_N=17;
 const prod=id=>P.find(p=>p.id===id),fil=id=>F.find(f=>f.id===id);
 const total=o=>o.items.reduce((s,i)=>s+prod(i.pid).price*i.qty,0);
@@ -192,8 +204,8 @@ function applyRaw(key,delta,unit){const x=stockOf(key);
  if(key[0]==='P'){x.qty+=delta;return}
  if(unit==='spool'){x.spools+=delta;return}
  x.openG+=delta;while(x.openG<0&&x.spools>0){x.spools--;x.openG+=1000}while(x.openG>1000){x.spools++;x.openG-=1000}if(x.openG<0)x.openG=0}
-function move(key,delta,unit,reason,daysAgo=0){applyRaw(key,delta,unit);const m={id:mseq++,key,delta,unit,reason,at:dPlus(-daysAgo),undone:false};M.unshift(m);return m}
-function undo(mid){const m=M.find(x=>x.id===mid);if(!m||m.undone)return;applyRaw(m.key,-m.delta,m.unit);m.undone=true}
+function move(key,delta,unit,reason,daysAgo=0,auto=false){applyRaw(key,delta,unit);const m={id:mseq++,key,delta,unit,reason,at:dPlus(-daysAgo),undone:false,auto};M.unshift(m);return m}
+function undo(mid,why){const m=M.find(x=>x.id===mid);if(!m||m.undone||m.auto)return;applyRaw(m.key,-m.delta,m.unit);m.undone=true;m.undoReason=why}
 const unitTxt=(key,u)=>key[0]==='P'?'개':u==='spool'?'스풀':'g';
 const fmtD=(m)=>`${m.delta>0?'+':'−'}${Math.abs(m.delta).toLocaleString()}${unitTxt(m.key,m.unit)}`;
 // 예시 기록
@@ -210,8 +222,8 @@ function tabs(){const L={home:'홈',orders:'주문',print:'출력',stock:'재고
 const PC=()=>document.body.classList.contains('pc');
 const orderRow=(o,selected)=>{const[s,c]=status(o);const cols=[...new Set(o.items.flatMap(i=>i.colors))];return`<button class="row ${selected?'sel':''}" data-open="${o.id}"><div class="main"><div class="t">${esc(o.who)} <span class="s">· ${CH[o.ch]}</span></div><div class="s">${esc(itemsText(o))}</div><div class="s" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${sws(cols,14)}${won(total(o))}${o.due?` · 납기 ${md(o.due)} (${dday(o.due)})`:''}</div></div><span class="pill ${c}">${s}</span></button>`};
 const jobCard=j=>`<div class="item"><div style="display:flex;justify-content:space-between;align-items:center"><b>${j.printer} 출력 중</b>${sws(j.colors)}</div>
-  <div class="s" style="color:var(--mute);font-size:13px;margin:4px 0 8px">${j.items.map(([a,b])=>{const it=O.find(o=>o.id==a).items[b];return`#${a} ${prod(it.pid).name}×${it.qty}`}).join(' · ')}</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini pri" data-done="${j.id}">출력 완료</button><button class="mini bad" data-fail="${j.id}">실패 (재료만 빠짐)</button><button class="mini" data-cjob="${j.id}">출력 취소 (재료 안 빠짐)</button></div></div>`;
+  <div class="s" style="color:var(--mute);font-size:13px;margin:4px 0 0">사용 예정 ${Object.entries(j.use).map(([c,g])=>`${fil(c).name} ${g}g`).join(' · ')}</div><div class="s" style="color:var(--mute);font-size:13px;margin:2px 0 8px">${j.items.map(([a,b])=>{const it=O.find(o=>o.id==a).items[b];return`#${a} ${prod(it.pid).name}×${it.qty}`}).join(' · ')}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini pri" data-done="${j.id}">출력 완료</button><button class="mini bad" data-fail="${j.id}">실패</button><button class="mini" data-cjob="${j.id}">출력 취소 (재료 안 빠짐)</button></div></div>`;
 
 function home(){
  const month=O.filter(o=>o.paid&&!o.cancel);const sales=PAST_SALES+month.reduce((s,o)=>s+total(o),0);
@@ -260,7 +272,7 @@ function detail(id=view.id,embedded=false){
   return`<div class="item"><div style="display:flex;align-items:center;gap:10px">${sws(i.colors)}<div class="main" style="flex:1"><b>${p.name} ×${i.qty}</b><div class="s" style="color:var(--mute);font-size:13px">${colorNames(i.colors)} · ${won(p.price*i.qty)}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>${i.eng?`<div class="engrave">${esc(i.eng)}</div>`:''}</div>`}).join('')}
  <div class="sum total"><span>합계</span><span>${won(total(o))}</span></div>
  ${act}
- ${!o.cancel&&!o.ship?`<button class="back" style="color:var(--bad)" data-act="cancel" data-id="${o.id}">${ui.cancelArm===o.id?'한 번 더 누르면 취소돼요':'주문 취소'}</button>`:''}`}
+ ${o.cancel?`<div class="keep"><b>취소 사유</b>${esc(o.cancelReason||'')}</div>`:''}${!o.cancel&&!o.ship?`<button class="back" style="color:var(--bad)" data-act="cancel" data-id="${o.id}">주문 취소</button>`:''}`}
 
 function newOrder(){
  const d=draft;const sum=d.items.reduce((s,i)=>s+prod(i.pid).price*i.qty,0);
@@ -291,6 +303,7 @@ function print(){
  ${Object.entries(byColor).map(([c,xs])=>`<div class="s" style="display:flex;gap:6px;align-items:center;margin:10px 0 6px;font-size:13px;color:var(--mute)">${sws(c.split('+'),14)}${colorNames(c.split('+'))}</div>
   ${xs.map(x=>{const k=`${x.o.id}:${x.ix}`;return`<button class="row ${sel.has(k)?'on':''}" data-sel="${k}"><span class="check">${sel.has(k)?'✓':''}</span><div class="main"><div class="t">${prod(x.i.pid).name} ×${x.i.qty}</div><div class="s">#${x.o.id} ${esc(x.o.who)}${x.o.due?` · 납기 ${dday(x.o.due)}`:''}</div>${x.i.eng?`<div class="engrave" style="font-size:15px">${esc(x.i.eng)}</div>`:''}</div></button>`}).join('')}`).join('')||'<div class="empty">출력할 품목이 없어요</div>'}
  ${sel.size?`<div class="s" style="font-size:13px;margin-top:6px;color:${selColors.size>16?'var(--bad)':'var(--mute)'}">이번 판 색 ${selColors.size}개 / 최대 16${selColors.size>16?' · 16색을 넘어서 한 판에 못 올려요':''} · 예상 필라멘트 약 ${Math.round(g*1.1)}g</div>`:''}
+ ${sel.size?(()=>{const est=estUse(sel),ed=ui.useEdit||(ui.useEdit={});return`<h3>색별 사용량 <small>Bambu Studio 값으로 고쳐주세요</small></h3>${Object.keys(est).map(c=>`<div class="gin">${sws([c],18)}<span style="flex:1">${fil(c).name}</span><input data-useg="${c}" type="number" inputmode="numeric" min="0" value="${ed[c]??est[c]}"><span>g</span></div>`).join('')}<div class="note">미리 채운 값은 상품 등록의 1개당 g으로 계산한 예상치예요.</div>`})():''}
  <button class="big" data-act="startJob" ${sel.size&&pr&&selColors.size<=16?'':'disabled style="opacity:.5"'}>${pr?pr+'에서 ':''}출력 시작 (${sel.size}개 품목)</button>`;
  if(!PC())return `<h2>출력</h2>${left}${right}`;
  return `<div class="pchead"><h2>출력</h2></div><div class="pcg"><div>${right}</div><div><h3 style="margin-top:0">프린터 상태</h3>${left}</div></div>`}
@@ -306,7 +319,7 @@ function stock(){
  if(!PC())return head+fl+pa+pr+hi;
  return `${head}<div class="pcg3"><div>${fl}</div><div>${pa}${hi}</div><div>${pr}</div></div>`}
 
-function hist(m){const x=stockOf(m.key);return `<div class="hist ${m.undone?'undone':''}"><div style="flex:1"><b>${x.name}</b><div class="s" style="font-size:12px;color:var(--mute)">${md(m.at)} · ${esc(m.reason)}${m.undone?' · 되돌림':''}</div></div><span class="d ${m.delta>0?'plus':'minus'}">${fmtD(m)}</span>${!m.undone?`<button class="mini" data-undo="${m.id}">되돌리기</button>`:''}</div>`}
+function hist(m){const x=stockOf(m.key);return `<div class="hist ${m.undone?'undone':''}"><div style="flex:1"><b>${x.name}</b><div class="s" style="font-size:12px;color:var(--mute)">${md(m.at)} · ${esc(m.reason)}${m.auto?' · 자동':''}${m.undone?` · 되돌림 (${esc(m.undoReason||'')})`:''}</div></div><span class="d ${m.delta>0?'plus':'minus'}">${fmtD(m)}</span>${!m.undone&&!m.auto?`<button class="mini" data-undo="${m.id}">되돌리기</button>`:''}</div>`}
 
 const REASONS_OUT=['출력 실패','파손·불량','샘플·개인 사용','실사 보정 (세어보니 다름)'];
 function stockItem(){
@@ -370,12 +383,33 @@ function saveItem(){
  if(f.mode==='new'){const id=Math.max(...P.map(p=>p.id))+1;P.push({id,name,price:num('price'),g:num('g'),parts:{...v.parts}});return 'R:'+id}
  Object.assign(prod(+f.key.split(':')[1]),{name,price:num('price'),g:num('g'),parts:{...v.parts}});return f.key}
 
+// 사유 목록 (docs/features/01-orders-inventory.md 와 같은 내용)
+const R_CANCEL=['고객 변심','입금 안 됨','재료·부자재 부족','제작 불가 (모델·사이즈 문제)','중복 입력','기타'];
+const R_UNDO=['잘못 입력 (항목 착오)','수량 착오','중복 입력','기타'];
+const R_FAIL=['노즐 막힘·압출 불량','베드 안착 불량','스파게티·지지대 문제','필라멘트 엉킴·끊김','정전·기기 오류','기타'];
+const estUse=sel=>{const per={};[...sel].forEach(k=>{const[a,b]=k.split(':').map(Number);const it=O.find(o=>o.id===a).items[b];const gi=prod(it.pid).g*it.qty*1.1;it.colors.forEach(c=>per[c]=(per[c]||0)+gi/it.colors.length)});Object.keys(per).forEach(c=>per[c]=Math.round(per[c]));return per};
+let sheet=null;
+function sheetHtml(){
+ if(!sheet)return '';
+ const chips=(list)=>`<div class="chips">${list.map((r,i)=>`<button data-why="${i}" class="${sheet.why===i?'on':''}">${r}</button>`).join('')}</div>`;
+ let title='',body='',list=[],label='';
+ if(sheet.type==='cancel'){const o=O.find(x=>x.id===sheet.id);list=R_CANCEL;title=`주문 #${o.id} 취소`;label='주문 취소';
+  const printed=o.items.filter(i=>i.st==='done');const parts={};printed.forEach(i=>Object.entries(prod(i.pid).parts).forEach(([k,n])=>parts[k]=(parts[k]||0)+n*i.qty));
+  body=printed.length?`<div class="keep"><b>재고로 되돌아가는 것</b>${Object.entries(parts).map(([k,n])=>`${PARTS.find(p=>p.id===k).name} ${n}개`).join(', ')||'없음'}</div><div class="keep"><b>되돌리지 않는 것</b>이미 출력에 쓴 필라멘트 (완성품은 남아요)</div>`:`<div class="keep">아직 출력 전이라 재고 변동은 없어요.</div>`}
+ if(sheet.type==='undo'){const m=M.find(x=>x.id===sheet.id);list=R_UNDO;title='되돌리기';label='되돌리기';body=`<div class="keep">${stockOf(m.key).name} ${fmtD(m)} (${esc(m.reason)}) 기록을 반대로 되돌려요. 기록은 지워지지 않고 남아요.</div>`}
+ if(sheet.type==='fail'){const j=J.find(x=>x.id==sheet.id);list=R_FAIL;title=`${j.printer} 출력 실패`;label='실패로 기록';
+  body=`<div class="why">어디쯤에서 멈췄나요? 그만큼 필라멘트를 빼요. 품목은 다시 출력 대기로 가요.</div><div class="chips" style="margin-bottom:10px">${[25,50,75,100].map(p=>`<button data-pct="${p}" class="${sheet.pct===p?'on':''}">${p}%</button>`).join('')}</div>
+  <div class="keep">${Object.entries(j.use).map(([c,g])=>`${fil(c).name} ${Math.round(g*sheet.pct/100)}g`).join(' · ')}</div>`}
+ return `<div class="shade" data-act="closeSheet"><div class="sheet" data-stop="1"><h3>${title}</h3>${body}<div class="why" style="margin-top:12px">사유 (꼭 골라주세요)</div>${chips(list)}
+  <button class="big ${sheet.type==='undo'?'':'out'}" data-act="confirmSheet" ${sheet.why==null?'disabled style="opacity:.5"':''}>${label}</button><button class="big ghost" data-act="closeSheet" style="margin-top:8px">닫기</button></div></div>`}
+
 function render(){
  tabs();
  $s.innerHTML=view.tab==='new'?newOrder():view.tab==='detail'?detail():view.tab==='stockItem'?stockItem():view.tab==='form'?itemForm():{home,orders,print,stock}[view.tab]();
+ document.getElementById('sheet').innerHTML=sheetHtml();
 }
 
-function useFil(color,g,reason){const m=move('F:'+color,-g,'g',reason);const f=fil(color);if(f.spools<f.min)toast(`${f.name} 부족 · 텔레그램 알림 (시안)`,m.id);return m}
+function useFil(color,g,reason){const m=move('F:'+color,-g,'g',reason,0,true);const f=fil(color);if(f.spools<f.min)toast(`${f.name} 부족 · 텔레그램 알림 (시안)`);return m}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -394,14 +428,15 @@ document.addEventListener('click',e=>{
  if(d.act==='saveNew'){draft.who=document.getElementById('who').value.trim()||'이름 없음';const o={id:seq++,ch:draft.ch,who:draft.who,paid:!['dm','friend'].includes(draft.ch),created:new Date(today),due:draft.due==null?null:dPlus(draft.due),items:draft.items};O.unshift(o);draft=null;toast(`#${o.id} 저장 · ${status(o)[0]}`);if(PC())go({tab:'orders',filter:'all',sel:o.id});else go({tab:'detail',id:o.id});return}
  if(d.act==='paid'){O.find(o=>o.id===(+d.id||curId())).paid=true;toast('입금 확인 · 접수로 바뀌었어요');render();return}
  if(d.act==='ship'){const no=document.getElementById('trk').value.trim();if(!no){toast('송장 번호를 넣어주세요');return}O.find(o=>o.id===(+d.id||curId())).ship={c:document.getElementById('carrier').value,no};toast('발송 완료');render();return}
- if(d.act==='cancel'){const id=+d.id||curId();if(ui.cancelArm===id){O.find(o=>o.id===id).cancel=true;ui.cancelArm=null;toast('주문을 취소했어요')}else ui.cancelArm=id;render();return}
+ if(d.act==='cancel'){const id=+d.id||curId();const o=O.find(x=>x.id===id);if(o.items.some(i=>i.st==='run')){toast('출력 중인 품목이 있어요. 출력 완료·실패 처리 후 취소해 주세요');return}sheet={type:'cancel',id,why:null};render();return}
  if(d.pr){ui.printer=d.pr;render();return}
  if(d.sel){const s=ui.sel;s.has(d.sel)?s.delete(d.sel):s.add(d.sel);render();return}
- if(d.act==='startJob'){const items=[...ui.sel].map(k=>k.split(':').map(Number));items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='run');const colors=[...new Set(items.flatMap(([a,b])=>O.find(o=>o.id===a).items[b].colors))];J.unshift({id:Date.now(),printer:ui.printer,colors,items,state:'run'});toast(`${ui.printer} 출력 시작`);ui={};render();return}
- if(d.done||d.fail){const j=J.find(x=>x.id==(d.done||d.fail));const ok=!!d.done;j.state=ok?'done':'fail';let g=0;const per={};
-  j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];it.st=ok?'done':'wait';const gi=prod(it.pid).g*it.qty;g+=gi;it.colors.forEach(c=>per[c]=(per[c]||0)+gi/it.colors.length)});
-  const tag=`${j.printer} ${ok?'출력 완료':'출력 실패'} #${[...new Set(j.items.map(x=>x[0]))].join(',#')}`;Object.entries(per).forEach(([c,gg])=>useFil(c,Math.round(gg*1.1),tag));if(ok){const need={};j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];Object.entries(prod(it.pid).parts).forEach(([pid,n])=>{need[pid]=(need[pid]||0)+n*it.qty})});Object.entries(need).forEach(([pid,n])=>move('P:'+pid,-n,'part',tag))}
-  toast(ok?`${j.printer} 완료 · 필라멘트 ${Math.round(g*1.1)}g 차감`:`${j.printer} 실패 · 품목은 다시 대기`);render();return}
+ if(d.act==='startJob'){const items=[...ui.sel].map(k=>k.split(':').map(Number));items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='run');const colors=[...new Set(items.flatMap(([a,b])=>O.find(o=>o.id===a).items[b].colors))];const est=estUse(ui.sel),use={};colors.forEach(c=>use[c]=Math.max(0,Math.round(+((ui.useEdit||{})[c]??est[c]??0))));J.unshift({id:Date.now(),printer:ui.printer,colors,items,state:'run',use});toast(`${ui.printer} 출력 시작`);ui={};render();return}
+ if(d.done){const j=J.find(x=>x.id==d.done);j.state='done';j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='done');
+  const tag=`${j.printer} 출력 완료 #${[...new Set(j.items.map(x=>x[0]))].join(',#')}`;let g=0;Object.entries(j.use).forEach(([c,gg])=>{g+=gg;useFil(c,gg,tag)});
+  const need={};j.items.forEach(([a,b])=>{const it=O.find(o=>o.id===a).items[b];Object.entries(prod(it.pid).parts).forEach(([pid,n])=>{need[pid]=(need[pid]||0)+n*it.qty})});Object.entries(need).forEach(([pid,n])=>move('P:'+pid,-n,'part',tag,0,true));
+  toast(`${j.printer} 완료 · 필라멘트 ${g}g 차감`);render();return}
+ if(d.fail){sheet={type:'fail',id:+d.fail,why:null,pct:50};render();return}
  if(d.cjob){const j=J.find(x=>x.id==d.cjob);j.state='cancel';j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='wait');toast(`${j.printer} 출력 취소 · 품목은 다시 대기, 재료는 그대로`);render();return}
  if(d.sk){ui={};go({tab:'stockItem',key:d.sk});return}
  if(d.mode){ui.st.mode=d.mode;ui.st.reason=null;render();return}
@@ -410,7 +445,16 @@ document.addEventListener('click',e=>{
  if(d.sqset){ui.st.qty=+d.sqset;render();return}
  if(d.rs!==undefined){ui.st.reason=+d.rs;render();return}
  if(d.act==='applyStock'){if(ui.over)return;const st=ui.st,key=view.key,isOut=st.mode==='out';const m=move(key,isOut?-st.qty:st.qty,st.unit,isOut?REASONS_OUT[st.reason]:'입고');ui.st.reason=null;toast(`${stockOf(key).name} ${fmtD(m)} ${isOut?'뺐어요':'입고'}`,m.id);render();return}
- if(d.undo){undo(+d.undo);toast('되돌렸어요');render();return}
+ if(d.undo){sheet={type:'undo',id:+d.undo,why:null};document.getElementById('toast').classList.remove('show');render();return}
+ if(d.why!==undefined){sheet.why=+d.why;render();return}
+ if(d.pct){sheet.pct=+d.pct;render();return}
+ if(d.act==='closeSheet'){if(e.target.closest('[data-stop]')&&!e.target.closest('[data-act=closeSheet].big'))return;sheet=null;render();return}
+ if(d.act==='confirmSheet'){const sh=sheet;sheet=null;
+  if(sh.type==='undo'){undo(sh.id,R_UNDO[sh.why]);toast('되돌렸어요')}
+  if(sh.type==='cancel'){const o=O.find(x=>x.id===sh.id);const why=R_CANCEL[sh.why];const parts={};o.items.filter(i=>i.st==='done').forEach(i=>Object.entries(prod(i.pid).parts).forEach(([k,n])=>parts[k]=(parts[k]||0)+n*i.qty));
+   Object.entries(parts).forEach(([k,n])=>move('P:'+k,n,'part',`주문 #${o.id} 취소 · 부자재 복구`,0,true));o.cancel=true;o.cancelReason=why;toast(`주문 #${o.id} 취소 · ${why}`)}
+  if(sh.type==='fail'){const j=J.find(x=>x.id==sh.id);j.state='fail';j.failReason=R_FAIL[sh.why];j.items.forEach(([a,b])=>O.find(o=>o.id===a).items[b].st='wait');const tag=`${j.printer} 출력 실패 (${R_FAIL[sh.why]}, ${sh.pct}%)`;let g=0;Object.entries(j.use).forEach(([c,gg])=>{const x=Math.round(gg*sh.pct/100);g+=x;useFil(c,x,tag)});toast(`실패 기록 · 필라멘트 ${g}g 차감, 품목은 다시 대기`)}
+  render();return}
  if(d.addkind){openForm(d.addkind);return}
  if(d.edit){openForm(null,d.edit);return}
  if(d.fkind){const k=d.fkind;openForm(k);return}
@@ -421,7 +465,8 @@ document.addEventListener('click',e=>{
  if(d.act==='saveItem'){ui.form.err=null;const r=saveItem();if(ui.form.err){render();return}const isNew=ui.form.mode==='new';toast(isNew?'등록했어요':'저장했어요');ui={};if(r[0]==='R')go({tab:'stock'});else go({tab:'stockItem',key:r});return}
  if(d.act==='hideItem'){if(!ui.hideArm){ui.hideArm=true;render();return}const[k,id]=ui.form.key.split(':');(k==='F'?fil(id):k==='P'?PARTS.find(p=>p.id===id):prod(+id)).hidden=true;toast('목록에서 숨겼어요');ui={};go({tab:'stock'});return}
 });
-document.addEventListener('input',e=>{if(e.target.dataset.f!==undefined&&ui.form){ui.form.v[e.target.dataset.f]=e.target.value;return}if(e.target.dataset.eng!==undefined&&draft)draft.items[+e.target.dataset.eng].eng=e.target.value});
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('shade')){sheet=null;render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.useg!==undefined){(ui.useEdit||(ui.useEdit={}))[e.target.dataset.useg]=e.target.value;return}if(e.target.dataset.f!==undefined&&ui.form){ui.form.v[e.target.dataset.f]=e.target.value;return}if(e.target.dataset.eng!==undefined&&draft)draft.items[+e.target.dataset.eng].eng=e.target.value});
 render();
 }
 </script>
