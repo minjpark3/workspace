@@ -91,16 +91,21 @@ public class AnswerParser {
     }
 
     // ------------------------------------------------------------ 형식별
+    /** 그림 자리에 AI 로 만든 그림이 들어갔는지 — 사진이 있을 때만 true (카드·영상에 "AI 예시 이미지" 표시) */
+    private static boolean ai(JsonNode n) {
+        return n.path("ai").asBoolean(false) && !str(n, "photo").isBlank();
+    }
+
     private ObjectNode card(JsonNode n) {
         ObjectNode o = F.objectNode();
         JsonNode cover = n.path("cover"), end = n.path("end");
         o.putObject("cover").put("title", req(cover, "title", "표지 제목(cover.title)")).put("sub", str(cover, "sub"))
-                .put("photo", str(cover, "photo")).put("imagePrompt", str(cover, "imagePrompt"));
+                .put("photo", str(cover, "photo")).put("imagePrompt", str(cover, "imagePrompt")).put("ai", ai(cover));
         ArrayNode slides = o.putArray("slides");
         for (JsonNode s : need(n, "slides", "카드 장(slides)")) {
             if (str(s, "title").isBlank() && str(s, "body").isBlank()) continue;
             slides.addObject().put("title", str(s, "title")).put("body", str(s, "body"))
-                    .put("photo", str(s, "photo")).put("imagePrompt", str(s, "imagePrompt"));
+                    .put("photo", str(s, "photo")).put("imagePrompt", str(s, "imagePrompt")).put("ai", ai(s));
         }
         if (slides.size() < 2) throw new BusinessException("카드 내용 장(slides)이 2장 이상 있어야 해요");
         if (slides.size() > 8) throw new BusinessException("카드 내용 장은 8장까지예요 (인스타 최대 10장)");
@@ -120,7 +125,7 @@ public class AnswerParser {
             double sec = s.path("sec").asDouble(3);
             String visual = str(s, "visual").isBlank() ? str(s, "photoHint") : str(s, "visual");
             scenes.addObject().put("text", t).put("keyword", str(s, "keyword")).put("sec", Math.max(1.5, Math.min(6, sec)))
-                    .put("visual", visual).put("imagePrompt", str(s, "imagePrompt")).put("photo", str(s, "photo"));
+                    .put("visual", visual).put("imagePrompt", str(s, "imagePrompt")).put("photo", str(s, "photo")).put("ai", ai(s));
         }
         if (scenes.size() < 2) throw new BusinessException("장면(scenes)이 2개 이상 있어야 해요");
         if (scenes.size() > 10) throw new BusinessException("장면은 10개까지예요");

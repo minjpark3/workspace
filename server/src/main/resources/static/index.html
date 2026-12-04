@@ -221,6 +221,7 @@ body.pc #main{min-width:0}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pgrid button{aspect-ratio:1;border:2px solid transparent;border-radius:10px;padding:0;background:#333 center/cover}
 .pgrid button.on{border-color:var(--acc)}
+.aimk{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:var(--card);border-radius:12px;padding:10px 12px;margin-top:10px;color:var(--ink)}.aimk small{display:block;font-size:12px;color:var(--mute)}
 .pick{display:block;text-align:center;border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:14px;cursor:pointer}
 pre.prompt{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;background:var(--card);border-radius:10px;padding:10px;max-height:50vh;overflow:auto}
 body.pc .dmc{width:260px}
@@ -483,7 +484,10 @@ const slotRef=(f,c,slot)=>f==='card'?(slot==='cover'?c.cover.photo:c.slides[+slo
 const slotPrompt=(f,c,slot)=>f==='card'?(slot==='cover'?c.cover.imagePrompt:c.slides[+slot.slice(1)]?.imagePrompt)||'':c.scenes[+slot]?.imagePrompt||'';
 const slotsOf=(f,c)=>f==='card'?['cover',...c.slides.map((_,i)=>'s'+i)]:c.scenes.map((_,i)=>String(i));
 const slotName=(f,slot)=>f==='card'?(slot==='cover'?'표지':`${+slot.slice(1)+1}번째 장`):`장면 ${+slot+1}`;
-function setSlot(f,c,slot,ref){if(f==='card'){if(slot==='cover')c.cover.photo=ref;else c.slides[+slot.slice(1)].photo=ref}else c.scenes[+slot].photo=ref}
+const slotObj=(f,c,slot)=>f==='card'?(slot==='cover'?c.cover:c.slides[+slot.slice(1)]):c.scenes[+slot];
+const slotAi=(f,c,slot)=>!!(slotObj(f,c,slot)?.ai&&slotRef(f,c,slot));
+/** ai: AI 로 만든 그림이면 true → 카드·영상에 "AI 예시 이미지" 표시 */
+function setSlot(f,c,slot,ref,ai){const o=slotObj(f,c,slot);o.photo=ref;o.ai=!!(ref&&ai)}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast(msg||'복사했어요')}
 async function upload(files){const fd=new FormData();[...files].forEach(f=>fd.append('files',f));const r=await fetch('/api/promo/media',{method:'POST',body:fd});
  if(!r.ok){let m='올리지 못했어요';try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
@@ -607,6 +611,9 @@ function lines(ctx,ls,x,y,lh){ls.forEach((t,i)=>ctx.fillText(t,x,y+i*lh));return
 function coverImg(ctx,m,x,y,W,H,zoom=1){const iw=m.videoWidth||m.naturalWidth||m.width,ih=m.videoHeight||m.naturalHeight||m.height;if(!iw||!ih)return;const s=Math.max(W/iw,H/ih)*zoom,w=iw*s,h=ih*s;ctx.save();ctx.beginPath();ctx.rect(x,y,W,H);ctx.clip();ctx.drawImage(m,x+(W-w)/2,y+(H-h)/2,w,h);ctx.restore()}
 const spacing=(ctx,px)=>{if('letterSpacing'in ctx)ctx.letterSpacing=px+'px'};
 function brandBar(ctx,W,color,page){ctx.save();ctx.textBaseline='top';ctx.fillStyle=color;ctx.font=`700 32px ${DMC.EN}`;spacing(ctx,5);ctx.fillText('DESIGN MONSTER',64,62);spacing(ctx,0);if(page){ctx.globalAlpha=.7;ctx.font=`500 30px ${DMC.EN}`;ctx.textAlign='right';ctx.fillText(page,W-64,62)}ctx.restore()}
+/** 그림 구석 작은 표시 — 오른쪽 끝 x, 위 y 기준 */
+function aiTag(ctx,right,top){ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';ctx.font=`700 26px ${DMC.KR}`;const t='AI 예시 이미지',w=ctx.measureText(t).width+36,h=48;
+ ctx.fillStyle='rgba(23,24,26,.62)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(right-w,top,w,h,24);else ctx.rect(right-w,top,w,h);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,right-w+18,top+h/2+1);ctx.restore()}
 function drawCard(ctx,c,i,imgs){
  const W=1080,H=1350,n=c.slides.length+2,page=`${i+1}/${n}`;ctx.save();ctx.textBaseline='top';ctx.textAlign='left';
  if(i===0){
@@ -614,7 +621,7 @@ function drawCard(ctx,c,i,imgs){
   ctx.font=`700 42px ${DMC.KR}`;const sub=wrap(ctx,c.cover.sub,952).slice(0,2);
   if(img){
    coverImg(ctx,img,0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(23,24,26,.25)');g.addColorStop(.45,'rgba(23,24,26,.3)');g.addColorStop(1,'rgba(23,24,26,.92)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-   brandBar(ctx,W,'#fff',page);
+   brandBar(ctx,W,'#fff',page);if(c.cover.ai)aiTag(ctx,W-64,120);
    const t=fit(ctx,c.cover.title,800,108,64,952,4),lh=t.size*1.25;let y=H-110-sub.length*58-34-t.lines.length*lh;
    ctx.fillStyle='#fff';ctx.font=`800 ${t.size}px ${DMC.KR}`;y=lines(ctx,t.lines,64,y,lh)+34;
    ctx.fillStyle=DMC.or;ctx.font=`700 42px ${DMC.KR}`;lines(ctx,sub,64,y,58);
@@ -637,7 +644,7 @@ function drawCard(ctx,c,i,imgs){
   const s=c.slides[i-1],img=imgs['s'+(i-1)];ctx.fillStyle=DMC.bg;ctx.fillRect(0,0,W,H);
   if(img){   // 위 그림 + 아래 글
    coverImg(ctx,img,0,0,W,640);const g=ctx.createLinearGradient(0,0,0,200);g.addColorStop(0,'rgba(23,24,26,.45)');g.addColorStop(1,'rgba(23,24,26,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,200);
-   brandBar(ctx,W,'#fff',page);
+   brandBar(ctx,W,'#fff',page);if(s.ai)aiTag(ctx,W-40,640-48-32);
    ctx.fillStyle=DMC.or;ctx.font=`700 96px ${DMC.EN}`;ctx.fillText(String(i).padStart(2,'0'),56,690);
    const t=fit(ctx,s.title,800,80,56,952,2);ctx.fillStyle=DMC.ink;ctx.font=`800 ${t.size}px ${DMC.KR}`;let y=lines(ctx,t.lines,64,820,t.size*1.25)+30;
    const b=fit(ctx,s.body,500,46,32,952,Math.max(2,Math.floor((H-110-y)/(46*1.55))));ctx.fillStyle=DMC.sub;ctx.font=`500 ${b.size}px ${DMC.KR}`;lines(ctx,b.lines,64,y,b.size*1.55);
@@ -669,7 +676,7 @@ function drawReel(ctx,c,t,media,tl){
   if(m){   // 그림·영상 + 자막 상자
    coverImg(ctx,m,0,0,W,H,m.tagName==='VIDEO'?1:1+.12*pr);
    const g=ctx.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'rgba(23,24,26,0)');g.addColorStop(1,'rgba(23,24,26,.7)');ctx.fillStyle=g;ctx.fillRect(0,H*.55,W,H*.45);
-   brandBar(ctx,W,'#fff','');
+   brandBar(ctx,W,'#fff','');if(s.ai)aiTag(ctx,W-64,52);
    const f=fit(ctx,s.text,800,62,44,840,3),lh=f.size*1.38,bh=f.lines.length*lh+60,by=H-420-bh;
    ctx.fillStyle='rgba(23,24,26,.86)';ctx.fillRect(70,by,940,bh);ctx.fillStyle=DMC.or;ctx.fillRect(70,by,12,bh);
    ctx.fillStyle='#fff';ctx.font=`800 ${f.size}px ${DMC.KR}`;lines(ctx,f.lines,120,by+30,lh);
@@ -754,6 +761,7 @@ function promoSheet(s){
   const projs=P.projects.filter(x=>x.photos.length);
   h=`<h4>${slotName(s.f,s.slot)} 그림</h4>${pr?`<div class="keep"><b>AI 그림 추천</b><span style="font-size:13px">${esc(pr)}</span><button class="lnk" data-a="artOne" data-v="${esc(pr)}">이 설명 복사 (Gemini에 넣기)</button></div>`:''}
    <label class="pick">${s.f==='reel'?'사진·영상 올리기':'사진 올리기'} (AI 그림·직접 찍은 것)<input type="file" accept="image/*${s.f==='reel'?',video/*':''}" data-in="artOne" hidden></label>
+   ${cur?`<button class="aimk" data-a="aiMark"><span class="chk2 ${slotAi(s.f,c,s.slot)?'on':''}">${slotAi(s.f,c,s.slot)?'✓':''}</span><span><b>AI로 만든 그림이에요</b><small>그림 구석에 "AI 예시 이미지" 표시가 들어가요</small></span></button>`:''}
    ${cur?`<button class="btn sec" style="width:100%;margin-top:10px" data-a="svPhoto" data-v="">그림 빼기 · 글자 디자인으로</button>`:''}
    ${projs.length?`<details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mute);font-size:14px">(선택) 우리 시공 현장 사진</summary>${projs.map(x=>`<span class="lbl">${esc(x.name)}</span><div class="pgrid">${x.photos.map(ph=>`<button class="${cur===ph.url?'on':''}" style="background-image:url('${pxy(ph.thumbUrl)}')" data-a="svPhoto" data-v="${esc(ph.url)}"></button>`).join('')}</div>`).join('')}</details>`:''}`;
  }
@@ -775,13 +783,13 @@ function svSave(){
   return act(()=>putOut(p,'reel',c),()=>{sheet=null;toast('고쳤어요');stay()})}
 }
 /** 그림 자리 채우기: refs 를 slots 순서대로 넣고 한 번에 저장 */
-function fillSlots(p,f,slots,refs,msg){const c=clone(p.outputs[f].content);slots.forEach((s,i)=>{if(i<refs.length)setSlot(f,c,s,refs[i])});if(f==='reel')delete REEL[p.id];
+function fillSlots(p,f,slots,refs,msg,aiOf=()=>false){const c=clone(p.outputs[f].content);slots.forEach((s,i)=>{if(i<refs.length)setSlot(f,c,s,refs[i],aiOf(s,c))});if(f==='reel')delete REEL[p.id];
  return act(()=>putOut(p,f,c),()=>{sheet=null;toast(msg);stay()})}
-async function uploadTo(f,files,slots){
+async function uploadTo(f,files,slots,aiOf){
  const p=findP(view.id);if(!files.length)return;toast('올리는 중…');
  try{const saved=await upload(files);if(f==='card'&&saved.some(x=>x.kind==='video'))toast('카드뉴스에는 사진만 들어가요');
   const refs=saved.filter(x=>f==='reel'||x.kind==='image').map(x=>x.ref);
-  fillSlots(p,f,slots,refs,`그림 ${Math.min(refs.length,slots.length)}개를 넣었어요`)}catch(e){toast(e.message)}
+  fillSlots(p,f,slots,refs,`그림 ${Math.min(refs.length,slots.length)}개를 넣었어요`,aiOf)}catch(e){toast(e.message)}
 }
 const PA={
  newPost:()=>{newP={title:'',projectId:null,memo:'',ideaId:null};go({t:'newPost'})},
@@ -807,6 +815,7 @@ const PA={
  svSec:v=>{sheet.v.sec=+v;stay()},
  svSave:()=>svSave(),
  pickPhoto:v=>{const f=/^(cover|s\d+)$/.test(v)?'card':'reel';if(findP(view.id).outputs[f].postedAt){toast('올린 뒤에는 바꿀 수 없어요. 올림 취소 후 바꿔 주세요');return}sheet={type:'photo',id:+view.id,f,slot:String(v)};stay()},
+ aiMark:()=>{const s=sheet,p=findP(s.id),c=p.outputs[s.f].content,on=!slotAi(s.f,c,s.slot);fillSlots(p,s.f,[s.slot],[slotRef(s.f,c,s.slot)],on?'"AI 예시 이미지" 표시를 넣었어요':'표시를 뺐어요',()=>on)},
  svPhoto:v=>{const s=sheet;fillSlots(findP(s.id),s.f,[s.slot],[v],v?'그림을 바꿨어요':'글자 디자인으로 바꿨어요')},
  copyCap:v=>{const c=findP(view.id).outputs[v].content;copyText(`${c.caption}\n\n${tagsTxt(c.hashtags)}`,'본문을 복사했어요')},
  copyBlog:()=>copyText(blogPlain(findP(view.id).outputs.blog.content),'블로그 글을 복사했어요 · 네이버 글쓰기에 붙여넣으세요'),
@@ -824,9 +833,9 @@ const PA={
 /** 파일 고르기 → 올리기 (한 자리 / 한꺼번에) */
 function promoFileInput(t){
  const k=t.dataset.in;if(k!=='artOne'&&k!=='artBulk')return false;const files=[...t.files];if(!files.length)return true;
- if(k==='artOne'){const s=sheet;uploadTo(s.f,files.slice(0,1),[s.slot])}
+ if(k==='artOne'){const s=sheet;uploadTo(s.f,files.slice(0,1),[s.slot],(x,c)=>!!slotPrompt(s.f,c,x))}
  else{const f=t.dataset.v,c=findP(view.id).outputs[f].content,all=slotsOf(f,c),need=all.filter(s=>slotPrompt(f,c,s)&&!slotRef(f,c,s));
-  const order=[...need,...all.filter(s=>!need.includes(s)&&!slotRef(f,c,s)),...all.filter(s=>slotRef(f,c,s))];uploadTo(f,files,order)}
+  const order=[...need,...all.filter(s=>!need.includes(s)&&!slotRef(f,c,s)),...all.filter(s=>slotRef(f,c,s))];uploadTo(f,files,order,(x,c)=>!!slotPrompt(f,c,x))}
  return true;
 }
 

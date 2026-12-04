@@ -332,11 +332,13 @@ public class PromoService {
         if (old == null) return;
         if (kind.equals("card")) {
             if (!AnswerParser.str(old.content().path("cover"), "photo").isBlank())
-                ((ObjectNode) content.path("cover")).put("photo", AnswerParser.str(old.content().path("cover"), "photo"));
+                ((ObjectNode) content.path("cover")).put("photo", AnswerParser.str(old.content().path("cover"), "photo"))
+                        .put("ai", old.content().path("cover").path("ai").asBoolean(false));
             JsonNode os = old.content().path("slides"), ns = content.path("slides");
             for (int i = 0; i < ns.size() && i < os.size(); i++) {
                 String ph = AnswerParser.str(os.get(i), "photo");
-                if (!ph.isBlank() && AnswerParser.str(ns.get(i), "photo").isBlank()) ((ObjectNode) ns.get(i)).put("photo", ph);
+                if (!ph.isBlank() && AnswerParser.str(ns.get(i), "photo").isBlank())
+                    ((ObjectNode) ns.get(i)).put("photo", ph).put("ai", os.get(i).path("ai").asBoolean(false));
             }
         }
         if (kind.equals("reel")) {
@@ -344,7 +346,8 @@ public class PromoService {
             JsonNode scenes = content.path("scenes");
             for (int i = 0; i < scenes.size() && i < oldScenes.size(); i++) {
                 String ph = AnswerParser.str(oldScenes.get(i), "photo");
-                if (!ph.isBlank() && AnswerParser.str(scenes.get(i), "photo").isBlank()) ((ObjectNode) scenes.get(i)).put("photo", ph);
+                if (!ph.isBlank() && AnswerParser.str(scenes.get(i), "photo").isBlank())
+                    ((ObjectNode) scenes.get(i)).put("photo", ph).put("ai", oldScenes.get(i).path("ai").asBoolean(false));
             }
         }
     }

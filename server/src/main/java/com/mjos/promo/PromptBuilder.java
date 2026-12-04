@@ -121,7 +121,7 @@ public class PromptBuilder {
         String ratio = format.equals("card") ? "4:5 세로" : "9:16 세로";
         StringBuilder b = new StringBuilder("인테리어 꿀팁 콘텐츠에 넣을 그림 ").append(slots.size()).append("장을 순서대로 하나씩 만들어 주세요.\n")
                 .append("- 공통: 사실적인 인테리어 사진 스타일, 비율 ").append(ratio).append(", 자연스러운 빛\n")
-                .append("- 그림 안에 글자·로고·워터마크·사람 얼굴은 넣지 마세요\n")
+                .append("- 그림 안에 글자·로고·사람 얼굴은 넣지 마세요\n")
                 .append("- 실제 시공 사진이 아니라 설명을 돕는 예시 그림입니다\n\n");
         for (int i = 0; i < slots.size(); i++) b.append(i + 1).append(") ").append(slots.get(i)).append('\n');
         return b.toString();

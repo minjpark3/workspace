@@ -64,4 +64,15 @@ class AnswerParserTest {
         assertThat(r.path("scenes").get(0).path("sec").asDouble()).isEqualTo(6);
         assertThat(r.path("scenes").get(1).path("sec").asDouble()).isEqualTo(1.5);
     }
+
+    @Test
+    void AI_그림_표시는_그림이_있을_때만_남는다() {
+        var r = p.output("card", """
+                {"cover":{"title":"t","photo":"media:a.png","ai":true},
+                 "slides":[{"title":"1","photo":"media:b.png","ai":true},{"title":"2","ai":true}],
+                 "end":{"title":"e"}}""");
+        assertThat(r.path("cover").path("ai").asBoolean()).isTrue();
+        assertThat(r.path("slides").get(0).path("ai").asBoolean()).isTrue();
+        assertThat(r.path("slides").get(1).path("ai").asBoolean()).isFalse();
+    }
 }
