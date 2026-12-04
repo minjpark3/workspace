@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MJ OS 시안 · 콘텐츠 영상</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e14;--app:#14171f;--card:#1c2030;--ink:#eef0f6;--mute:#9aa1b5;--line:#2a2f42;--acc:#2747f5;--acc2:#8ea0ff;--red:#ef4444;--ora:#f59e0b;--grn:#34d399;--co:#fb923c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,-apple-system,sans-serif}
+.intro{max-width:900px;margin:24px auto 8px;padding:0 16px;text-align:center}
+.intro h1{font-size:28px;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.intro p{color:var(--mute);margin:0;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:20px 16px 40px}
+.col{display:grid;gap:10px;justify-items:center}
+.cap{font-size:13px;color:var(--mute);max-width:360px;text-align:center}
+.cap b{color:var(--ink)}
+.phone{width:360px;height:760px;background:var(--app);border-radius:40px;box-shadow:0 0 0 9px #000,0 30px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+.scr{flex:1;overflow:hidden;padding:0 16px}
+.hdr{display:flex;align-items:center;gap:6px;padding:14px 0 8px}
+.hdr h2{font-size:21px;font-weight:800;margin:0;flex:1}
+.hdr .bk{color:var(--acc2);font-size:26px;width:28px}
+.side{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+h3{font-size:13px;margin:14px 0 6px;color:var(--mute);display:flex;justify-content:space-between}
+.card{background:var(--card);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.goal{display:flex;justify-content:space-between;align-items:center}
+.goal b{font-size:17px}
+.prog{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;width:50%;background:var(--co)}
+.chips{display:flex;gap:6px;margin:10px 0 2px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.t{font-weight:700;line-height:1.35}
+.s{font-size:12.5px;color:var(--mute)}
+.ch{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;background:color-mix(in srgb,var(--co) 16%,transparent);color:var(--co)}
+.ch.yt{background:color-mix(in srgb,var(--red) 16%,transparent);color:#ff8a8a}
+.outs{display:flex;gap:5px;margin-top:8px}
+.out{flex:1;text-align:center;font-size:12px;border-radius:8px;padding:4px 0;background:var(--app);color:var(--mute)}
+.out.mid{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc2)}
+.out.ok{background:color-mix(in srgb,var(--grn) 18%,transparent);color:var(--grn)}
+.out.off{opacity:.35;text-decoration:line-through}
+.dd{float:right;font-size:12px;font-weight:700;color:var(--ora)}
+.dd.r{color:var(--red)}
+.bar{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px}
+.btn{flex:1;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;text-align:center;padding:14px 0;font-size:15px}
+.btn.sec{flex:0 0 auto;background:var(--card);color:var(--ink);padding:14px 16px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:6px 4px 14px;font-size:11px;color:var(--mute);text-align:center}
+.tabs .on{color:var(--acc2);font-weight:700}
+.steps{display:flex;gap:4px;margin:4px 0 10px}
+.steps div{flex:1;text-align:center;font-size:12px;padding:6px 0;border-radius:8px;background:var(--card);color:var(--mute)}
+.steps .d{color:var(--grn)}.steps .c{background:var(--acc);color:#fff;font-weight:700}
+.kv{display:flex;gap:8px}.kv .card{flex:1;margin:0}
+.ot{display:flex;align-items:center;gap:8px}
+.ot .m{flex:1}
+.tg{width:34px;height:20px;border-radius:10px;background:var(--acc);position:relative;flex:none}.tg:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg.off{background:var(--line)}.tg.off:after{left:2px;right:auto}
+.sm{border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.sm.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.vid{height:300px;border-radius:14px;background:#000;position:relative;overflow:hidden;margin:4px auto 10px;width:170px}
+.vid .wide{position:absolute;inset:0 -95px;background:linear-gradient(135deg,#3b2a1a,#6b4a2a 40%,#2a3b4a);}
+.vid .cap2{position:absolute;left:10px;right:10px;bottom:46px;text-align:center;font-weight:800;font-size:14px;text-shadow:0 1px 4px #000}
+.vid .hook{position:absolute;left:10px;right:10px;top:40px;text-align:center;font-weight:800;font-size:18px;color:#ffd166;text-shadow:0 1px 4px #000}
+.tl{position:relative;height:38px;border-radius:8px;background:repeating-linear-gradient(90deg,#2a2f42 0 18px,#232838 18px 36px);margin:6px 0 4px}
+.tl .sel{position:absolute;left:38%;width:16%;top:-3px;bottom:-3px;border:3px solid #ffd166;border-radius:8px;background:rgba(255,209,102,.12)}
+.tl .ai{position:absolute;top:100%;margin-top:3px;font-size:10px;color:var(--acc2)}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:14px}
+.cand{display:flex;gap:6px;margin:8px 0}
+.cand div{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px}
+.cand .on{border-color:#ffd166;background:rgba(255,209,102,.08)}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px;gap:3px;font-size:13px;margin:6px 0}
+.seg div{flex:1;text-align:center;padding:5px 0;border-radius:8px;color:var(--mute)}.seg .on{background:var(--app);color:var(--ink);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td:first-child,th:first-child{text-align:left}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.num div{background:var(--app);border-radius:9px;padding:6px 8px;font-size:12px;color:var(--mute)}
+.num b{display:block;font-size:17px;color:var(--ink)}
+.note{font-size:12px;color:var(--mute);margin:4px 0}
+.sheet{background:var(--card);border-radius:18px 18px 0 0;padding:12px 14px;margin:0 -16px;}
+</style>
+</head>
+<body>
+<div class="intro">
+ <h1>기능 4 · 콘텐츠 영상 시안</h1>
+ <p>MOLD MOLT + 유튜브 · 아이디어 → 촬영 → 편집 → 올림 → 성과 · 주 2회 목표 · 화면은 휴대폰 기준</p>
+</div>
+<div class="row">
+
+<!-- 1. 목록 -->
+<div class="col">
+<div class="phone"><div class="scr">
+ <div class="hdr"><h2>콘텐츠</h2><span class="side">성과</span></div>
+ <div class="card"><div class="goal"><div><div class="s">이번 주 영상</div><b>1 / 2</b></div><div class="s" style="text-align:right">편집 중 1개<br>목요일까지 1개 더</div></div><div class="prog"><i></i></div></div>
+ <div class="chips"><span class="chip on">전체</span><span class="chip">MOLD MOLT</span><span class="chip">유튜브</span></div>
+ <h3>편집 중 <span>1</span></h3>
+ <div class="card"><span class="dd">D-2</span><div class="t"><span class="ch">MOLD MOLT</span>실리콘 몰드 뜨기 타임랩스</div><div class="s">올릴 날 12/6 (일)</div>
+  <div class="outs"><div class="out off">긴 영상</div><div class="out mid">쇼츠 · 글</div><div class="out">릴스</div></div></div>
+ <h3>촬영 전 <span>1</span></h3>
+ <div class="card"><div class="t"><span class="ch yt">유튜브</span>작업실 한 달 브이로그</div><div class="s">촬영 12/9 (수) · 올릴 날 12/13</div>
+  <div class="outs"><div class="out">긴 영상</div><div class="out">쇼츠</div><div class="out off">릴스</div></div></div>
+ <h3>아이디어 <span>3</span></h3>
+ <div class="card" style="padding:8px 13px"><div class="t" style="font-weight:600"><span class="ch">MOLD MOLT</span>레진 색 섞기 실패 모음</div></div>
+ <div class="card" style="padding:8px 13px"><div class="t" style="font-weight:600"><span class="ch yt">유튜브</span>3D 프린터 2대 돌리는 하루</div></div>
+ <h3>올림 · 최근</h3>
+ <div class="card"><div class="t"><span class="ch">MOLD MOLT</span>왁스 커터 만들기</div>
+  <div class="outs"><div class="out off">긴 영상</div><div class="out ok">쇼츠 ✓</div><div class="out ok">릴스 ✓</div></div></div>
+</div>
+<div class="bar"><div class="btn">+ 아이디어</div></div>
+<div class="tabs"><div>홈</div><div>3D</div><div>인테리어</div><div>일정</div><div class="on">더보기</div></div>
+</div>
+<div class="cap"><b>① 목록</b> — 이번 주 목표, 채널 칩, 단계별 묶음. 칸 3개는 긴 영상·쇼츠·릴스 (취소선 = 이 영상엔 안 씀, 파랑 = 준비 중, 초록 = 올림)</div>
+</div>
+
+<!-- 2. 상세 -->
+<div class="col">
+<div class="phone"><div class="scr">
+ <div class="hdr"><span class="bk">‹</span><h2 style="font-size:18px">실리콘 몰드 뜨기 타임랩스</h2></div>
+ <div class="steps"><div class="d">아이디어 ✓</div><div class="d">촬영 ✓</div><div class="c">편집</div><div>올림</div></div>
+ <div class="kv"><div class="card"><div class="s">채널</div><b>MOLD MOLT</b></div><div class="card"><div class="s">올릴 날</div><b style="color:var(--ora)">12/6 (일) · D-2</b></div></div>
+ <h3>나가는 곳</h3>
+ <div class="card ot"><span class="tg off"></span><div class="m"><div class="t" style="color:var(--mute)">유튜브 긴 영상</div><div class="s">이 영상엔 안 씀</div></div></div>
+ <div class="card ot"><span class="tg"></span><div class="m"><div class="t">유튜브 쇼츠</div><div class="s">제목 · 설명 · 태그 준비됨 · 0:42</div></div><span class="sm">복사</span><span class="sm pri">올림</span></div>
+ <div class="card ot"><span class="tg"></span><div class="m"><div class="t">인스타 릴스</div><div class="s">글 아직 · 쇼츠 영상 같이 씀</div></div><span class="sm pri">올림</span></div>
+ <h3>도구</h3>
+ <div class="card ot"><div class="m"><div class="t">AI 제목 · 설명 · 해시태그</div><div class="s">메모나 자막을 넣으면 요청문 → 복사 → 답 붙여넣기</div></div><span class="sm">열기</span></div>
+ <div class="card ot"><div class="m"><div class="t">쇼츠 구간 자르기</div><div class="s">원본은 올리지 않고 이 기기에서 바로 열어요</div></div><span class="sm">열기</span></div>
+ <h3>메모</h3>
+ <div class="card s" style="font-size:13px">2파트 실리콘, 경화 6시간을 30초로. 마지막에 떼어내는 장면 강조</div>
+</div>
+<div class="bar"><div class="btn sec">고치기</div><div class="btn">편집 끝 → 올림 단계로</div></div>
+</div>
+<div class="cap"><b>② 영상 상세</b> — 단계 한 칸씩 넘기기, 나가는 곳 켜고 끄기, 글 [복사] → 직접 올리고 [올림]. 올린 지 7일이면 홈에 '성과 적기'</div>
+</div>
+
+<!-- 3. 쇼츠 자르기 -->
+<div class="col">
+<div class="phone"><div class="scr">
+ <div class="hdr"><span class="bk">‹</span><h2>쇼츠 자르기</h2><span class="side">원본 바꾸기</span></div>
+ <div class="s">원본: IMG_4821.MOV · 가로 4K · 12:40</div>
+ <div class="vid"><div class="wide"></div><div class="hook">6시간을 30초로</div><div class="cap2">떼어내는 순간이 제일 떨려요</div></div>
+ <div class="tl"><div class="sel"></div></div>
+ <div class="times"><span>시작 04:51</span><b style="color:var(--ink)">0:42</b><span>끝 05:33</span></div>
+ <h3>AI 후보 구간 <span>자막 기준</span></h3>
+ <div class="cand"><div class="on"><b>04:51–05:33</b><br>떼어내는 장면</div><div><b>00:12–00:40</b><br>재료 섞기</div><div><b>09:02–09:45</b><br>완성품 비교</div></div>
+ <div class="seg"><div class="on">잘라 맞추기</div><div>흐림 배경</div></div>
+ <div class="note">세로로 자를 위치: 영상을 좌우로 끌어요 · 자막은 붙여넣은 자막에서 이 구간만</div>
+ <div class="seg"><div>자막 작게</div><div class="on">보통</div><div>크게</div></div>
+</div>
+<div class="bar"><div class="btn">MP4 만들기 · 0:42</div></div>
+</div>
+<div class="cap"><b>③ 쇼츠 자르기</b> — 시간 막대에서 노란 틀을 끌거나 AI 후보를 눌러 구간 선택 → 세로 1080×1920 MP4 저장 (쇼츠 60초 · 릴스 90초 넘으면 경고)</div>
+</div>
+
+<!-- 4. 성과 -->
+<div class="col">
+<div class="phone"><div class="scr">
+ <div class="hdr"><span class="bk">‹</span><h2>성과</h2></div>
+ <div class="sheet" style="margin-bottom:12px">
+  <div class="t">성과 적기 · 왁스 커터 만들기</div><div class="s">올린 지 7일 · 숫자만 적어요</div>
+  <div class="s" style="margin-top:8px">유튜브 쇼츠</div>
+  <div class="num"><div>조회수<b>3,420</b></div><div>좋아요<b>118</b></div><div>댓글<b>9</b></div></div>
+  <div class="s" style="margin-top:8px">인스타 릴스</div>
+  <div class="num"><div>조회수<b>1,980</b></div><div>좋아요<b>142</b></div><div>댓글<b>—</b></div></div>
+ </div>
+ <div class="chips"><span class="chip on">최근 30일</span><span class="chip">전체</span></div>
+ <div class="kv" style="margin:8px 0"><div class="card"><div class="s">쇼츠 평균</div><b>2,610회</b></div><div class="card"><div class="s">릴스 평균</div><b>1,450회</b></div></div>
+ <table>
+  <tr><th>영상</th><th>쇼츠</th><th>릴스</th><th>긴 영상</th></tr>
+  <tr><td><span class="ch">MM</span>왁스 커터</td><td>3,420</td><td>1,980</td><td>—</td></tr>
+  <tr><td><span class="ch yt">YT</span>프린터 세팅기</td><td>2,140</td><td>—</td><td>860</td></tr>
+  <tr><td><span class="ch">MM</span>석고 실패</td><td>1,270</td><td>920</td><td>—</td></tr>
+ </table>
+ <div class="note" style="margin-top:8px">조회수 순 · 자동 가져오기는 나중에 (외부 연동)</div>
+</div>
+<div class="bar"><div class="btn">저장</div></div>
+</div>
+<div class="cap"><b>④ 성과</b> — 7일째 홈 할 일에서 바로 이 칸이 열림. 아래는 채널·나가는 곳별 조회수 표</div>
+</div>
+
+</div>
+</body>
+</html>

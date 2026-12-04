@@ -33,7 +33,7 @@ public class AnswerParser {
     public record Idea(String title, String why, String space) {}
 
     /** 붙여넣은 글 → JSON (코드블록 우선, 없으면 첫 { 부터 마지막 } 까지) */
-    JsonNode extract(String text) {
+    public JsonNode extract(String text) {
         if (text == null || text.isBlank()) throw new BusinessException("AI 답을 붙여넣어 주세요");
         List<String> candidates = new ArrayList<>();
         Matcher m = FENCE.matcher(text);

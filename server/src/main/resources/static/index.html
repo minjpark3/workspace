@@ -272,6 +272,45 @@ body.login .tabs,body.login #bar{display:none}
 pre.prompt{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;background:var(--card);border-radius:10px;padding:10px;max-height:50vh;overflow:auto}
 body.pc .dmc{width:260px}
 body.pc #reelcv{width:240px}
+/* 콘텐츠 영상 (기능 4) */
+.ch{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px;white-space:nowrap;background:color-mix(in srgb,#c2410c 14%,transparent);color:light-dark(#b23c0b,#fb923c)}
+.ch.yt{background:color-mix(in srgb,var(--red) 13%,transparent);color:light-dark(#b42318,#ff8a8a)}
+.vrow{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:11px 13px;margin-bottom:8px;color:var(--ink)}
+.vrow .t{font-weight:700;line-height:1.35}.vrow .s{font-size:13px;color:var(--mute)}
+.vrow.idea{padding:9px 13px}.vrow.idea .t{font-weight:600}
+.vrow .dd{float:right;font-size:12px;font-weight:700;color:var(--ora);margin-left:8px}.vrow .dd.r{color:var(--red)}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.outs div{text-align:center;font-size:12px;border-radius:8px;padding:4px 0;background:var(--app);color:var(--mute)}
+.outs .mid{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2);font-weight:700}
+.outs .ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:700}
+.outs .off{opacity:.4;text-decoration:line-through}
+.vgoal{display:flex;justify-content:space-between;align-items:center}.vgoal b{font-size:20px}
+.vprog{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.vprog i{display:block;height:100%;background:#fb923c}
+.vsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 10px}
+.vsteps button{border:0;border-radius:9px;padding:7px 0;font-size:13px;background:var(--card);color:var(--mute)}
+.vsteps .d{color:var(--ok)}.vsteps .c{background:var(--acc);color:#fff;font-weight:700}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv2 .card{margin:0}.kv2 .s{font-size:12px;color:var(--mute)}
+.vout{display:flex;align-items:center;gap:8px}.vout .m{flex:1}.vout .t{font-weight:700}.vout .s{font-size:12.5px;color:var(--mute)}
+.vout.off .t{color:var(--mute)}
+.tg{width:40px;height:24px;border-radius:12px;background:var(--acc);position:relative;flex:none;border:0;padding:0}
+.tg:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.tg.off{background:var(--line)}.tg.off:after{right:19px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.nums div{background:var(--app);border-radius:9px;padding:5px 8px;font-size:12px;color:var(--mute)}.nums b{display:block;font-size:16px;color:var(--ink)}
+.cands{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.clipb{border:1px solid var(--line);background:var(--app);border-radius:10px;padding:6px 9px;font-size:12.5px;text-align:left;flex:1 1 30%;color:var(--ink)}
+.clipb b{display:block;font-variant-numeric:tabular-nums}.clipb.on{border-color:#e0a800;background:color-mix(in srgb,#ffd166 12%,transparent)}
+.cutwrap{display:flex;justify-content:center;margin:4px 0 8px}
+#cutcv{width:min(56vw,230px);aspect-ratio:9/16;border-radius:14px;background:#000}
+body.pc #cutcv{width:300px}
+.rng{width:100%;accent-color:#e0a800}
+.rlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rlab b{color:var(--ink)}
+.vtable{width:100%;border-collapse:collapse;font-size:13px}
+.vtable td,.vtable th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.vtable th{color:var(--mute);font-weight:600;font-size:12px;white-space:nowrap}.vtable td+td{white-space:nowrap}.vtable td:first-child,.vtable th:first-child{text-align:left}
+.vtable tr[data-a]{cursor:pointer}
+.copyrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -299,7 +338,7 @@ const $=id=>document.getElementById(id);
 
 // ---------------------------------------------------------------- 서버
 let CAL={from:null,to:null,ev:[]},cal=null;
-let S=null,H=null,I=null,P={posts:[],ideas:[],projects:[],weekDone:false},busy=false;const HIST={},MOVES={};
+let S=null,H=null,I=null,P={posts:[],ideas:[],projects:[],weekDone:false},C={videos:[],settings:{perWeek:2,about:{},footer:{}},weekPosted:0},busy=false;const HIST={},MOVES={};
 async function api(method,path,body){
  const h={'X-MJOS':'1'};if(body)h['Content-Type']='application/json';
  const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
@@ -309,7 +348,7 @@ async function api(method,path,body){
 }
 async function load(){
  setToday();
- [S,H,I,P]=await Promise.all([api('GET','/api/3d'),api('GET','/api/home'),api('GET','/api/interior/inquiries').catch(e=>({connected:false,error:e.message,open:[],recentDone:[]})),api('GET','/api/promo')]);
+ [S,H,I,P,C]=await Promise.all([api('GET','/api/3d'),api('GET','/api/home'),api('GET','/api/interior/inquiries').catch(e=>({connected:false,error:e.message,open:[],recentDone:[]})),api('GET','/api/promo'),api('GET','/api/content')]);
  if(view.t==='item')await loadHist(view.key);
  if(view.t==='calendar')await loadCal();
  if(view.t==='settings')await loadSettings();
@@ -489,7 +528,7 @@ async function saveForm(){
 function sheetV(){
  if(!sheet)return'';const s=sheet;let h='',btn='';
  const why=list=>`<span class="lbl">사유 (꼭 골라주세요)</span><div class="chips">${list.map((r,i)=>`<button class="chip ${s.why===i?'on':''}" data-a="why" data-v="${i}">${esc(r)}</button>`).join('')}</div>`;
- if(s.type==='add'){const it=(a,t,d)=>`<button class="stock" data-a="${a}"><div class="m"><b>${t}</b><div style="font-size:12px;color:var(--mute)">${d}</div></div>›</button>`;h=`<h4>무엇을 추가할까요?</h4>`+it('newOrder','3D 주문','상품 · 색 · 고객')+it('addCal','일정','상담 · 실측 · 개인 약속')+it('newPost','인테리어 꿀팁 홍보물','주제 하나 → 카드뉴스 · 릴스 · 블로그 · 칼럼');btn=''}
+ if(s.type==='add'){const it=(a,t,d)=>`<button class="stock" data-a="${a}"><div class="m"><b>${t}</b><div style="font-size:12px;color:var(--mute)">${d}</div></div>›</button>`;h=`<h4>무엇을 추가할까요?</h4>`+it('newOrder','3D 주문','상품 · 색 · 고객')+it('addCal','일정','상담 · 실측 · 개인 약속')+it('newPost','인테리어 꿀팁 홍보물','주제 하나 → 카드뉴스 · 릴스 · 블로그 · 칼럼')+it('vNew','영상 아이디어','MOLD MOLT · 유튜브');btn=''}
  if(s.type==='colors'){const it=draft.items[s.ix],rec=S.recentColors.filter(id=>visColors().includes(id));const cell=c=>`<button class="${it.colors.includes(c.id)?'on':''}" data-a="tcol" data-v="${c.id}"><span class="sw" style="background:${esc(c.hex)}"></span>${esc(c.name)}</button>`;
   const rest=S.filaments.filter(f=>!rec.includes(f.id));
   h=`<h4>${esc(prod(it.productId).name)} 색상</h4><div class="note">여러 색이면 여러 개 · ${it.colors.length}/16</div>${rec.length?`<span class="lbl">최근 쓴 색</span><div class="cgrid">${rec.map(id=>cell(S.filaments.find(f=>f.id===id))).join('')}</div>`:''}${rest.length?`<span class="lbl">${rec.length?'전체':'색'}</span><div class="cgrid">${rest.map(cell).join('')}</div>`:''}`;btn=`<button class="btn" data-a="closeSheet">완료 · ${it.colors.length}색</button>`}
@@ -511,6 +550,7 @@ function sheetV(){
  if(s.type==='fail'){const j=S.jobs.find(x=>x.id===s.id);h=`<h4>${j.printer} 출력 실패</h4><span class="lbl">어디쯤에서 멈췄나요? 그만큼 필라멘트를 빼요</span><div class="chips">${S.failPoints.map(p=>`<button class="chip ${s.pct===p?'on':''}" data-a="pct" data-v="${p}">${p}%</button>`).join('')}</div><div class="keep" style="margin-top:8px">${Object.entries(j.usage).map(([c,g])=>`${esc(col(+c).name)} ${Math.round(g*s.pct/100)}g`).join(' · ')} · 품목은 다시 출력 대기</div>${why(R('fail'))}`;btn=`<button class="btn red" data-a="failOk" ${s.why==null?'disabled':''}>실패로 기록</button>`}
  if(['aiPeek','slide','cap','scene','photo','posted','delPost'].includes(s.type)){const r=promoSheet(s);h=r.h;btn=r.btn}
  if(s.type==='cal'){const r=calSheetV(s);h=r.h;btn=r.btn}
+ if(['vNew','vOut','vPost','vSubs','vStats','ctSet'].includes(s.type)){const r=contentSheet(s);h=r.h;btn=r.btn}
  if(s.type==='chk'){const q=I.open.find(x=>x.id===s.id);
   const opts=[['오늘 오후 4시',0,16],['내일 오전 10시',1,10],['내일 오후 2시',1,14],['모레 오전 10시',2,10]];
   h=`<h4>${esc(who(q))} 확인 일정</h4><div class="note">홈 '오늘 일정'에 나오고, 그날이 되면 빨간 할 일로 올라와요</div><div class="chips">${opts.map(([l,d,hh])=>{const v=`${ymd(dPlus(d))}T${String(hh).padStart(2,'0')}:00`;return`<button class="chip ${s.at===v?'on':''}" data-a="chkAt" data-v="${v}">${l}</button>`}).join('')}</div>
@@ -798,7 +838,7 @@ async function saveFiles(files){
  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
  toast(`${files.length}개 파일을 내려받았어요`);
 }
-const afterRender=()=>{if(view.t==='post'){paintCards();reelPreview()}};
+const afterRender=()=>{if(view.t==='post'){paintCards();reelPreview()}if(view.t==='cut'&&CUT.v&&!CUT.loop&&!CUT.rec)cutPlay()};
 
 // ---------------------------------------------------------------- 홍보물 아래 창
 function promoSheet(s){
@@ -845,15 +885,17 @@ async function uploadTo(f,files,slots,aiOf){
   const refs=saved.filter(x=>f==='reel'||x.kind==='image').map(x=>x.ref);
   fillSlots(p,f,slots,refs,`그림 ${Math.min(refs.length,slots.length)}개를 넣었어요`,aiOf)}catch(e){toast(e.message)}
 }
+const promptUrl=v=>v==='topics'?'/api/promo/prompt/topics':v.startsWith('vid:')?`/api/content/videos/${v.slice(4)}/prompt`:`/api/promo/posts/${v.split(':')[0]}/prompt/${v.split(':')[1]}`;
 const PA={
  newPost:()=>{newP={title:'',projectId:null,memo:'',ideaId:null};go({t:'newPost'})},
  npProj:v=>{v=+v;newP.projectId=newP.projectId===v?null:v;stay()},
  npIdea:(v,e)=>{if(e.target.closest('.x'))return;const i=P.ideas.find(x=>x.id===+v);newP.ideaId=i.id;newP.title=i.title;stay()},
  dropIdea:(v,e)=>{e.stopPropagation();act(()=>api('DELETE',`/api/promo/ideas/${v}`),()=>{if(newP.ideaId===+v)newP.ideaId=null;stay()})},
  npSave:()=>{const n=newP;act(()=>api('POST','/api/promo/posts',{title:n.title.trim(),projectId:n.projectId,memo:n.memo,ideaId:n.ideaId}),p=>{newP=null;toast('만들었어요 · 이제 핵심 내용');go({t:'post',id:p.id,step:'points'})})},
- aiCopy:async v=>{try{const r=await api('GET',v==='topics'?'/api/promo/prompt/topics':`/api/promo/posts/${v.split(':')[0]}/prompt/${v.split(':')[1]}`);await copyText(r.prompt,'요청문을 복사했어요 · Claude나 Gemini에 붙여넣으세요')}catch(e){toast(e.message)}},
- aiPeek:async v=>{try{const r=await api('GET',v==='topics'?'/api/promo/prompt/topics':`/api/promo/posts/${v.split(':')[0]}/prompt/${v.split(':')[1]}`);sheet={type:'aiPeek',key:v,text:r.prompt};stay()}catch(e){toast(e.message)}},
+ aiCopy:async v=>{try{const r=await api('GET',promptUrl(v));await copyText(r.prompt,'요청문을 복사했어요 · Claude나 Gemini에 붙여넣으세요')}catch(e){toast(e.message)}},
+ aiPeek:async v=>{try{const r=await api('GET',promptUrl(v));sheet={type:'aiPeek',key:v,text:r.prompt};stay()}catch(e){toast(e.message)}},
  aiIn:v=>{const text=PASTE[v]||'';if(!text.trim()){toast('AI 답을 먼저 붙여넣어 주세요');return}
+  if(v.startsWith('vid:'))return act(()=>api('POST',`/api/content/videos/${v.slice(4)}/answer`,{text}),r=>{delete PASTE[v];toast(`넣었어요 · 빈 글을 채웠어요${r.ai.clips.length?` · 쇼츠 후보 구간 ${r.ai.clips.length}개`:''}`);stay()});
   if(v==='topics')return act(()=>api('POST','/api/promo/topics/answer',{text}),r=>{delete PASTE[v];toast(`주제 ${r.length}개`);stay()});
   const[id,kind]=v.split(':');act(()=>api('POST',`/api/promo/posts/${id}/answer/${kind}`,{text}),()=>{delete PASTE[v];delete REDO[v];if(kind==='reel')delete REEL[id];toast(kind==='points'?'넣었어요 · 사실 확인해 주세요':'넣었어요');stay()})},
  artCopy:async v=>{try{const r=await api('GET',`/api/promo/posts/${view.id}/prompt/images/${v}`);await copyText(r.prompt,'그림 요청문을 복사했어요 · Gemini에 붙여넣고 받은 그림을 순서대로 올려주세요')}catch(e){toast(e.message)}},
@@ -918,8 +960,232 @@ function interior(){
  if(PC())return{h:hdr('인테리어')+sub+note+`<div class="pcg"><div><h3>연락할 문의 <span>${I.open.length}</span></h3>${open}</div><div><h3>최근 연락 완료</h3>${done}</div></div>`,bar:''};
  return{h:hdr('인테리어')+sub+note+`<h3>연락할 문의 <span>${I.open.length}</span></h3>${open}<h3>최근 연락 완료</h3>${done}`,bar:''};
 }
-const content=()=>soon('콘텐츠',['인테리어 꿀팁 릴스 · MOLD MOLT · 유튜브 제작 단계','팩트체크 승인','현장 클립으로 릴스 초벌 만들기'],'기능 4에서 만들어요');
-const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="content"><div class="m"><b>콘텐츠</b><div style="font-size:12px;color:var(--mute)">유튜브 · MOLD MOLT (준비 중)</div></div>›</button><button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (준비 중)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">필라멘트 · 부자재 · 상품</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">로그인된 기기 · 홈 화면에 추가</div></div>›</button>`,bar:''});
+// ---------------------------------------------------------------- 콘텐츠 영상 (기능 4 · 규칙은 서버 VideoService / ContentHome)
+const CHN={MOLD_MOLT:['MOLD MOLT',''],YOUTUBE:['유튜브','yt']};
+const KND=[['LONG','긴 영상','유튜브 긴 영상'],['SHORTS','쇼츠','유튜브 쇼츠'],['REELS','릴스','인스타 릴스']];
+const VSTG=[['IDEA','아이디어'],['SHOOT','촬영'],['EDIT','편집'],['POSTED','올림']];
+let cch='all';
+const findV=id=>C.videos.find(v=>v.id===+id);
+const chTag=c=>`<span class="ch ${CHN[c][1]}">${CHN[c][0]}</span>`;
+const kname=k=>KND.find(x=>x[0]===k)[1];
+const vTags=t=>(t||'').split(/\s+/).filter(Boolean).map(x=>'#'+x).join(' ');
+const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
+const statsDue=o=>o.enabled&&o.postedAt&&!o.statsAt&&(Date.now()-new Date(o.postedAt))>=7*864e5;
+function vOuts(v){return`<div class="outs">${v.outputs.map(o=>`<div class="${!o.enabled?'off':o.postedAt?'ok':o.title||o.description?'mid':''}">${kname(o.kind)}${o.postedAt?' ✓':''}</div>`).join('')}</div>`}
+function vRow(v,idea){
+ const d=v.stage!=='POSTED'&&v.targetDate?days(pd(v.targetDate)):null;
+ const dd=d==null?'':`<span class="dd ${d<=0?'r':''}">${d<0?-d+'일 지남':d===0?'오늘':'D-'+d}</span>`;
+ if(idea)return`<button class="vrow idea" data-a="link" data-v="video/${v.id}">${dd}<div class="t">${chTag(v.channel)}${esc(v.title)}</div></button>`;
+ const when=[v.shootDate&&v.stage!=='POSTED'?`촬영 ${md(pd(v.shootDate))}`:'',v.targetDate&&v.stage!=='POSTED'?`올릴 날 ${md(pd(v.targetDate))}`:'',v.lastPostedAt?`올림 ${md(day0(v.lastPostedAt))}`:''].filter(Boolean).join(' · ');
+ return`<button class="vrow" data-a="link" data-v="video/${v.id}">${dd}<div class="t">${chTag(v.channel)}${esc(v.title)}</div>${when?`<div class="s">${when}</div>`:''}${vOuts(v)}</button>`}
+function content(){
+ const per=C.settings.perWeek,done=C.weekPosted,vs=C.videos.filter(v=>cch==='all'||v.channel===cch);
+ const editing=C.videos.filter(v=>v.stage==='EDIT').length;
+ const goal=per?`<div class="week"><div class="vgoal"><div><div class="s" style="font-size:13px;color:var(--mute)">이번 주 영상</div><b>${done} / ${per}</b></div><div style="font-size:13px;color:var(--mute);text-align:right">${editing?`편집 중 ${editing}개`:'편집 중인 영상 없음'}${done<per?`<br>${per-done}개 더`:'<br><span class="posted">이번 주 목표 ✓</span>'}</div></div><div class="vprog"><i style="width:${Math.min(100,done/per*100)}%"></i></div></div>`:'';
+ const chips=`<div class="chips calchips" style="margin:10px 0 2px">${[['all','전체'],...Object.entries(CHN).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${cch===k?'on':''}" data-a="vCh" data-v="${k}">${l}</button>`).join('')}</div>`;
+ const grp=(st,label,idea,lim)=>{const l=vs.filter(v=>v.stage===st);if(!l.length)return'';
+  const sorted=st==='POSTED'?l.sort((a,b)=>new Date(b.lastPostedAt)-new Date(a.lastPostedAt)):l.sort((a,b)=>(a.targetDate||'9')<(b.targetDate||'9')?-1:1);
+  return`<h3>${label} <span>${l.length}</span></h3>`+sorted.slice(0,lim||99).map(v=>vRow(v,idea)).join('')};
+ const list=grp('EDIT','편집 중')+grp('SHOOT','촬영 전')+grp('IDEA','아이디어',true)+grp('POSTED','올림 · 최근',false,8)||'<div class="done">아직 영상이 없어요<br><span style="font-size:13px">[+ 아이디어]로 제목 한 줄부터 적어요</span></div>';
+ const side=`<span style="display:flex;gap:6px"><button class="side" data-a="go" data-v="cstats">성과</button><button class="side" data-a="ctSet">설정</button></span>`;
+ const h=hdr('콘텐츠',PC()?'':'more',side)+goal+chips+list;
+ return{h:PC()?`<div class="narrow">${h}</div>`:h,bar:`<button class="btn" data-a="vNew">+ 아이디어</button>`};
+}
+function videoV(){
+ const v=findV(view.id);if(!v)return{h:hdr('영상','content')+'<div class="done">없는 영상이에요</div>',bar:''};
+ const si=VSTG.findIndex(x=>x[0]===v.stage);
+ const steps=`<div class="vsteps">${VSTG.map(([k,l],i)=>`<button class="${i<si?'d':i===si?'c':''}" ${k==='POSTED'?'disabled':`data-a="vStage" data-v="${k}"`}>${l}${i<si?' ✓':''}</button>`).join('')}</div>`;
+ const td=v.targetDate?days(pd(v.targetDate)):null;
+ const kv=`<div class="kv2"><div class="card"><div class="s">채널</div><b>${CHN[v.channel][0]}</b></div><div class="card"><div class="s">올릴 날</div><b style="${td!=null&&v.stage!=='POSTED'&&td<=3?`color:var(--${td<=0?'red':'ora'})`:''}">${v.targetDate?`${md(pd(v.targetDate))} (${'일월화수목금토'[pd(v.targetDate).getDay()]})${v.stage!=='POSTED'?' · '+dday(pd(v.targetDate)):''}`:'안 정함'}</b>${v.shootDate?`<div class="s">촬영 ${md(pd(v.shootDate))}</div>`:''}</div></div>`;
+ const outs=v.outputs.map(o=>{const [,,full]=KND.find(x=>x[0]===o.kind);
+  const has=o.title||o.description;let sub=!o.enabled?'이 영상엔 안 씀':o.postedAt?`${md(day0(o.postedAt))} 올림`+(o.statsAt?'':statsDue(o)?' · <b style="color:var(--ora)">성과 적을 때</b>':''):has?(o.kind==='REELS'?'캡션':'제목·설명')+' 준비됨':'글 아직';
+  const acts=!o.enabled?'':`<button class="sm" data-a="vOut" data-v="${o.kind}">글</button>`+(o.postedAt?'':`<button class="sm pri" data-a="vPost" data-v="${o.kind}">올림</button>`);
+  const nums=o.postedAt&&o.statsAt?`<div class="nums"><div>조회수<b>${(o.views??0).toLocaleString()}</b></div><div>좋아요<b>${o.likes??'—'}</b></div><div>댓글<b>${o.comments??'—'}</b></div></div>`:'';
+  return`<div class="card"><div class="vout ${o.enabled?'':'off'}"><button class="tg ${o.enabled?'':'off'}" data-a="vTog" data-v="${o.kind}" aria-label="${full} 켜기·끄기"></button><div class="m"><div class="t">${full}</div><div class="s">${sub}</div></div>${acts}</div>${nums}</div>`}).join('');
+ const anyPosted=v.outputs.some(o=>o.postedAt);
+ const ai=v.ai;
+ const clips=ai&&ai.clips.length?`<span class="lbl">쇼츠 후보 구간</span><div class="cands">${ai.clips.map((c,i)=>`<button class="clipb" data-a="cutClip" data-v="${i}"><b>${mmss(c.start)}–${mmss(c.end)}</b>${esc(c.why||c.hook)}</button>`).join('')}</div>`:'';
+ const subs=v.subtitles?`자막 있음 · ${v.subtitles.length.toLocaleString()}자`:'자막 없음 · 메모만으로도 돼요';
+ const tools=`<h3>AI 제목 · 설명 · 해시태그</h3>`+(ai?`<div class="keep" style="font-size:13px"><b>AI 답 넣음</b>나가는 곳의 [글]에서 다른 제목 후보를 고를 수 있어요. 다시 받으려면 아래에서 한 번 더.</div>`:'')+`<div class="row2" style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="font-size:13px;color:var(--mute);flex:1">${subs}</span><button class="sm" data-a="vSubs">${v.subtitles?'자막 바꾸기':'자막 붙여넣기'}</button></div>`
+  +aiBox('vid:'+v.id,ai?'다시 받기':'AI에게 맡기기','요청문에 제목·메모·자막·올릴 곳이 들어가요')
+  +`<h3>쇼츠 구간 자르기</h3>${clips}<button class="row" data-a="go" data-v="cut:${v.id}"><div class="m"><div class="t">쇼츠 자르기 열기</div><div class="s">원본은 올리지 않고 이 기기에서 바로 열어요 · 세로 1080×1920</div></div>›</button>`;
+ const memo=v.memo?`<h3>메모</h3><div class="card" style="font-size:14px;white-space:pre-wrap">${esc(v.memo)}</div>`:'';
+ const left=hdr(esc(v.title),'content',`<button class="side" data-a="vEdit">고치기</button>`)+steps+kv+`<h3>나가는 곳</h3>`+outs+memo;
+ const nx={IDEA:['SHOOT','촬영할 것으로'],SHOOT:['EDIT','촬영 끝 → 편집'],EDIT:null}[v.stage];
+ const bar=nx?`<button class="btn" data-a="vStage" data-v="${nx[0]}">${nx[1]}</button>`:anyPosted&&v.outputs.some(statsDue)?`<button class="btn" data-a="vStats">성과 적기</button>`:'';
+ if(PC())return{h:`<div class="pcg"><div>${left}</div><div>${tools}</div></div>`,bar};
+ return{h:left+tools,bar};
+}
+function cstatsV(){
+ const rows=C.videos.filter(v=>v.outputs.some(o=>o.postedAt)).map(v=>{const g=k=>v.outputs.find(o=>o.kind===k);return{v,L:g('LONG'),S:g('SHORTS'),R:g('REELS')}});
+ const cell=o=>!o||!o.enabled||!o.postedAt?'<td style="color:var(--mute)">—</td>':o.statsAt?`<td>${(o.views||0).toLocaleString()}</td>`:statsDue(o)?'<td style="color:var(--ora)">적기</td>':'<td style="color:var(--mute)">7일 뒤</td>';
+ const best=o=>o&&o.statsAt?o.views||0:-1;
+ rows.sort((a,b)=>Math.max(best(b.L),best(b.S),best(b.R))-Math.max(best(a.L),best(a.S),best(a.R)));
+ const avg=k=>{const l=C.videos.flatMap(v=>v.outputs).filter(o=>o.kind===k&&o.statsAt);return l.length?Math.round(l.reduce((s,o)=>s+(o.views||0),0)/l.length).toLocaleString()+'회':'—'};
+ const due=C.videos.filter(v=>v.outputs.some(statsDue));
+ const h=hdr('성과','content')+(due.length?`<div class="keep"><b>성과 적을 영상 ${due.length}개</b>${due.map(v=>`<button class="lnk" data-a="link" data-v="video/${v.id}/stats">${esc(v.title)} ›</button>`).join('<br>')}</div>`:'')
+  +`<div class="kv2" style="grid-template-columns:repeat(3,1fr);margin:8px 0"><div class="card"><div class="s">쇼츠 평균</div><b>${avg('SHORTS')}</b></div><div class="card"><div class="s">릴스 평균</div><b>${avg('REELS')}</b></div><div class="card"><div class="s">긴 영상 평균</div><b>${avg('LONG')}</b></div></div>`
+  +(rows.length?`<table class="vtable"><tr><th>영상 (조회수 순)</th><th>쇼츠</th><th>릴스</th><th>긴 영상</th></tr>${rows.map(r=>`<tr data-a="link" data-v="video/${r.v.id}"><td>${chTag(r.v.channel)}${esc(r.v.title)}</td>${cell(r.S)}${cell(r.R)}${cell(r.L)}</tr>`).join('')}</table>`:'<div class="done">아직 올린 영상이 없어요</div>')
+  +`<div class="sample" style="margin-top:10px">올린 지 7일째 홈 할 일에서 숫자만 적어요 · 자동 가져오기는 나중에 (외부 연동)</div>`;
+ return{h:PC()?`<div class="narrow">${h}</div>`:h,bar:''};
+}
+
+// ---- 쇼츠 자르기: 원본은 이 기기에서만 연다 (서버로 안 보냄). 미리보기는 소리 없이, MP4는 소리 포함
+const CUT={id:null,v:null,url:null,name:'',dur:0,a:0,len:30,pos:.5,mode:'crop',size:1,hook:'',cues:[],loop:null,rec:false,actx:null,dest:null};
+function parseSubs(raw){if(!raw)return[];const out=[];const re=/(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[,.](\d{1,3})\s*-->\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[,.](\d{1,3})[^\n]*\n([\s\S]*?)(?=\n\s*\n|$)/g;let m;
+ const sec=(h,mi,s,ms)=>(+h||0)*3600+(+mi)*60+(+s)+(+ms.padEnd(3,'0'))/1000;
+ while((m=re.exec(raw.replace(/\r/g,''))))out.push({a:sec(m[1],m[2],m[3],m[4]),b:sec(m[5],m[6],m[7],m[8]),t:m[9].replace(/<[^>]+>/g,'').trim()});return out}
+function cutOpen(id,clip){
+ const v=findV(id);if(CUT.id!==+id){cutStop();CUT.id=+id;CUT.v=null;CUT.hook='';CUT.a=0;CUT.len=30}
+ CUT.cues=parseSubs(v?.subtitles);
+ if(clip){CUT.a=clip.start;CUT.len=Math.round(Math.min(90,clip.end-clip.start));CUT.hook=clip.hook||CUT.hook}
+ go({t:'cut',id:+id});
+}
+function cutStop(){if(CUT.loop)cancelAnimationFrame(CUT.loop);CUT.loop=null;if(CUT.v)CUT.v.pause()}
+function cutFile(f){
+ if(!f)return;if(CUT.url)URL.revokeObjectURL(CUT.url);cutStop();
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';
+ CUT.url=URL.createObjectURL(f);CUT.name=f.name;CUT.actx=null;CUT.dest=null;
+ const ready=()=>{CUT.dur=v.duration;CUT.a=Math.min(CUT.a,Math.max(0,v.duration-5));CUT.len=Math.max(1,Math.min(CUT.len,Math.floor(v.duration-CUT.a)));stay();cutPlay()};
+ // 길이가 안 적힌 영상(일부 녹화 파일)은 끝으로 한 번 넘겨서 길이를 알아낸다
+ v.onloadedmetadata=()=>{if(isFinite(v.duration)){ready();return}v.ontimeupdate=()=>{if(isFinite(v.duration)){v.ontimeupdate=null;v.currentTime=0;ready()}};v.currentTime=1e7};
+ v.onerror=()=>toast('이 영상을 열지 못했어요 (MP4·MOV 권장)');v.src=CUT.url;CUT.v=v;
+}
+function cutPlay(){const v=CUT.v;if(!v||CUT.rec)return;try{v.currentTime=CUT.a}catch(e){}v.play().catch(()=>{});
+ if(CUT.loop)return;const tick=()=>{const cv=$('cutcv');if(!cv||view.t!=='cut'){cutStop();return}
+  if(!CUT.rec&&(v.currentTime<CUT.a-.3||v.currentTime>=CUT.a+CUT.len)){try{v.currentTime=CUT.a}catch(e){}}
+  drawCut(cv.getContext('2d'),v,v.currentTime-CUT.a);CUT.loop=requestAnimationFrame(tick)};CUT.loop=requestAnimationFrame(tick)}
+function drawCut(ctx,v,t){
+ const W=1080,H=1920,vw=v.videoWidth,vh=v.videoHeight;ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ if(vw&&vh){
+  if(CUT.mode==='crop'||vh>=vw){const s=Math.max(W/vw,H/vh),w=vw*s,h=vh*s;ctx.drawImage(v,(W-w)*CUT.pos,(H-h)/2,w,h)}
+  else{const s=Math.max(W/vw,H/vh)*1.1;ctx.filter='blur(36px) brightness(.55)';ctx.drawImage(v,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s);ctx.filter='none';const f=W/vw;ctx.drawImage(v,0,(H-vh*f)/2,W,vh*f)}
+ }
+ ctx.textBaseline='top';ctx.textAlign='center';
+ if(CUT.hook&&t<1.8){const a=Math.min(1,t/.25,(1.8-t)/.3);ctx.globalAlpha=Math.max(0,a);const f=fit(ctx,CUT.hook,800,120,72,940,2);ctx.font=`800 ${f.size}px ${DMC.KR}`;ctx.lineWidth=f.size/7;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineJoin='round';
+  f.lines.forEach((l,i)=>{ctx.strokeText(l,W/2,300+i*f.size*1.2);ctx.fillStyle='#ffd166';ctx.fillText(l,W/2,300+i*f.size*1.2)});ctx.globalAlpha=1}
+ const now=CUT.a+t,cue=CUT.cues.find(c=>now>=c.a&&now<c.b);
+ if(cue){const base=[52,64,78][CUT.size];const f=fit(ctx,cue.t,800,base,36,900,3),lh=f.size*1.32,bh=f.lines.length*lh+40,by=H-560-bh/2;
+  ctx.fillStyle='rgba(0,0,0,.55)';const bw=Math.min(980,Math.max(...f.lines.map(l=>{ctx.font=`800 ${f.size}px ${DMC.KR}`;return ctx.measureText(l).width}))+70);
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect((W-bw)/2,by,bw,bh,22);ctx.fill()}else ctx.fillRect((W-bw)/2,by,bw,bh);
+  ctx.fillStyle='#fff';ctx.font=`800 ${f.size}px ${DMC.KR}`;lines(ctx,f.lines,W/2,by+20,lh)}
+ ctx.restore();
+}
+function cutV(){
+ const v=findV(view.id);if(!v)return{h:hdr('쇼츠 자르기','content')+'<div class="done">없는 영상이에요</div>',bar:''};
+ if(CUT.id!==v.id){cutStop();CUT.id=v.id;CUT.v=null;CUT.hook='';CUT.a=0;CUT.len=30}CUT.cues=parseSubs(v.subtitles);
+ const ai=v.ai?.clips||[],max=Math.max(1,CUT.dur);
+ const pick=`<label class="row" style="cursor:pointer"><div class="m"><div class="t">${CUT.v?'원본 바꾸기':'원본 영상 고르기'}</div><div class="s">${CUT.v?esc(CUT.name)+' · '+mmss(CUT.dur):'휴대폰 사진첩·Mac 파일에서 · 서버로 올리지 않아요'}</div></div>›<input type="file" accept="video/*" data-cut="1" hidden></label>`;
+ if(!CUT.v)return{h:hdr('쇼츠 자르기','video/'+v.id)+`<div class="s" style="color:var(--mute);margin-bottom:8px">${esc(v.title)}</div>`+pick+(ai.length?`<div class="sample">AI 후보 구간 ${ai.length}개가 있어요 · 원본을 고르면 바로 쓸 수 있어요</div>`:'')+`<div class="sample">30분 넘는 원본은 휴대폰에서 느릴 수 있어요 → Mac에서 하는 걸 권해요</div>`,bar:''};
+ const warn=CUT.len>90?'릴스 90초 넘음':CUT.len>60?'쇼츠 60초 넘음 (릴스는 OK)':'';
+ const ctl=`<div class="cutwrap"><canvas id="cutcv" width="1080" height="1920"></canvas></div>
+  <div class="rlab"><span>시작 <b id="cutA">${mmss(CUT.a)}</b></span><b id="cutL">${CUT.len}초</b><span>끝 <b id="cutB">${mmss(CUT.a+CUT.len)}</b></span></div>
+  <input class="rng" type="range" min="0" max="${Math.floor(max)}" step="1" value="${Math.floor(CUT.a)}" data-in="cut" data-v="a" aria-label="시작">
+  <input class="rng" type="range" min="5" max="90" step="1" value="${CUT.len}" data-in="cut" data-v="len" aria-label="길이">
+  <div class="sample" id="cutW" style="color:var(--ora)">${warn}</div>`
+  +(ai.length?`<span class="lbl">AI 후보 구간</span><div class="cands">${ai.map((c,i)=>`<button class="clipb ${Math.abs(CUT.a-c.start)<1?'on':''}" data-a="cutClip" data-v="${i}"><b>${mmss(c.start)}–${mmss(c.end)}</b>${esc(c.why||c.hook)}</button>`).join('')}</div>`:'')
+  +`<span class="lbl">세로 맞추기</span><div class="sub"><button class="${CUT.mode==='crop'?'on':''}" data-a="cutSet" data-v="mode:crop">잘라 맞추기</button><button class="${CUT.mode==='blur'?'on':''}" data-a="cutSet" data-v="mode:blur">흐림 배경</button></div>`
+  +(CUT.mode==='crop'?`<div class="rlab"><span>왼쪽</span><span>자를 위치</span><span>오른쪽</span></div><input class="rng" type="range" min="0" max="100" value="${Math.round(CUT.pos*100)}" data-in="cut" data-v="pos" aria-label="자를 위치">`:'')
+  +`<span class="lbl">첫 화면 큰 글자 (1.8초, 비우면 없음)</span><input class="in" data-in="cut" data-v="hook" value="${esc(CUT.hook)}" placeholder="예: 6시간을 30초로">`
+  +`<span class="lbl">자막 ${CUT.cues.length?'(붙여넣은 자막에서 이 구간만)':'— 영상 상세에서 자막을 붙여넣으면 들어가요'}</span>`+(CUT.cues.length?`<div class="sub">${['작게','보통','크게'].map((l,i)=>`<button class="${CUT.size===i?'on':''}" data-a="cutSet" data-v="size:${i}">${l}</button>`).join('')}</div>`:'')
+  +pick+`<div class="sample">미리보기는 소리 없이 나와요 · MP4에는 원본 소리가 들어가요</div>`;
+ return{h:hdr('쇼츠 자르기','video/'+v.id)+ctl,bar:`<button class="btn" data-a="cutMake">MP4 만들기 · ${CUT.len}초</button>`};
+}
+function cutInput(t){const k=t.dataset.v;
+ if(k==='hook'){CUT.hook=t.value;return}
+ if(k==='pos'){CUT.pos=+t.value/100;return}
+ if(k==='a'){CUT.a=Math.min(+t.value,Math.max(0,CUT.dur-1));CUT.len=Math.min(CUT.len,Math.max(1,Math.floor(CUT.dur-CUT.a)))}
+ if(k==='len'){CUT.len=Math.min(+t.value,Math.max(1,Math.floor(CUT.dur-CUT.a)))}
+ const s=(i,x)=>{const n=$(i);if(n)n.textContent=x};s('cutA',mmss(CUT.a));s('cutB',mmss(CUT.a+CUT.len));s('cutL',CUT.len+'초');
+ s('cutW',CUT.len>90?'릴스 90초 넘음':CUT.len>60?'쇼츠 60초 넘음 (릴스는 OK)':'');const b=document.querySelector('[data-a=cutMake]');if(b)b.textContent=`MP4 만들기 · ${CUT.len}초`;
+ if(CUT.v){try{CUT.v.currentTime=CUT.a}catch(e){}}
+}
+async function cutRecord(onP){
+ const v=CUT.v,types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+ const mime=window.MediaRecorder&&types.find(x=>MediaRecorder.isTypeSupported(x));
+ if(!mime)throw new Error('이 브라우저는 영상 만들기를 지원하지 않아요 (Chrome·Safari 최신 버전에서 해주세요)');
+ await fonts((CUT.hook||'')+CUT.cues.map(c=>c.t).join(' '));
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const ctx=cv.getContext('2d');
+ const tracks=[...cv.captureStream(30).getVideoTracks()];
+ try{if(!CUT.actx){const AC=window.AudioContext||window.webkitAudioContext;CUT.actx=new AC();CUT.dest=CUT.actx.createMediaStreamDestination();CUT.actx.createMediaElementSource(v).connect(CUT.dest)}
+  await CUT.actx.resume();tracks.push(...CUT.dest.stream.getAudioTracks())}catch(e){toast('소리 없이 만들어요')}
+ cutStop();CUT.rec=true;v.muted=false;
+ await new Promise(r=>{v.onseeked=()=>{v.onseeked=null;r()};v.currentTime=CUT.a});drawCut(ctx,v,0);
+ const stream=new MediaStream(tracks),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
+ rec.start(250);await v.play();
+ await new Promise(res=>{const tick=()=>{const t=v.currentTime-CUT.a;drawCut(ctx,v,t);onP(Math.min(1,t/CUT.len));if(t>=CUT.len||v.ended)res();else requestAnimationFrame(tick)};tick()});
+ rec.stop();await stopped;v.pause();v.muted=true;CUT.rec=false;stream.getVideoTracks().forEach(x=>x.stop());
+ const type=mime.split(';')[0];return new File([new Blob(chunks,{type})],`shorts_${CUT.id}_${mmss(CUT.a).replace(/:/g,'')}.${type==='video/mp4'?'mp4':'webm'}`,{type});
+}
+
+// ---- 시트
+function contentSheet(s){
+ const v=s.id?findV(s.id):null;let h='',btn='';
+ const inp=(k,l,ph='',type='text')=>`<span class="lbl">${l}</span><input class="in" type="${type}" data-in="vs" data-v="${k}" value="${esc(s.v[k]??'')}" placeholder="${ph}">`;
+ const ta=(k,l,rows=3,ph='')=>`<span class="lbl">${l}</span><textarea class="in" data-in="vs" data-v="${k}" rows="${rows}" placeholder="${ph}">${esc(s.v[k]??'')}</textarea>`;
+ if(s.type==='vNew'){h=`<h4>${s.id?'영상 고치기':'새 영상 아이디어'}</h4>`+inp('title','제목 (가제)','예: 레진 색 섞기 실패 모음')
+  +`<span class="lbl">채널</span><div class="chips">${Object.entries(CHN).map(([k,c])=>`<button class="chip ${s.v.channel===k?'on':''}" data-a="vsSet" data-v="channel:${k}">${c[0]}</button>`).join('')}</div>`
+  +`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div>${inp('shootDate','촬영일 (선택)','','date')}</div><div>${inp('targetDate','올릴 날 (선택)','','date')}</div></div>`+ta('memo','메모 (선택)',3,'찍을 장면, 하고 싶은 말')
+  +(s.id?`<button class="lnk" style="color:var(--red);margin-top:10px" data-a="vDel">${s.delArm?'한 번 더 누르면 지워요 (되돌릴 수 없어요)':'이 영상 지우기'}</button>`:'');
+  btn=`<button class="btn" data-a="vSave" ${s.v.title.trim()?'':'disabled'}>${s.id?'저장':'넣기'}</button>`}
+ if(s.type==='vOut'){const o=v.outputs.find(x=>x.kind===s.kind),cands=s.kind==='LONG'?v.ai?.longForm?.titles:s.kind==='SHORTS'?v.ai?.shortForm?.titles:null;
+  h=`<h4>${KND.find(x=>x[0]===s.kind)[2]} 글</h4>`
+  +(s.kind==='REELS'?'':inp('title','제목')+`<div class="copyrow"><button class="sm" data-a="vCopy" data-v="title">제목 복사</button></div>`)
+  +(cands&&cands.length>1?`<span class="lbl">AI 제목 후보 (누르면 바뀜)</span><div class="chips">${cands.map((t,i)=>`<button class="chip ${s.v.title===t?'on':''}" data-a="vsTitle" data-v="${i}">${esc(t)}</button>`).join('')}</div>`:'')
+  +ta('description',s.kind==='REELS'?'캡션':'설명',6)+inp('tags','해시태그 (띄어쓰기로 구분, # 없어도 돼요)')
+  +`<div class="copyrow"><button class="sm" data-a="vCopy" data-v="desc">${s.kind==='REELS'?'캡션':'설명'} + 해시태그 복사</button>${s.kind==='LONG'&&v.ai?.pinned?`<button class="sm" data-a="vCopy" data-v="pinned">고정 댓글 복사</button>`:''}</div>`
+  +(o.postedAt?`<div class="keep" style="margin-top:12px"><b>${md(day0(o.postedAt))} 올림</b>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.url)}</a>`:'링크 없음'}</div><button class="lnk" style="color:var(--red)" data-a="vUnpost" data-v="${s.kind}">올림 취소</button>`:'');
+  btn=`<button class="btn" data-a="vOutSave">저장</button>`}
+ if(s.type==='vPost'){h=`<h4>${KND.find(x=>x[0]===s.kind)[2]} 올림</h4><div class="note">직접 올린 다음 표시해요 · 7일 뒤 홈에서 성과를 물어봐요</div>`+inp('url','올린 영상 링크 (없어도 돼요)','https://');btn=`<button class="btn" data-a="vPostOk">올렸어요</button>`}
+ if(s.type==='vSubs'){h=`<h4>자막 붙여넣기</h4><div class="note">유튜브 자동 자막·CapCut 자막(SRT) 그대로 · 시각이 있으면 쇼츠 후보 구간과 쇼츠 자막에 써요</div>`+ta('text','자막',10,'1\n00:00:01,000 --> 00:00:03,000\n안녕하세요');btn=`<button class="btn" data-a="vSubsOk">저장</button>`}
+ if(s.type==='vStats'){const ps=v.outputs.filter(o=>o.enabled&&o.postedAt);
+  h=`<h4>성과 적기 · ${esc(v.title)}</h4><div class="note">올린 곳마다 숫자만 · 조회수는 꼭</div>`+ps.map(o=>`<span class="lbl">${KND.find(x=>x[0]===o.kind)[2]} · ${md(day0(o.postedAt))} 올림</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${['views','likes','comments'].map((f,i)=>`<input class="in" inputmode="numeric" data-in="vs" data-v="${o.kind}.${f}" value="${esc(s.v[o.kind+'.'+f]??'')}" placeholder="${['조회수','좋아요','댓글'][i]}">`).join('')}</div>`).join('');
+  btn=`<button class="btn" data-a="vStatsOk">저장</button>`}
+ if(s.type==='ctSet'){h=`<h4>콘텐츠 설정</h4><span class="lbl">주 목표 (모자라면 목요일부터 홈에 알려요)</span><div class="chips">${[0,1,2,3,4,5].map(n=>`<button class="chip ${+s.v.perWeek===n?'on':''}" data-a="vsSet" data-v="perWeek:${n}">${n?'주 '+n+'개':'목표 없음'}</button>`).join('')}</div>`
+  +Object.entries(CHN).map(([k,c])=>ta('about.'+k,`${c[0]} — 어떤 채널인지 한 줄 (AI 말투에 써요)`,2,k==='MOLD_MOLT'?'예: 실리콘 몰드·레진 공예 과정을 담는 채널':'예: 작업실 일상과 3D 프린터 이야기')+ta('footer.'+k,`${c[0]} — 설명 끝에 항상 붙일 문구 (선택)`,2,'링크, 인사말')).join('');
+  btn=`<button class="btn" data-a="ctSetOk">저장</button>`}
+ return{h,btn};
+}
+const vNewSheet=v=>({type:'vNew',id:v?.id||null,delArm:false,v:v?{title:v.title,channel:v.channel,memo:v.memo||'',shootDate:v.shootDate||'',targetDate:v.targetDate||''}:{title:'',channel:cch==='all'?'MOLD_MOLT':cch,memo:'',shootDate:'',targetDate:''}});
+function vStatsSheet(v){const o={};v.outputs.filter(x=>x.enabled&&x.postedAt).forEach(x=>{o[x.kind+'.views']=x.views??'';o[x.kind+'.likes']=x.likes??'';o[x.kind+'.comments']=x.comments??''});return{type:'vStats',id:v.id,v:o}}
+const CA={
+ vCh:v=>{cch=v;stay()},
+ vNew:()=>{sheet=vNewSheet(null);stay()},
+ vEdit:()=>{sheet=vNewSheet(findV(view.id));stay()},
+ vsSet:v=>{const[k,x]=v.split(':');sheet.v[k]=x;stay()},
+ vSave:()=>{const s=sheet,v=s.v,body={channel:v.channel,title:v.title.trim(),memo:v.memo,shootDate:v.shootDate||null,targetDate:v.targetDate||null};
+  act(()=>s.id?api('PUT',`/api/content/videos/${s.id}`,body):api('POST','/api/content/videos',body),r=>{sheet=null;toast(s.id?'저장했어요':'아이디어를 넣었어요');if(s.id)stay();else stay()})},
+ vDel:()=>{if(!sheet.delArm){sheet.delArm=true;stay();return}const id=sheet.id;act(()=>api('DELETE',`/api/content/videos/${id}`),()=>{sheet=null;toast('지웠어요');go('content')})},
+ vStage:v=>act(()=>api('POST',`/api/content/videos/${view.id}/stage`,{stage:v}),()=>{toast({SHOOT:'촬영할 것으로 옮겼어요',EDIT:'편집 중으로 옮겼어요',IDEA:'아이디어로 돌렸어요'}[v]);stay()}),
+ vTog:k=>{const o=findV(view.id).outputs.find(x=>x.kind===k);act(()=>api('PUT',`/api/content/videos/${view.id}/outputs/${k}`,{enabled:!o.enabled}))},
+ vOut:k=>{const o=findV(view.id).outputs.find(x=>x.kind===k);sheet={type:'vOut',id:view.id,kind:k,v:{title:o.title||'',description:o.description||'',tags:o.tags||''}};stay()},
+ vsTitle:i=>{const v=findV(sheet.id),c=(sheet.kind==='LONG'?v.ai.longForm:v.ai.shortForm).titles;sheet.v.title=c[+i];stay()},
+ vCopy:w=>{const s=sheet,v=findV(s.id);if(w==='title')return copyText(s.v.title,'제목을 복사했어요');if(w==='pinned')return copyText(v.ai.pinned,'고정 댓글을 복사했어요');
+  copyText([s.v.description,vTags(VS_tags(s.v.tags))].filter(Boolean).join('\n\n'),(s.kind==='REELS'?'캡션':'설명')+'과 해시태그를 복사했어요')},
+ vOutSave:()=>{const s=sheet;act(()=>api('PUT',`/api/content/videos/${s.id}/outputs/${s.kind}`,{title:s.v.title,description:s.v.description,tags:s.v.tags}),()=>{sheet=null;toast('저장했어요');stay()})},
+ vPost:k=>{sheet={type:'vPost',id:view.id,kind:k,v:{url:''}};stay()},
+ vPostOk:()=>{const s=sheet;act(()=>api('POST',`/api/content/videos/${s.id}/outputs/${s.kind}/posted`,{url:s.v.url}),()=>{sheet=null;toast(`${kname(s.kind)} 올림 표시 · 7일 뒤 성과를 물어볼게요`);stay()})},
+ vUnpost:k=>{const s=sheet;act(()=>api('DELETE',`/api/content/videos/${s.id}/outputs/${k}/posted`),()=>{sheet=null;toast('올림을 취소했어요');stay()})},
+ vSubs:()=>{const v=findV(view.id);sheet={type:'vSubs',id:v.id,v:{text:v.subtitles||''}};stay()},
+ vSubsOk:()=>{const s=sheet;act(()=>api('PUT',`/api/content/videos/${s.id}/subtitles`,{text:s.v.text}),()=>{sheet=null;toast('자막을 저장했어요');stay()})},
+ vStats:()=>{sheet=vStatsSheet(findV(view.id));stay()},
+ vStatsOk:()=>{const s=sheet,v=findV(s.id),n=x=>x===''||x==null?null:+String(x).replace(/[^\d]/g,'');
+  const ps=v.outputs.filter(o=>o.enabled&&o.postedAt).filter(o=>s.v[o.kind+'.views']!==''&&s.v[o.kind+'.views']!=null);
+  if(!ps.length){toast('조회수를 하나 이상 적어주세요');return}
+  act(()=>Promise.all(ps.map(o=>api('PUT',`/api/content/videos/${s.id}/outputs/${o.kind}/stats`,{views:n(s.v[o.kind+'.views']),likes:n(s.v[o.kind+'.likes']),comments:n(s.v[o.kind+'.comments'])}))),()=>{sheet=null;toast('성과를 적었어요');stay()})},
+ ctSet:()=>{const st=C.settings,v={perWeek:st.perWeek};Object.keys(CHN).forEach(k=>{v['about.'+k]=st.about[k]||'';v['footer.'+k]=st.footer[k]||''});sheet={type:'ctSet',v};stay()},
+ ctSetOk:()=>{const v=sheet.v,about={},footer={};Object.keys(CHN).forEach(k=>{about[k]=v['about.'+k];footer[k]=v['footer.'+k]});
+  act(()=>api('PUT','/api/content/settings',{perWeek:+v.perWeek,about,footer}),()=>{sheet=null;toast('저장했어요');stay()})},
+ cutClip:i=>{const v=findV(view.id);cutOpen(v.id,v.ai.clips[+i]);if(CUT.v){cutPlay()}},
+ cutSet:v=>{const[k,x]=v.split(':');CUT[k]=k==='size'?+x:x;stay()},
+ cutMake:async()=>{if(busy||!CUT.v)return;busy=true;const b=document.querySelector('[data-a=cutMake]');
+  try{const f=await cutRecord(p=>{if(b)b.textContent=`만드는 중… ${Math.round(p*100)}% (화면을 켜 두세요)`});await saveFiles([f]);toast('쇼츠를 만들었어요 · 앱에서 직접 올리고 [올림] 표시해요')}
+  catch(e){toast(e.message)}finally{busy=false;CUT.rec=false;stay();cutPlay()}},
+};
+const VS_tags=t=>(t||'').split(/[\s,]+/).map(x=>x.replace(/^#+/,'')).filter(Boolean).join(' ');
+
+const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="content"><div class="m"><b>콘텐츠</b><div style="font-size:12px;color:var(--mute)">MOLD MOLT · 유튜브 영상 · 쇼츠 자르기 · 성과</div></div>›</button><button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (준비 중)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">필라멘트 · 부자재 · 상품</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">로그인된 기기 · 홈 화면에 추가</div></div>›</button>`,bar:''});
 const study=()=>soon('공부',['과목·단원 진도','오답 노트 + 간격 반복 복습 (하루 상한)','시험·접수 일정'],'기능 5에서 만들어요');
 // ---------------------------------------------------------------- 캘린더 (규칙은 서버 CalendarService, 모양은 구글 캘린더 일정과 같음)
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
@@ -934,7 +1200,7 @@ async function loadCal(){calInit();const{from,to}=calRange(cal.month);CAL={from,
 async function goCal(day){calInit(day);try{await loadCal()}catch(e){toast(e.message)}go({t:'calendar'})}
 const calEv=()=>CAL.ev.filter(e=>cal.area==='all'||e.area===cal.area);
 const evTime=e=>{if(e.allDay){const[a,b]=evDays(e);return a===b?'종일':`~${+b.slice(5,7)}/${+b.slice(8)}`}const[a]=evDays(e);return a===cal.day?hm(e.start.dateTime):'~'+hm(e.end.dateTime)};
-const SRC={'3d':'주문','interior':'문의','promo':'홍보물'};
+const SRC={'3d':'주문','interior':'문의','promo':'홍보물','content':'영상'};
 function calendarV(){
  calInit();const t=ymd(today),{from}=calRange(cal.month),evs=calEv(),[y,m]=cal.month.split('-').map(Number);
  const nav=`<div class="calnav"><button data-a="calMove" data-v="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button data-a="calMove" data-v="1" aria-label="다음달">›</button><button data-a="calToday" style="padding:0 12px">오늘</button></div>`;
@@ -1003,12 +1269,13 @@ function settings(){
 const ICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',in:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',co:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
 function render(){
  if(!S||document.body.classList.contains('login'))return;
- const map={calendar:calendarV,home,orders,order,new:newOrder,print:printV,stock:stockV,item:itemV,form:formV,interior,promo:promoList,post:postV,newPost:newPostV,content,more,study,settings};
+ const map={calendar:calendarV,home,orders,order,new:newOrder,print:printV,stock:stockV,item:itemV,form:formV,interior,promo:promoList,post:postV,newPost:newPostV,content,video:videoV,cut:cutV,cstats:cstatsV,more,study,settings};
  if((view.t==='new'&&!draft)||(view.t==='form'&&!form))view={t:'home'};if(view.t==='newPost'&&!newP)view={t:'promo'};
  const v=(map[view.t]||home)();const sc=$('screen').scrollTop;
  $('screen').innerHTML=v.h;$('bar').innerHTML=v.bar||'';
  const is3d=['orders','order','print','stock','item','form','new'].includes(view.t);
- const area=view.t==='home'?'home':is3d?'3d':['study','settings','more'].concat(PC()?[]:['content']).includes(view.t)?'more':['promo','post','newPost'].includes(view.t)?'interior':view.t;
+ const isCo=['content','video','cut','cstats'].includes(view.t);
+ const area=view.t==='home'?'home':is3d?'3d':isCo?(PC()?'content':'more'):['study','settings','more'].includes(view.t)?'more':['promo','post','newPost'].includes(view.t)?'interior':view.t;
  if(['orders','print','stock'].includes(view.t))last3d=view.t;
  const urgent=H.tasks.filter(x=>x.urgency==='RED').length;
  const ico=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
@@ -1022,19 +1289,19 @@ function render(){
  }
  $('sheet').innerHTML=sheetV();
  if(view.keep)$('screen').scrollTop=sc;view.keep=false;
- const hash=view.t==='post'?`post/${view.id}`:view.t==='newPost'?'promo':view.t==='order'?`order/${view.id}`:view.t==='item'?`item/${view.key}`:['new','form'].includes(view.t)?location.hash.slice(1):view.t;
+ const hash=view.t==='video'?`video/${view.id}`:view.t==='cut'?`cut/${view.id}`:view.t==='post'?`post/${view.id}`:view.t==='newPost'?'promo':view.t==='order'?`order/${view.id}`:view.t==='item'?`item/${view.key}`:['new','form'].includes(view.t)?location.hash.slice(1):view.t;
  if(location.hash.slice(1)!==hash)history.replaceState(null,'','#'+hash);
  afterRender();
 }
 function go(v){if(typeof v==='string'){if(v.startsWith('step:')){draft.step=+v.slice(5);v={t:'new'}}else v={t:v}}view=v;render();$('screen').scrollTop=0}
 const stay=()=>{view.keep=true;render()};
 async function goItem(key){view={t:'item',key};try{await loadHist(key)}catch(e){toast(e.message)}go(view)}
-function link(l){if(!l)return;const p=l.split('/');if(p[0]==='calendar'){goCal(p[1]);return}if(p[0]==='post'&&p[1]){go({t:'post',id:+p[1]});return}if(p[0]==='orders'&&p[1])A.open(p[1]);else if(p[0]==='stock'&&p[2])goItem(p[1]+':'+p[2]);else go(p[0])}
+function link(l){if(!l)return;const p=l.split('/');if(p[0]==='calendar'){goCal(p[1]);return}if(p[0]==='post'&&p[1]){go({t:'post',id:+p[1]});return}if(p[0]==='video'&&p[1]){const v=findV(p[1]);go({t:'video',id:+p[1]});if(p[2]==='stats'&&v){sheet=vStatsSheet(v);stay()}return}if(p[0]==='orders'&&p[1])A.open(p[1]);else if(p[0]==='stock'&&p[2])goItem(p[1]+':'+p[2]);else go(p[0])}
 
 // ---------------------------------------------------------------- 동작
 const stockPath=key=>{const[t,id]=key.split(':');return`/api/3d/stock/${t.toLowerCase()}/${id}`};
 const A={
- go:v=>{if(v.includes('/')){link(v);return}if(v==='calendar'){goCal();return}if(v==='settings'){goSettings();return}if(v==='last3d'){go(last3d);return}if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
+ go:v=>{if(v.startsWith('cut:')){cutOpen(v.slice(4));return}if(v.includes('/')){link(v);return}if(v==='calendar'){goCal();return}if(v==='settings'){goSettings();return}if(v==='last3d'){go(last3d);return}if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
  link:v=>link(v),
  open:v=>{if(PC())go({t:'orders',id:+v});else go({t:'order',id:+v})},
  filter:v=>{filter=v;stay()},
@@ -1108,12 +1375,12 @@ const A={
  hide:()=>{if(!form.hideArm){form.hideArm=true;stay();return}const kind={F:'filament',P:'part',R:'product'}[form.kind];
   act(()=>api('POST',`/api/3d/catalog/${kind}/${form.id}/hide`),()=>{toast('목록에서 숨겼어요');form=null;go('stock')})},
 };
-Object.assign(A,PA);
+Object.assign(A,PA,CA);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
  if(el.classList.contains('shade')&&e.target!==el)return; // 창 안쪽을 눌렀을 때는 닫지 않음
  const f=A[el.dataset.a];if(f)f(el.dataset.v,e)});
 // 파일 고르기는 change 에서만 (input·change 둘 다 오는 브라우저에서 두 번 올라가지 않게)
-document.addEventListener('change',e=>{if(e.target.type==='file')promoFileInput(e.target)});
+document.addEventListener('change',e=>{if(e.target.type!=='file')return;if(e.target.dataset.cut){cutFile(e.target.files[0]);e.target.value='';return}promoFileInput(e.target)});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)return;
  if(k==='q'){q=t.value;const pos=t.selectionStart;stay();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}
  if(k==='who'){draft.customer=t.value;const b=document.querySelector('#bar .btn');if(b)b.disabled=!t.value.trim()}
@@ -1126,6 +1393,8 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)retu
  if(k==='np'){newP[t.dataset.v]=t.value;const b=document.querySelector('[data-a=npSave]');if(b){b.disabled=!newP.title.trim();b.textContent=newP.title.trim()?'이 주제로 시작':'주제를 고르거나 적어주세요'}}
 
  if(k==='cal'){sheet.v[t.dataset.v]=t.value;if(t.dataset.v==='date'&&sheet.v.allDay&&sheet.v.endDate<t.value){sheet.v.endDate=t.value;const n=document.querySelector('[data-in=cal][data-v=endDate]');if(n)n.value=t.value}const b=document.querySelector('[data-a=calSave]');if(b)b.disabled=!sheet.v.title.trim()}
+ if(k==='vs'){sheet.v[t.dataset.v]=t.value;if(sheet.type==='vNew'){const b=document.querySelector('[data-a=vSave]');if(b)b.disabled=!sheet.v.title.trim()}}
+ if(k==='cut')cutInput(t);
  if(k==='chkAt'){sheet.at=t.value||null;const b=document.querySelector('[data-a=chkOk]');if(b)b.disabled=!sheet.at}
 });
 
@@ -1138,9 +1407,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!s
 
 // 주소의 #뒤를 화면으로 (북마크·뒤로가기·홈 할 일 링크)
 function fromHash(){const h=location.hash.slice(1);
- if(h.startsWith('order/'))return{t:'order',id:+h.slice(6)};if(h.startsWith('item/'))return{t:'item',key:h.slice(5)};if(h.startsWith('post/'))return{t:'post',id:+h.slice(5)};
+ if(h.startsWith('order/'))return{t:'order',id:+h.slice(6)};if(h.startsWith('item/'))return{t:'item',key:h.slice(5)};if(h.startsWith('post/'))return{t:'post',id:+h.slice(5)};if(h.startsWith('video/'))return{t:'video',id:+h.split('/')[1]};if(h.startsWith('cut/'))return{t:'cut',id:+h.slice(4)};
  if(h.startsWith('calendar')){calInit(h.slice(9)||null);return{t:'calendar'}}
- if(['home','orders','print','stock','interior','promo','content','more','study','settings'].includes(h))return{t:h};return null}
+ if(['home','orders','print','stock','interior','promo','content','cstats','more','study','settings'].includes(h))return{t:h};return null}
 addEventListener('hashchange',()=>{const v=fromHash();if(!v)return;if(v.t==='item')goItem(v.key);else if(v.t==='calendar')goCal();else if(v.t==='settings')goSettings();else go(PC()&&v.t==='order'?{t:'orders',id:v.id}:v)});
 (async()=>{
  view=fromHash()||view;
