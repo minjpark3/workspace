@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>MJ OS</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MJ OS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* 확정 시안(docs/mockups/01-orders-inventory.html)과 같은 디자인. 데이터는 서버 API(/api/home, /api/3d)에서 읽는다. */
@@ -185,6 +192,17 @@ html,body{background:var(--app)}
 #screen{padding-top:env(safe-area-inset-top)}
 body.busy{cursor:progress}body.busy #bar .btn,body.busy .sheet .btn{opacity:.6}
 body.pc #main{min-width:0}
+/* ---- 로그인 ---- */
+body.login .tabs,body.login #bar{display:none}
+.loginf{max-width:340px;margin:18vh auto 0;padding:0 8px;text-align:center}
+.loginf .logo{width:72px;height:72px;border-radius:20px;margin:0 auto 14px;display:block}
+.loginf h2{margin:0 0 4px;font-size:24px}.loginf p{color:var(--mute);font-size:14px;margin:0 0 20px}
+.loginf .in{text-align:center;margin-bottom:10px}
+.loginf .btn{width:100%;flex:none}
+.loginf .err{color:var(--red);font-size:14px;min-height:22px;margin:4px 0 8px}
+.dev{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:11px 12px;margin-bottom:6px;font-size:14px}
+.dev .m{flex:1}.dev small{display:block;color:var(--mute);font-size:12px}
+.dev .me{font-size:11px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:6px;padding:1px 6px}
 /* ---- 인테리어 홍보물 ---- */
 .week{background:var(--card);border-radius:16px;padding:14px;margin:4px 0 6px}
 .week b{font-size:18px}
@@ -279,7 +297,9 @@ const $=id=>document.getElementById(id);
 let CAL={from:null,to:null,ev:[]},cal=null;
 let S=null,H=null,I=null,P={posts:[],ideas:[],projects:[],weekDone:false},busy=false;const HIST={},MOVES={};
 async function api(method,path,body){
- const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+ const h={'X-MJOS':'1'};if(body)h['Content-Type']='application/json';
+ const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+ if(r.status===401&&!path.startsWith('/api/auth/'))throw needLogin();
  if(!r.ok){let m='서버 오류가 발생했어요';try{const j=await r.json();m=j.detail||m}catch(e){}throw new Error(m)}
  return r.status===204?null:r.json();
 }
@@ -288,13 +308,14 @@ async function load(){
  [S,H,I,P]=await Promise.all([api('GET','/api/3d'),api('GET','/api/home'),api('GET','/api/interior/inquiries').catch(e=>({connected:false,error:e.message,open:[],recentDone:[]})),api('GET','/api/promo')]);
  if(view.t==='item')await loadHist(view.key);
  if(view.t==='calendar')await loadCal();
+ if(view.t==='settings')await loadSettings();
 }
 async function loadHist(key){const[t,id]=key.split(':');HIST[key]=await api('GET',`/api/3d/stock/${t.toLowerCase()}/${id}/history`);HIST[key].forEach(m=>MOVES[m.id]=m)}
 /** 서버에 바꾸고 → 전체 다시 읽고 → 다시 그린다. 실패하면 서버의 안내 문구를 그대로 보여준다. */
 async function act(fn,after){
  if(busy)return;busy=true;document.body.classList.add('busy');
  try{const r=await fn();await load();if(after)after(r);else stay()}
- catch(e){toast(e.message);stay()}
+ catch(e){if(e.auth)return;toast(e.message);stay()}
  finally{busy=false;document.body.classList.remove('busy')}
 }
 
@@ -516,8 +537,8 @@ const slotAi=(f,c,slot)=>!!(slotObj(f,c,slot)?.ai&&slotRef(f,c,slot));
 /** ai: AI 로 만든 그림이면 true → 카드·영상에 "AI 예시 이미지" 표시 */
 function setSlot(f,c,slot,ref,ai){const o=slotObj(f,c,slot);o.photo=ref;o.ai=!!(ref&&ai)}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast(msg||'복사했어요')}
-async function upload(files){const fd=new FormData();[...files].forEach(f=>fd.append('files',f));const r=await fetch('/api/promo/media',{method:'POST',body:fd});
- if(!r.ok){let m='올리지 못했어요';try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
+async function upload(files){const fd=new FormData();[...files].forEach(f=>fd.append('files',f));const r=await fetch('/api/promo/media',{method:'POST',headers:{'X-MJOS':'1'},body:fd});
+ if(r.status===401)throw needLogin();if(!r.ok){let m='올리지 못했어요';try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r.json()}
 
 function promoList(){
  const wk=`<div class="week"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>이번 주 꿀팁</b><span class="${P.weekDone?'posted':''}" style="font-size:13px;${P.weekDone?'':'color:var(--mute)'}">${P.weekDone?'올림 ✓':'아직 없음'} · 주 1회</span></div><div style="font-size:13px;color:var(--mute);margin-top:2px">누구나 보는 인테리어 꿀팁 하나 → 카드뉴스 · 쇼츠/릴스 · 블로그 · 홈페이지 칼럼</div></div>`;
@@ -941,12 +962,41 @@ function calSheet(e){const d=cal.day;
  const[a,b]=evDays(e),t2=x=>{const z=new Date(x);return`${String(z.getHours()).padStart(2,'0')}:${String(z.getMinutes()).padStart(2,'0')}`};
  return{type:'cal',id:e.id,v:{title:e.title,area:e.area,memo:e.memo||'',allDay:e.allDay,date:a,endDate:b,startTime:e.allDay?'10:00':t2(e.start.dateTime),endTime:e.allDay?'11:00':t2(e.end.dateTime)}}}
 
-const settings=()=>soon('설정',['텔레그램 알림 받을 항목','판매 채널 수수료','백업'],'필요할 때 만들어요');
+// ---------------------------------------------------------------- 로그인 (규칙은 서버 AuthService, docs/features/08-login-phone.md)
+let ME=null,SESS=[];
+/** 로그인이 풀렸으면 로그인 화면으로. 던질 오류를 돌려준다 */
+function needLogin(){showLogin();const e=new Error('로그인이 필요해요');e.auth=true;return e}
+async function showLogin(msg){
+ if(document.body.classList.contains('login')&&!msg)return;
+ document.body.classList.add('login');sheet=null;$('sheet').innerHTML='';$('tabs').innerHTML='';$('bar').innerHTML='';
+ try{ME=await api('GET','/api/auth/me')}catch(e){}
+ const off=ME?.problem||(ME&&!ME.passwordSet?'로그인 비밀번호가 아직 없어요. .env 에 MJOS_PASSWORD(12자 이상)를 적고 서버를 다시 켜 주세요':'');
+ $('screen').innerHTML=`<form class="loginf" id="loginf"><img class="logo" src="/icons/icon-192.png" alt=""><h2>MJ OS</h2><p>비밀번호를 넣어 주세요 · 이 기기는 90일 동안 로그인 유지</p>
+  <input type="text" name="username" value="MJ OS" autocomplete="username" hidden>
+  <input class="in" id="pw" type="password" name="password" autocomplete="current-password" placeholder="비밀번호" ${off?'disabled':''} required>
+  <div class="err" id="loginerr">${esc(off||msg||'')}</div><button class="btn" ${off?'disabled':''}>로그인</button></form>`;
+ if(!off)$('pw').focus();
+}
+document.addEventListener('submit',async e=>{if(e.target.id!=='loginf')return;e.preventDefault();
+ const pw=$('pw'),b=e.target.querySelector('.btn');b.disabled=true;
+ try{ME=await api('POST','/api/auth/login',{password:pw.value});pw.value='';document.body.classList.remove('login');
+  $('screen').innerHTML='<div class="done">불러오는 중…</div>';await load();applyLayout();toast('로그인했어요')}
+ catch(err){$('loginerr').textContent=err.message;b.disabled=false;pw.select()}});
+async function loadSettings(){[ME,SESS]=await Promise.all([api('GET','/api/auth/me'),api('GET','/api/auth/sessions').catch(()=>[])])}
+async function goSettings(){try{await loadSettings()}catch(e){if(e.auth)return;toast(e.message)}go({t:'settings'})}
+function settings(){
+ const set=ME?.passwordSet,others=SESS.filter(x=>!x.current).length;
+ const devs=set?(SESS.map(x=>`<div class="dev"><div class="m"><b>${esc(x.device)}</b> ${x.current?'<span class="me">이 기기</span>':''}<small>마지막 사용 ${ago(x.lastSeenAt)} · 로그인 ${esc(x.createdAt.slice(0,10))} · ${['127.0.0.1','::1','0:0:0:0:0:0:0:1'].includes(x.ip)?'이 컴퓨터':esc(x.ip)}</small></div></div>`).join('')||'<div class="done">로그인된 기기가 없어요</div>')
+   +`<div class="row2" style="display:flex;gap:8px;margin-top:8px"><button class="sm" data-a="logout">이 기기 로그아웃</button>${others?`<button class="sm red" data-a="logoutOthers">다른 기기 ${others}대 모두 로그아웃</button>`:''}</div>`
+  :`<div class="keep">${esc(ME?.problem||'로그인 비밀번호가 아직 없어서 이 컴퓨터에서만 열려요. 휴대폰에서 쓰려면 mj-os/.env 에 MJOS_PASSWORD=(12자 이상)를 적고 서버를 다시 켜 주세요.')}</div>`;
+ const add=`<div class="keep" style="font-size:14px;line-height:1.7"><b>아이폰</b> Safari ▸ 공유 버튼 ▸ 홈 화면에 추가<br><b>안드로이드</b> Chrome ▸ ⋮ ▸ 홈 화면에 추가 (또는 앱 설치)<br><span style="color:var(--mute)">집 밖에서는 Tailscale을 켜고 접속해요</span></div>`;
+ return{h:hdr('설정')+`<div class="narrow"><h3>로그인된 기기</h3>${devs}<h3>휴대폰 홈 화면에 앱처럼</h3>${add}<h3>준비 중</h3><div class="keep" style="font-size:14px;color:var(--mute)">텔레그램 알림 받을 항목 · 판매 채널 수수료 · 백업</div></div>`,bar:''};
+}
 
 // ---------------------------------------------------------------- 그리기
 const ICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',in:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',co:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
 function render(){
- if(!S)return;
+ if(!S||document.body.classList.contains('login'))return;
  const map={calendar:calendarV,home,orders,order,new:newOrder,print:printV,stock:stockV,item:itemV,form:formV,interior,promo:promoList,post:postV,newPost:newPostV,content,more,study,settings};
  if((view.t==='new'&&!draft)||(view.t==='form'&&!form))view={t:'home'};if(view.t==='newPost'&&!newP)view={t:'promo'};
  const v=(map[view.t]||home)();const sc=$('screen').scrollTop;
@@ -978,7 +1028,7 @@ function link(l){if(!l)return;const p=l.split('/');if(p[0]==='calendar'){goCal(p
 // ---------------------------------------------------------------- 동작
 const stockPath=key=>{const[t,id]=key.split(':');return`/api/3d/stock/${t.toLowerCase()}/${id}`};
 const A={
- go:v=>{if(v.includes('/')){link(v);return}if(v==='calendar'){goCal();return}if(v==='last3d'){go(last3d);return}if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
+ go:v=>{if(v.includes('/')){link(v);return}if(v==='calendar'){goCal();return}if(v==='settings'){goSettings();return}if(v==='last3d'){go(last3d);return}if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
  link:v=>link(v),
  open:v=>{if(PC())go({t:'orders',id:+v});else go({t:'order',id:+v})},
  filter:v=>{filter=v;stay()},
@@ -1022,6 +1072,8 @@ const A={
  undoSheet:v=>{$('toast').classList.remove('show');if(!MOVES[+v])return;sheet={type:'undo',id:+v,why:null};stay()},
  undoOk:()=>{const s=sheet;act(()=>api('POST',`/api/3d/stock/moves/${s.id}/undo`,{reason:R('undo')[s.why]}),async m=>{MOVES[m.id]=m;sheet=null;if(view.t==='item')await loadHist(view.key);toast('되돌렸어요');stay()})},
  closeSheet:()=>{sheet=null;stay()},
+ logout:async()=>{try{await api('POST','/api/auth/logout')}catch(e){}S=null;showLogin('로그아웃했어요')},
+ logoutOthers:()=>act(()=>api('POST','/api/auth/logout-others'),async r=>{await loadSettings();toast(`다른 기기 ${r.removed}대를 로그아웃했어요`);stay()}),
  calMove:async v=>{const d=pd(cal.month+'-01');d.setMonth(d.getMonth()+ +v);cal.month=ymd(d).slice(0,7);cal.day=cal.month===ymd(today).slice(0,7)?ymd(today):cal.month+'-01';try{await loadCal()}catch(e){toast(e.message)}stay()},
  calToday:()=>goCal(ymd(today)),
  calDay:async v=>{const m=v.slice(0,7)!==cal.month;cal.day=v;if(m){cal.month=v.slice(0,7);try{await loadCal()}catch(e){toast(e.message)}}stay()},
@@ -1081,10 +1133,10 @@ function fromHash(){const h=location.hash.slice(1);
  if(h.startsWith('order/'))return{t:'order',id:+h.slice(6)};if(h.startsWith('item/'))return{t:'item',key:h.slice(5)};if(h.startsWith('post/'))return{t:'post',id:+h.slice(5)};
  if(h.startsWith('calendar')){calInit(h.slice(9)||null);return{t:'calendar'}}
  if(['home','orders','print','stock','interior','promo','content','more','study','settings'].includes(h))return{t:h};return null}
-addEventListener('hashchange',()=>{const v=fromHash();if(!v)return;if(v.t==='item')goItem(v.key);else if(v.t==='calendar')goCal();else go(PC()&&v.t==='order'?{t:'orders',id:v.id}:v)});
+addEventListener('hashchange',()=>{const v=fromHash();if(!v)return;if(v.t==='item')goItem(v.key);else if(v.t==='calendar')goCal();else if(v.t==='settings')goSettings();else go(PC()&&v.t==='order'?{t:'orders',id:v.id}:v)});
 (async()=>{
  view=fromHash()||view;
- try{await load()}catch(e){$('screen').innerHTML=`<div class="done">서버에 연결하지 못했어요<br><span style="font-size:13px">${esc(e.message)}</span></div>`;return}
+ try{await load()}catch(e){if(e.auth)return;$('screen').innerHTML=`<div class="done">서버에 연결하지 못했어요<br><span style="font-size:13px">${esc(e.message)}</span></div>`;return}
  applyLayout();
 })();
 }

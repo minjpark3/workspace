@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SiteDownTest {
 
     private SiteClient client(String url, String key) {
-        return new SiteClient(new MjosProperties("Asia/Seoul", null, null, new MjosProperties.Site(url, key)));
+        return new SiteClient(new MjosProperties("Asia/Seoul", null, null, new MjosProperties.Site(url, key), null));
     }
 
     @Test
