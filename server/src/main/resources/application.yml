@@ -31,3 +31,8 @@ mjos:
     # 알림 전용. 비워두면 알림은 로그로만 남는다
     bot-token: ${TELEGRAM_BOT_TOKEN:}
     allowed-chat-ids: ${TELEGRAM_ALLOWED_CHAT_IDS:}
+  site:
+    # 회사 홈페이지 주소 (같은 홈서버면 http://localhost:포트). 비워두면 인테리어 문의는 "연결 안 됨"
+    url: ${SITE_URL:}
+    # 홈페이지의 MJOS_API_KEY 와 같은 값
+    key: ${SITE_MJOS_KEY:}

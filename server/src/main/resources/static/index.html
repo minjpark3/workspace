@@ -32,6 +32,13 @@ button{cursor:pointer}
 .soon{text-align:center;padding:40px 10px;color:var(--mute)}
 .soon h4{color:var(--ink);font-size:18px;margin:0 0 6px}
 .soon ul{text-align:left;display:inline-block;margin:12px 0 0;padding-left:18px;font-size:14px}
+.inq .msg{font-size:14px;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.inq .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.inq .meta span{background:var(--app);border-radius:6px;padding:1px 7px}
+.inq .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.inq a.sm{display:inline-flex;align-items:center;text-decoration:none}
+.when{font-size:13px;font-weight:700;color:var(--acc2)}
+.when.r{color:var(--red)}
 .sample{font-size:12px;color:var(--mute);margin:-2px 0 8px}
 .nav-g{font-size:12px;color:var(--mute);font-weight:700;padding:12px 14px 4px}
 #bar{padding:10px 14px;border-top:1px solid var(--line);background:var(--app);display:flex;gap:8px}
@@ -180,7 +187,7 @@ const PC=()=>document.body.classList.contains('pc');
 const $=id=>document.getElementById(id);
 
 // ---------------------------------------------------------------- 서버
-let S=null,H=null,busy=false;const HIST={},MOVES={};
+let S=null,H=null,I=null,busy=false;const HIST={},MOVES={};
 async function api(method,path,body){
  const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
  if(!r.ok){let m='서버 오류가 발생했어요';try{const j=await r.json();m=j.detail||m}catch(e){}throw new Error(m)}
@@ -188,7 +195,7 @@ async function api(method,path,body){
 }
 async function load(){
  setToday();
- [S,H]=await Promise.all([api('GET','/api/3d'),api('GET','/api/home')]);
+ [S,H,I]=await Promise.all([api('GET','/api/3d'),api('GET','/api/home'),api('GET','/api/interior/inquiries').catch(e=>({connected:false,error:e.message,open:[],recentDone:[]}))]);
  if(view.t==='item')await loadHist(view.key);
 }
 async function loadHist(key){const[t,id]=key.split(':');HIST[key]=await api('GET',`/api/3d/stock/${t.toLowerCase()}/${id}/history`);HIST[key].forEach(m=>MOVES[m.id]=m)}
@@ -229,7 +236,7 @@ let tt;function toast(m,undoId){$('toast').innerHTML=`<span>${esc(m)}</span>${un
 const hdr=(title,back,side='')=>`<div class="hdr">${back?`<button class="bk" data-a="go" data-v="${back}" aria-label="뒤로">‹</button>`:''}<h2>${title}</h2>${side}</div>`;
 
 // ---------------------------------------------------------------- 홈 = 처리 목록 (규칙은 서버 HomeService)
-const ACT={'order.pay':'paid','order.ship':'ship','job.done':'jobDone','job.fail':'jobFail','go':'go','stock.in':'ioIn'};
+const ACT={'inq.contacted':'contacted','tel':'tel','order.pay':'paid','order.ship':'ship','job.done':'jobDone','job.fail':'jobFail','go':'go','stock.in':'ioIn'};
 function home(){
  const T=H.tasks;
  const list=T.map(x=>`<div class="task ${U[x.urgency]}"><div class="m" data-a="link" data-v="${esc(x.link||'')}" style="cursor:pointer"><div class="t">${areaTag(x.area)}${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div><div class="acts">${x.actions.map(a=>`<button class="sm ${a.kind==='job.fail'?'red':a.kind==='go'||a.kind==='stock.in'?'':'pri'}" data-a="${ACT[a.kind]||'go'}" data-v="${esc(a.target)}">${esc(a.label)}</button>`).join('')}</div></div>`).join('')||'<div class="done">지금 처리할 일이 없어요</div>';
@@ -384,12 +391,41 @@ function sheetV(){
   h=`<h4>#${o.id} 주문 취소</h4>${Object.keys(parts).length?`<div class="keep"><b>재고로 돌아가요</b>${Object.entries(parts).map(([k,n])=>`${esc(k)} ${n}개`).join(', ')}</div><div class="keep"><b>돌아오지 않아요</b>이미 쓴 필라멘트 (완성품은 남아요)</div>`:'<div class="keep">아직 출력 전이라 재고 변동은 없어요</div>'}${why(R('cancel'))}`;btn=`<button class="btn red" data-a="cancelOk" ${s.why==null?'disabled':''}>주문 취소</button>`}
  if(s.type==='undo'){const m=MOVES[s.id];h=`<h4>되돌리기</h4><div class="keep">${esc(m.itemName)} ${fmtD(m)} (${esc(m.reason)})를 반대로 되돌려요. 기록은 남아요.</div>${why(R('undo'))}`;btn=`<button class="btn" data-a="undoOk" ${s.why==null?'disabled':''}>되돌리기</button>`}
  if(s.type==='fail'){const j=S.jobs.find(x=>x.id===s.id);h=`<h4>${j.printer} 출력 실패</h4><span class="lbl">어디쯤에서 멈췄나요? 그만큼 필라멘트를 빼요</span><div class="chips">${S.failPoints.map(p=>`<button class="chip ${s.pct===p?'on':''}" data-a="pct" data-v="${p}">${p}%</button>`).join('')}</div><div class="keep" style="margin-top:8px">${Object.entries(j.usage).map(([c,g])=>`${esc(col(+c).name)} ${Math.round(g*s.pct/100)}g`).join(' · ')} · 품목은 다시 출력 대기</div>${why(R('fail'))}`;btn=`<button class="btn red" data-a="failOk" ${s.why==null?'disabled':''}>실패로 기록</button>`}
+ if(s.type==='chk'){const q=I.open.find(x=>x.id===s.id);
+  const opts=[['오늘 오후 4시',0,16],['내일 오전 10시',1,10],['내일 오후 2시',1,14],['모레 오전 10시',2,10]];
+  h=`<h4>${esc(who(q))} 확인 일정</h4><div class="note">홈 '오늘 일정'에 나오고, 그날이 되면 빨간 할 일로 올라와요</div><div class="chips">${opts.map(([l,d,hh])=>{const v=`${ymd(dPlus(d))}T${String(hh).padStart(2,'0')}:00`;return`<button class="chip ${s.at===v?'on':''}" data-a="chkAt" data-v="${v}">${l}</button>`}).join('')}</div>
+  <span class="lbl">직접 고르기</span><input class="in" type="datetime-local" data-in="chkAt" value="${esc(s.at||'')}">${q.checkAt?`<button class="lnk" style="color:var(--red);margin-top:10px" data-a="chkDel">일정 지우기</button>`:''}`;
+  btn=`<button class="btn" data-a="chkOk" ${s.at?'':'disabled'}>저장</button>`}
  return`<div class="shade" data-a="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>${h}<div style="display:flex;gap:8px;margin-top:16px">${s.type==='colors'?'':`<button class="btn sec" data-a="closeSheet">닫기</button>`}${btn}</div></div></div>`;
 }
 
 // ---------------------------------------------------------------- 아직 만들지 않은 영역 (자리만)
 const soon=(title,what,nx)=>({h:hdr(title)+`<div class="soon"><h4>준비 중이에요</h4>${esc(nx)}<br><ul>${what.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`,bar:''});
-const interior=()=>soon('인테리어',['문의 받기 → 연락 → 상담 → 견적 → 계약','후속 연락 일정 (홈 할 일·오늘 일정에 표시)','시공 사례 정리'],'기능 3에서 만들어요');
+// ---------------------------------------------------------------- 인테리어 (문의 원본은 회사 홈페이지, 여기선 확인 일정만)
+let inTab='inq';
+const hm=iso=>{const d=new Date(iso);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const whenTxt=iso=>{const d=day0(iso),n=days(d);return`${n===0?'오늘':n===1?'내일':n===-1?'어제':md(d)} ${hm(iso)}`};
+const ago=iso=>{const n=-days(day0(iso));return n===0?`오늘 ${hm(iso)}`:`${n}일 전`};
+const who=q=>q.company?`${q.company} · ${q.name}`:q.name;
+function inqCard(q){
+ const due=q.checkAt&&days(day0(q.checkAt))<=0,old=-days(day0(q.receivedAt))>=1;
+ const u=due?'r':old?'o':'';
+ return`<div class="task inq ${u}" style="display:block"><div class="t" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(who(q))}</b><span class="s">${ago(q.receivedAt)}</span></div>
+ <div class="meta" style="margin-top:4px">${[q.spaceType,q.size?q.size+'㎡':'',q.source?'경로 · '+q.source:''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+ ${q.message?`<div class="msg">${esc(q.message)}</div>`:''}
+ ${q.checkAt?`<div class="when ${due?'r':''}">확인 일정 · ${whenTxt(q.checkAt)}${due&&days(day0(q.checkAt))<0?' (지남)':''}</div>`:''}
+ ${q.contacted?`<div class="s" style="margin-top:4px">연락 완료 ${q.contactedAt?md(day0(q.contactedAt)):''}</div>`:`<div class="acts"><a class="sm" href="tel:${esc(q.phone)}">전화 ${esc(q.phone)}</a><button class="sm" data-a="chk" data-v="${q.id}">${q.checkAt?'일정 바꾸기':'확인 일정'}</button><button class="sm pri" data-a="contacted" data-v="${q.id}">연락 완료</button></div>`}</div>`}
+function interior(){
+ const sub=`<div class="sub" style="display:flex;max-width:360px">${[['inq',`문의${I.open.length?' '+I.open.length:''}`],['promo','홍보물']].map(([k,l])=>`<button class="${inTab===k?'on':''}" data-a="inTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+ if(inTab==='promo')return{h:hdr('인테리어')+sub+`<div class="soon"><h4>준비 중이에요</h4>기능 3 두 번째 단계에서 만들어요<br><ul><li>주제 고르기 (AI 추천 + 시공 사례)</li><li>AI로 내용 쓰기 → 팩트체크 승인</li><li>카드뉴스 · 릴스 · 블로그 · 홈페이지 칼럼</li><li>올림 기록, 주 1회 알림</li></ul></div>`,bar:''};
+ if(!I.connected)return{h:hdr('인테리어')+sub+`<div class="done">홈페이지 문의를 읽지 못했어요<br><span style="font-size:13px">${esc(I.error||'')}</span></div>`,bar:''};
+ const sorted=[...I.open].sort((a,b)=>(a.checkAt?0:1)-(b.checkAt?0:1)||(a.checkAt&&b.checkAt?new Date(a.checkAt)-new Date(b.checkAt):0));
+ const open=sorted.map(inqCard).join('')||'<div class="done">연락할 문의가 없어요</div>';
+ const done=I.recentDone.map(inqCard).join('')||'<div class="done" style="padding:12px">아직 없어요</div>';
+ const note=`<div class="sample">홈페이지 견적 문의를 그대로 보여줘요. 새 문의 알림은 홈페이지 텔레그램 봇이 보내요.</div>`;
+ if(PC())return{h:hdr('인테리어')+sub+note+`<div class="pcg"><div><h3>연락할 문의 <span>${I.open.length}</span></h3>${open}</div><div><h3>최근 연락 완료</h3>${done}</div></div>`,bar:''};
+ return{h:hdr('인테리어')+sub+note+`<h3>연락할 문의 <span>${I.open.length}</span></h3>${open}<h3>최근 연락 완료</h3>${done}`,bar:''};
+}
 const content=()=>soon('콘텐츠',['인테리어 꿀팁 릴스 · MOLD MOLT · 유튜브 제작 단계','팩트체크 승인','현장 클립으로 릴스 초벌 만들기'],'기능 4에서 만들어요');
 const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (기능 5)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">3D ▸ 재고 ▸ 새로 등록</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">텔레그램 알림 · 계정 (나중에)</div></div>›</button>`,bar:''});
 const study=()=>soon('공부',['과목·단원 진도','오답 노트 + 간격 반복 복습 (하루 상한)','시험·접수 일정'],'기능 5에서 만들어요');
@@ -473,6 +509,13 @@ const A={
  undoSheet:v=>{$('toast').classList.remove('show');if(!MOVES[+v])return;sheet={type:'undo',id:+v,why:null};stay()},
  undoOk:()=>{const s=sheet;act(()=>api('POST',`/api/3d/stock/moves/${s.id}/undo`,{reason:R('undo')[s.why]}),async m=>{MOVES[m.id]=m;sheet=null;if(view.t==='item')await loadHist(view.key);toast('되돌렸어요');stay()})},
  closeSheet:()=>{sheet=null;stay()},
+ inTab:v=>{inTab=v;stay()},
+ tel:v=>{if(v)location.href='tel:'+v},
+ contacted:v=>{const q=I.open.find(x=>x.id===+v);act(()=>api('POST',`/api/interior/inquiries/${v}/contacted`),()=>{toast(`${q?who(q):'문의'} 연락 완료`);stay()})},
+ chk:v=>{const q=I.open.find(x=>x.id===+v);const l=q.checkAt?new Date(q.checkAt):null;sheet={type:'chk',id:+v,at:l?`${ymd(l)}T${String(l.getHours()).padStart(2,'0')}:${String(l.getMinutes()).padStart(2,'0')}`:null};stay()},
+ chkAt:v=>{sheet.at=v;stay()},
+ chkOk:()=>{const s=sheet;act(()=>api('PUT',`/api/interior/inquiries/${s.id}/check`,{at:new Date(s.at).toISOString()}),()=>{sheet=null;toast(`확인 일정 ${whenTxt(new Date(s.at).toISOString())}`);stay()})},
+ chkDel:()=>{const s=sheet;act(()=>api('DELETE',`/api/interior/inquiries/${s.id}/check`),()=>{sheet=null;toast('일정을 지웠어요');stay()})},
  form:v=>openForm(v),
  fkind:v=>{form.kind=v;form.err=null;stay()},fmat:v=>{form.v.material=v;stay()},
  fpart:v=>{const p=form.v.parts;p[v]?delete p[v]:p[v]=1;stay()},
@@ -493,6 +536,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)retu
  if(k==='trk'){sheet.no=t.value.trim();const b=document.querySelector('[data-a=shipOk]');if(b)b.disabled=!sheet.no}
  if(k==='use')sheet.use[t.dataset.v]=t.value;
  if(k==='f')form.v[t.dataset.v]=t.value;
+ if(k==='chkAt'){sheet.at=t.value||null;const b=document.querySelector('[data-a=chkOk]');if(b)b.disabled=!sheet.at}
 });
 
 // 넓은 화면(PC)은 왼쪽 메뉴 + 두 칸, 좁은 화면(휴대폰)은 아래 탭
@@ -502,10 +546,13 @@ wide.addEventListener('change',applyLayout);
 // 다른 기기에서 바꾼 내용도 보이게: 화면으로 돌아오면 다시 읽기
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!sheet&&view.t!=='form'&&view.t!=='new')load().then(stay).catch(()=>{})});
 
+// 주소의 #뒤를 화면으로 (북마크·뒤로가기·홈 할 일 링크)
+function fromHash(){const h=location.hash.slice(1);
+ if(h.startsWith('order/'))return{t:'order',id:+h.slice(6)};if(h.startsWith('item/'))return{t:'item',key:h.slice(5)};
+ if(['home','orders','print','stock','interior','content','more','study','settings'].includes(h))return{t:h};return null}
+addEventListener('hashchange',()=>{const v=fromHash();if(!v)return;if(v.t==='item')goItem(v.key);else go(PC()&&v.t==='order'?{t:'orders',id:v.id}:v)});
 (async()=>{
- const h=location.hash.slice(1);
- if(h.startsWith('order/'))view={t:'order',id:+h.slice(6)};else if(h.startsWith('item/'))view={t:'item',key:h.slice(5)};
- else if(['orders','print','stock','interior','content','more','study','settings'].includes(h))view={t:h};
+ view=fromHash()||view;
  try{await load()}catch(e){$('screen').innerHTML=`<div class="done">서버에 연결하지 못했어요<br><span style="font-size:13px">${esc(e.message)}</span></div>`;return}
  applyLayout();
 })();

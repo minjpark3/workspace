@@ -1,6 +1,8 @@
 # 기능 3. 인테리어 — 문의 확인 + AI 팁 홍보물 (정의 v1)
 
-> 상태: **정의 v1** → 화면 시안 확인 중 ([시안](../mockups/03-interior.html))
+> 상태: **A. 문의 확인 구현 완료 (2026-12-04)** · B. 홍보물은 화면 시안 확인 중 ([시안](../mockups/03-interior.html))
+>
+> A 구현: `server/.../interior/` — SiteClient(홈페이지 `/api/mjos` 호출, 키 `X-MJOS-Key`), InquiryService(문의 + 확인 일정, 20초 캐시), InteriorHome(홈 할 일·일정), InteriorController(`/api/interior/inquiries`). 확인 일정 테이블 `interior_checks`(V2). 설정 `SITE_URL`, `SITE_MJOS_KEY`.
 > 진행 상황은 [ROADMAP.md](../ROADMAP.md)에서 관리한다.
 
 ## 왜 필요한가
