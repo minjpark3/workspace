@@ -1,13 +1,13 @@
 # 기능 3. 인테리어 — 문의 확인 + AI 팁 홍보물 (정의 v1)
 
-> 상태: **A. 문의 확인 · B. 홍보물 만들기 구현 완료 (2026-12-04)** ([시안](../mockups/03-interior.html)) · 다음: 자동 업로드(인스타·유튜브), AI 자동 실행
+> 상태: **A. 문의 확인 · B. 꿀팁 콘텐츠 만들기 구현 완료 (2026-12-04)** · 다음: 자동 업로드(인스타·유튜브), AI 자동 실행
 >
-> B 구현: `server/.../promo/` — PromptBuilder(요청문, 모두 JSON 답), AnswerParser(붙여넣은 답에서 JSON 찾기·검사), PromoService(주제→내용 승인→형태별→올림), PromoHome(홈 할 일), PromoController(`/api/promo`). 테이블 `promo_ideas`·`promo_posts`·`promo_outputs`(V3).
-> 카드뉴스 PNG·릴스 MP4는 웹앱(`index.html`의 drawCard·drawReel)이 canvas로 그린다. 서버에 ffmpeg가 필요 없고 휴대폰에서도 된다. 릴스는 실제 길이만큼 걸리고(화면을 켜 둔 채로), Chrome·Safari 최신이면 MP4, 아니면 WebM.
-> 칼럼은 [홈페이지에 게시]로 홈페이지 `/api/mjos/columns`에 바로 올라간다.
+> **방향 정정 (2026-12-04, MJ님):** 홍보물은 회사 시공 사례가 아니라 **누구나 보는 인테리어 꿀팁**(집 + 가게·사무실). 회사는 채널 이름·마지막 한 줄로만.
+> 그림: **글자 중심 디자인(기본)** + **AI 그림**(AI가 자리별 그림 설명 imagePrompt 를 주면 Gemini 등으로 만들어 한꺼번에 올림, 예시 그림으로만 사용) + **직접 찍은 사진·영상**. 시공 현장 연결은 선택.
 >
-> A 구현: `server/.../interior/` — SiteClient(홈페이지 `/api/mjos` 호출, 키 `X-MJOS-Key`), InquiryService(문의 + 확인 일정, 20초 캐시), InteriorHome(홈 할 일·일정), InteriorController(`/api/interior/inquiries`). 확인 일정 테이블 `interior_checks`(V2). 설정 `SITE_URL`, `SITE_MJOS_KEY`.
-> 진행 상황은 [ROADMAP.md](../ROADMAP.md)에서 관리한다.
+> 구현: `server/.../promo/` — PromptBuilder(꿀팁 요청문, 모두 JSON 답, 그림 요청문 모음), AnswerParser, PromoService, PromoHome, MediaStore(올린 사진·영상, 파일 내용으로 종류 판단), PromoController(`/api/promo`). 테이블 V3.
+> 카드뉴스 PNG·쇼츠 MP4는 웹앱 canvas 로 그린다 (서버 ffmpeg 불필요, 휴대폰에서도 됨). 쇼츠는 글자 애니메이션 + 장면별 그림·영상. 칼럼은 [홈페이지에 게시]로 바로 올라간다.
+> 아래 B 절의 "포트폴리오 사진 중심" 설명은 위 정정이 우선한다.
 
 ## 왜 필요한가
 - 문의는 이미 회사 홈페이지(직접 만든 사이트)로 들어온다. **MJ OS에서는 받아와서 확인만** 하면 된다.

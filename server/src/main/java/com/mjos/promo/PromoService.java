@@ -284,6 +284,15 @@ public class PromoService {
         return get(id);
     }
 
+    /** 카드뉴스·쇼츠의 그림 설명(imagePrompt)을 모은 이미지 생성 요청문 */
+    public String imagesPrompt(long id, String format) {
+        Output o = get(id).outputs().get(format);
+        if (o == null) throw new BusinessException("아직 만들지 않은 형태예요");
+        String p = prompts.images(format, o.content());
+        if (p == null) throw new BusinessException("그림이 필요한 장이 없어요 (모두 글자 디자인)");
+        return p;
+    }
+
     public SiteClient.Image photo(String path) {
         return siteCall(() -> site.photo(path));
     }
@@ -321,8 +330,15 @@ public class PromoService {
     /** AI 답을 다시 받아도 이미 고른 사진(표지·장면)은 유지 */
     private static void keepPhotos(String kind, Output old, ObjectNode content) {
         if (old == null) return;
-        if (kind.equals("card") && !AnswerParser.str(old.content().path("cover"), "photo").isBlank())
-            ((ObjectNode) content.path("cover")).put("photo", AnswerParser.str(old.content().path("cover"), "photo"));
+        if (kind.equals("card")) {
+            if (!AnswerParser.str(old.content().path("cover"), "photo").isBlank())
+                ((ObjectNode) content.path("cover")).put("photo", AnswerParser.str(old.content().path("cover"), "photo"));
+            JsonNode os = old.content().path("slides"), ns = content.path("slides");
+            for (int i = 0; i < ns.size() && i < os.size(); i++) {
+                String ph = AnswerParser.str(os.get(i), "photo");
+                if (!ph.isBlank() && AnswerParser.str(ns.get(i), "photo").isBlank()) ((ObjectNode) ns.get(i)).put("photo", ph);
+            }
+        }
         if (kind.equals("reel")) {
             JsonNode oldScenes = old.content().path("scenes");
             JsonNode scenes = content.path("scenes");

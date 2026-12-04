@@ -49,6 +49,16 @@ class AnswerParserTest {
     }
 
     @Test
+    void 쇼츠_장면은_keyword_visual_imagePrompt_를_받고_예전_photoHint_도_읽는다() {
+        var r = p.output("reel", """
+                {"hook":"h","scenes":[{"text":"a","keyword":"간접조명","visual":"스탠드 켜는 손","imagePrompt":"warm lamp"},{"text":"b","photoHint":"주방"}]}""");
+        assertThat(r.path("scenes").get(0).path("keyword").asText()).isEqualTo("간접조명");
+        assertThat(r.path("scenes").get(0).path("imagePrompt").asText()).isEqualTo("warm lamp");
+        assertThat(r.path("scenes").get(1).path("visual").asText()).isEqualTo("주방");
+        assertThat(r.path("scenes").get(1).path("photo").asText()).isEmpty();
+    }
+
+    @Test
     void 릴스_장면_길이는_1_5초에서_6초() {
         var r = p.output("reel", "{\"hook\":\"h\",\"scenes\":[{\"text\":\"a\",\"sec\":30},{\"text\":\"b\",\"sec\":0.2}]}");
         assertThat(r.path("scenes").get(0).path("sec").asDouble()).isEqualTo(6);

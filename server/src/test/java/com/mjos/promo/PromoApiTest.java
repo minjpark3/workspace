@@ -102,7 +102,8 @@ class PromoApiTest {
 
         // 주제 제안: 요청문에는 회사 소개·말투, 답은 설명이 붙어 있어도 읽힌다
         mvc.perform(k(get("/api/promo/prompt/topics"))).andExpect(jsonPath("$.prompt", containsString("DESIGN MONSTER")))
-                .andExpect(jsonPath("$.prompt", containsString("신뢰감 있는 전문가")));
+                .andExpect(jsonPath("$.prompt", containsString("누구나")))
+                .andExpect(jsonPath("$.prompt", containsString("집 꿀팁 5개")));
         String ideas = mvc.perform(k(post("/api/promo/topics/answer")).content(text("""
                 주제 제안입니다.
                 ```json
@@ -121,7 +122,8 @@ class PromoApiTest {
 
         // 요청문에 현장 정보가 들어감. 승인 전에는 카드뉴스 불가
         mvc.perform(k(get("/api/promo/posts/" + id + "/prompt/points"))).andExpect(jsonPath("$.prompt", containsString("연남동 베이커리 카페")))
-                .andExpect(jsonPath("$.prompt", containsString("오픈 주방 배관")));
+                .andExpect(jsonPath("$.prompt", containsString("오픈 주방 배관")))
+                .andExpect(jsonPath("$.prompt", containsString("예시로 한 번만")));
         mvc.perform(k(get("/api/promo/posts/" + id + "/prompt/card"))).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail", containsString("승인")));
 
@@ -139,9 +141,14 @@ class PromoApiTest {
         // 카드뉴스 요청문엔 승인된 요점만, 답 넣기 → 고치기(검사 다시) → 올림
         mvc.perform(k(get("/api/promo/posts/" + id + "/prompt/card"))).andExpect(jsonPath("$.prompt", containsString("- 전기 용량: 계약 전력 확인")));
         mvc.perform(k(post("/api/promo/posts/" + id + "/answer/card")).content(text("""
-                {"cover":{"title":"상가 계약 전\\n4가지","sub":"체크리스트"},"slides":[{"title":"전기","body":"a"},{"title":"동선","body":"b"}],
+                {"cover":{"title":"상가 계약 전\\n4가지","sub":"체크리스트","imagePrompt":"empty retail space before renovation"},"slides":[{"title":"전기","body":"a"},{"title":"동선","body":"b","imagePrompt":"open kitchen layout"}],
                  "end":{"title":"문의","contact":"서울·경기"},"caption":"본문","hashtags":["상가인테리어"]}""")))
                 .andExpect(jsonPath("$.outputs.card.content.hashtags[0]").value("#상가인테리어"));
+        // 그림 설명을 모은 이미지 생성 요청문: 표지 → 2번째 장 순서
+        mvc.perform(k(get("/api/promo/posts/" + id + "/prompt/images/card")))
+                .andExpect(jsonPath("$.prompt", containsString("1) empty retail space before renovation")))
+                .andExpect(jsonPath("$.prompt", containsString("2) open kitchen layout")))
+                .andExpect(jsonPath("$.prompt", containsString("4:5")));
         mvc.perform(k(put("/api/promo/posts/" + id + "/outputs/card")).content("""
                 {"cover":{"title":"새 제목","photo":"/media/local/a.jpg?w=1600"},"slides":[{"title":"x","body":"y"}],"end":{"title":"e"}}"""))
                 .andExpect(status().isBadRequest());

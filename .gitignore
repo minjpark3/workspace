@@ -13,3 +13,7 @@ server/target/
 .DS_Store
 
 *.log
+
+# 홍보물용으로 올린 사진·영상 (개인 파일, 커밋하지 않음)
+data/
+server/data/

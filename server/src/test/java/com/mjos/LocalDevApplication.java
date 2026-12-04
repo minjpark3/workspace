@@ -34,6 +34,7 @@ public class LocalDevApplication {
                     """);
             System.exit(1);
         }
+        System.setProperty("mjos.media.dir", Path.of(System.getProperty("user.home"), ".mjos-local-v2", "media").toString());
         System.setProperty("mjos.dev-console", "true"); // 같은 컴퓨터에서는 API 키 없이 허용
         System.setProperty("spring.config.import",
                 "optional:file:./.env[.properties],optional:file:../.env[.properties]");

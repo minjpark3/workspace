@@ -8,6 +8,11 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      # 홍보물에 쓰는 사진·짧은 영상 (휴대폰 영상 고려)
+      max-file-size: 300MB
+      max-request-size: 600MB
   jackson:
     time-zone: Asia/Seoul
   flyway:
@@ -36,3 +41,6 @@ mjos:
     url: ${SITE_URL:}
     # 홈페이지의 MJOS_API_KEY 와 같은 값
     key: ${SITE_MJOS_KEY:}
+  media:
+    # 홍보물용으로 올린 사진·영상·AI 그림 (도커에서는 볼륨으로 유지)
+    dir: ${MEDIA_DIR:./data/media}

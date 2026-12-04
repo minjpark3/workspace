@@ -95,11 +95,12 @@ public class AnswerParser {
         ObjectNode o = F.objectNode();
         JsonNode cover = n.path("cover"), end = n.path("end");
         o.putObject("cover").put("title", req(cover, "title", "표지 제목(cover.title)")).put("sub", str(cover, "sub"))
-                .put("photo", str(cover, "photo"));
+                .put("photo", str(cover, "photo")).put("imagePrompt", str(cover, "imagePrompt"));
         ArrayNode slides = o.putArray("slides");
         for (JsonNode s : need(n, "slides", "카드 장(slides)")) {
             if (str(s, "title").isBlank() && str(s, "body").isBlank()) continue;
-            slides.addObject().put("title", str(s, "title")).put("body", str(s, "body"));
+            slides.addObject().put("title", str(s, "title")).put("body", str(s, "body"))
+                    .put("photo", str(s, "photo")).put("imagePrompt", str(s, "imagePrompt"));
         }
         if (slides.size() < 2) throw new BusinessException("카드 내용 장(slides)이 2장 이상 있어야 해요");
         if (slides.size() > 8) throw new BusinessException("카드 내용 장은 8장까지예요 (인스타 최대 10장)");
@@ -117,8 +118,9 @@ public class AnswerParser {
             String t = str(s, "text");
             if (t.isBlank()) continue;
             double sec = s.path("sec").asDouble(3);
-            scenes.addObject().put("text", t).put("sec", Math.max(1.5, Math.min(6, sec)))
-                    .put("photoHint", str(s, "photoHint")).put("photo", str(s, "photo"));
+            String visual = str(s, "visual").isBlank() ? str(s, "photoHint") : str(s, "visual");
+            scenes.addObject().put("text", t).put("keyword", str(s, "keyword")).put("sec", Math.max(1.5, Math.min(6, sec)))
+                    .put("visual", visual).put("imagePrompt", str(s, "imagePrompt")).put("photo", str(s, "photo"));
         }
         if (scenes.size() < 2) throw new BusinessException("장면(scenes)이 2개 이상 있어야 해요");
         if (scenes.size() > 10) throw new BusinessException("장면은 10개까지예요");

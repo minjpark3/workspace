@@ -29,8 +29,10 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/mjos
       HA_URL: http://home-assistant:8123
       GOOGLE_CREDENTIALS_FILE: ${GOOGLE_CREDENTIALS_FILE:-}
+      MEDIA_DIR: /data/media
     volumes:
       - ./secrets:/secrets:ro
+      - ./data/media:/data/media
     depends_on:
       postgres:
         condition: service_healthy
