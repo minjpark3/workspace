@@ -26,7 +26,31 @@ button{cursor:pointer}
 .a-in{background:color-mix(in srgb,#0f9d8a 15%,transparent);color:light-dark(#0b7d6e,#4fd1bd)}
 .a-co{background:color-mix(in srgb,#c2410c 13%,transparent);color:light-dark(#b23c0b,#fb923c)}
 .a-st{background:color-mix(in srgb,#7c3aed 13%,transparent);color:light-dark(#6d28d9,#b69cff)}
+.a-pe{background:color-mix(in srgb,#64748b 15%,transparent);color:light-dark(#475569,#a8b4c6)}
 .sched{display:grid;gap:2px;margin-bottom:6px}
+h3 .more2{float:right;border:0;background:none;color:var(--acc2);font-size:13px;font-weight:600;padding:0}
+/* 캘린더 */
+.calchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.calchips .chip{flex:none}
+.calnav{display:flex;align-items:center;gap:6px;margin:2px 0 10px}
+.calnav b{font-size:18px;flex:1;text-align:center}
+.calnav button{border:1px solid var(--line);background:var(--app);border-radius:10px;min-width:40px;min-height:38px;font-size:15px;color:var(--ink)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:8px 0 12px}
+.calg .wd{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.calg .wd.su,.cd.su .n{color:var(--red)}.calg .wd.sa,.cd.sa .n{color:light-dark(#2563eb,#7aa7ff)}
+.cd{border:0;background:var(--card);border-radius:10px;min-height:58px;padding:5px 4px;text-align:left;display:flex;flex-direction:column;gap:3px;color:var(--ink);overflow:hidden}
+.cd.out{opacity:.4}
+.cd .n{font-size:13px;font-weight:700;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.cd.td .n{background:var(--acc);color:#fff!important}
+.cd.on{outline:2px solid var(--ink)}
+.cd .dots{display:flex;gap:3px;flex-wrap:wrap;padding-left:3px}
+.cd .dt{width:6px;height:6px;border-radius:50%;background:currentColor!important}
+.cd .ev{font-size:11px;line-height:1.35;border-radius:4px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .mo{font-size:11px;color:var(--mute);padding-left:4px}
+.evl{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:var(--card);border-radius:12px;padding:11px 12px;margin-bottom:6px;text-align:left;color:var(--ink)}
+.evl time{font-weight:800;min-width:50px;font-size:14px;font-variant-numeric:tabular-nums}
+.evl .m{flex:1;font-size:15px}.evl .m small{display:block;color:var(--mute);font-size:12px;margin-top:2px;white-space:pre-wrap}
+.evl .go{color:var(--mute);font-size:12px;white-space:nowrap}
+body.pc .cd{min-height:96px}
 .sched div{display:flex;gap:12px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .sched time{font-weight:800;min-width:44px;font-variant-numeric:tabular-nums}
 .soon{text-align:center;padding:40px 10px;color:var(--mute)}
@@ -252,6 +276,7 @@ const PC=()=>document.body.classList.contains('pc');
 const $=id=>document.getElementById(id);
 
 // ---------------------------------------------------------------- 서버
+let CAL={from:null,to:null,ev:[]},cal=null;
 let S=null,H=null,I=null,P={posts:[],ideas:[],projects:[],weekDone:false},busy=false;const HIST={},MOVES={};
 async function api(method,path,body){
  const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
@@ -262,6 +287,7 @@ async function load(){
  setToday();
  [S,H,I,P]=await Promise.all([api('GET','/api/3d'),api('GET','/api/home'),api('GET','/api/interior/inquiries').catch(e=>({connected:false,error:e.message,open:[],recentDone:[]})),api('GET','/api/promo')]);
  if(view.t==='item')await loadHist(view.key);
+ if(view.t==='calendar')await loadCal();
 }
 async function loadHist(key){const[t,id]=key.split(':');HIST[key]=await api('GET',`/api/3d/stock/${t.toLowerCase()}/${id}/history`);HIST[key].forEach(m=>MOVES[m.id]=m)}
 /** 서버에 바꾸고 → 전체 다시 읽고 → 다시 그린다. 실패하면 서버의 안내 문구를 그대로 보여준다. */
@@ -275,7 +301,7 @@ async function act(fn,after){
 // ---------------------------------------------------------------- 데이터 조회
 const CARRIERS=['CJ대한통운','우체국','한진','롯데','편의점 택배'];
 const R=k=>S.reasons[{cancel:'ORDER_CANCEL',out:'STOCK_OUT',undo:'UNDO',fail:'PRINT_FAIL'}[k]];
-const AREA={THREE_D:['3D','a-3d'],INTERIOR:['인테리어','a-in'],CONTENT:['콘텐츠','a-co'],STUDY:['공부','a-st']};
+const AREA={THREE_D:['3D','a-3d'],INTERIOR:['인테리어','a-in'],CONTENT:['콘텐츠','a-co'],STUDY:['공부','a-st'],PERSONAL:['개인','a-pe']};
 const areaTag=a=>`<span class="area ${AREA[a][1]}">${AREA[a][0]}</span>`;
 const col=id=>S.colors.find(c=>c.id===id)||{name:'?',hex:'#ccc'};
 const prod=id=>S.products.find(p=>p.id===id);
@@ -306,7 +332,7 @@ function home(){
  const T=H.tasks;
  const list=T.map(x=>`<div class="task ${U[x.urgency]}"><div class="m" data-a="link" data-v="${esc(x.link||'')}" style="cursor:pointer"><div class="t">${areaTag(x.area)}${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div><div class="acts">${x.actions.map(a=>`<button class="sm ${a.kind==='job.fail'?'red':a.kind==='go'||a.kind==='stock.in'?'':'pri'}" data-a="${ACT[a.kind]||'go'}" data-v="${esc(a.target)}">${esc(a.label)}</button>`).join('')}</div></div>`).join('')||'<div class="done">지금 처리할 일이 없어요</div>';
  const sch=H.schedule;
- const schedule=`<h3>오늘 일정 <span>${sch.length}</span></h3><div class="sched">${sch.map(e=>`<div data-a="link" data-v="${esc(e.link||'')}" style="cursor:pointer"><time>${esc(e.time)}</time><span>${areaTag(e.area)}${esc(e.title)}</span></div>`).join('')||'<div>오늘 일정이 없어요</div>'}</div>`;
+ const schedule=`<h3>오늘 일정 <span>${sch.length}</span><button class="more2" data-a="go" data-v="calendar">전체 일정 ›</button></h3><div class="sched">${sch.map(e=>`<div data-a="link" data-v="${esc(e.link||'')}" style="cursor:pointer"><time>${esc(e.time)}</time><span>${areaTag(e.area)}${esc(e.title)}</span></div>`).join('')||'<div>오늘 일정이 없어요</div>'}</div>`;
  const salesCard=`<div class="sales"><span>${today.getMonth()+1}월 매출 · ${S.sales.orders}건</span><b>${won(S.sales.sales)}</b></div>`;
  const bar=`<button class="btn" data-a="newOrder">+ 주문 입력</button>`;
  const recent=S.orders.filter(o=>stage(o)>=0&&stage(o)<4).slice(0,5);
@@ -457,6 +483,7 @@ function sheetV(){
  if(s.type==='undo'){const m=MOVES[s.id];h=`<h4>되돌리기</h4><div class="keep">${esc(m.itemName)} ${fmtD(m)} (${esc(m.reason)})를 반대로 되돌려요. 기록은 남아요.</div>${why(R('undo'))}`;btn=`<button class="btn" data-a="undoOk" ${s.why==null?'disabled':''}>되돌리기</button>`}
  if(s.type==='fail'){const j=S.jobs.find(x=>x.id===s.id);h=`<h4>${j.printer} 출력 실패</h4><span class="lbl">어디쯤에서 멈췄나요? 그만큼 필라멘트를 빼요</span><div class="chips">${S.failPoints.map(p=>`<button class="chip ${s.pct===p?'on':''}" data-a="pct" data-v="${p}">${p}%</button>`).join('')}</div><div class="keep" style="margin-top:8px">${Object.entries(j.usage).map(([c,g])=>`${esc(col(+c).name)} ${Math.round(g*s.pct/100)}g`).join(' · ')} · 품목은 다시 출력 대기</div>${why(R('fail'))}`;btn=`<button class="btn red" data-a="failOk" ${s.why==null?'disabled':''}>실패로 기록</button>`}
  if(['aiPeek','slide','cap','scene','photo','posted','delPost'].includes(s.type)){const r=promoSheet(s);h=r.h;btn=r.btn}
+ if(s.type==='cal'){const r=calSheetV(s);h=r.h;btn=r.btn}
  if(s.type==='chk'){const q=I.open.find(x=>x.id===s.id);
   const opts=[['오늘 오후 4시',0,16],['내일 오전 10시',1,10],['내일 오후 2시',1,14],['모레 오전 10시',2,10]];
   h=`<h4>${esc(who(q))} 확인 일정</h4><div class="note">홈 '오늘 일정'에 나오고, 그날이 되면 빨간 할 일로 올라와요</div><div class="chips">${opts.map(([l,d,hh])=>{const v=`${ymd(dPlus(d))}T${String(hh).padStart(2,'0')}:00`;return`<button class="chip ${s.at===v?'on':''}" data-a="chkAt" data-v="${v}">${l}</button>`}).join('')}</div>
@@ -865,27 +892,74 @@ function interior(){
  return{h:hdr('인테리어')+sub+note+`<h3>연락할 문의 <span>${I.open.length}</span></h3>${open}<h3>최근 연락 완료</h3>${done}`,bar:''};
 }
 const content=()=>soon('콘텐츠',['인테리어 꿀팁 릴스 · MOLD MOLT · 유튜브 제작 단계','팩트체크 승인','현장 클립으로 릴스 초벌 만들기'],'기능 4에서 만들어요');
-const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (기능 5)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">3D ▸ 재고 ▸ 새로 등록</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">텔레그램 알림 · 계정 (나중에)</div></div>›</button>`,bar:''});
+const more=()=>({h:hdr('더보기')+`<button class="stock" data-a="go" data-v="calendar"><div class="m"><b>전체 일정</b><div style="font-size:12px;color:var(--mute)">출고 마감 · 문의 확인 · 홍보물 · 직접 넣은 일정</div></div>›</button><button class="stock" data-a="go" data-v="study"><div class="m"><b>공부</b><div style="font-size:12px;color:var(--mute)">진도 · 오답 · 복습 (기능 5)</div></div>›</button><button class="stock" data-a="go" data-v="stock"><div class="m"><b>상품·자재 등록</b><div style="font-size:12px;color:var(--mute)">3D ▸ 재고 ▸ 새로 등록</div></div>›</button><button class="stock" data-a="go" data-v="settings"><div class="m"><b>설정</b><div style="font-size:12px;color:var(--mute)">텔레그램 알림 · 계정 (나중에)</div></div>›</button>`,bar:''});
 const study=()=>soon('공부',['과목·단원 진도','오답 노트 + 간격 반복 복습 (하루 상한)','시험·접수 일정'],'기능 5에서 만들어요');
+// ---------------------------------------------------------------- 캘린더 (규칙은 서버 CalendarService, 모양은 구글 캘린더 일정과 같음)
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const dayOf=t=>ymd(new Date(t));
+/** 일정이 걸친 날 [첫날, 마지막날] — 종일 end.date 는 다음 날(구글 규칙) */
+const evDays=e=>e.allDay?[e.start.date,addD(e.end.date,-1)]:[dayOf(e.start.dateTime),dayOf(new Date(e.end.dateTime)-(e.end.dateTime>e.start.dateTime?1:0))];
+const onDay=(e,d)=>{const[a,b]=evDays(e);return a<=d&&d<=b};
+/** 달력 6주 범위 (일요일 시작) */
+function calRange(month){const f=pd(month+'-01');f.setDate(1-f.getDay());const from=ymd(f);return{from,to:addD(from,42)}}
+function calInit(day){const d=day||ymd(today);if(!cal)cal={month:d.slice(0,7),day:d,area:'all'};else if(day){cal.day=day;cal.month=day.slice(0,7)}}
+async function loadCal(){calInit();const{from,to}=calRange(cal.month);CAL={from,to,ev:await api('GET',`/api/calendar?from=${from}&to=${to}`)}}
+async function goCal(day){calInit(day);try{await loadCal()}catch(e){toast(e.message)}go({t:'calendar'})}
+const calEv=()=>CAL.ev.filter(e=>cal.area==='all'||e.area===cal.area);
+const evTime=e=>{if(e.allDay){const[a,b]=evDays(e);return a===b?'종일':`~${+b.slice(5,7)}/${+b.slice(8)}`}const[a]=evDays(e);return a===cal.day?hm(e.start.dateTime):'~'+hm(e.end.dateTime)};
+const SRC={'3d':'주문','interior':'문의','promo':'홍보물'};
+function calendarV(){
+ calInit();const t=ymd(today),{from}=calRange(cal.month),evs=calEv(),[y,m]=cal.month.split('-').map(Number);
+ const nav=`<div class="calnav"><button data-a="calMove" data-v="-1" aria-label="지난달">‹</button><b>${y}년 ${m}월</b><button data-a="calMove" data-v="1" aria-label="다음달">›</button><button data-a="calToday" style="padding:0 12px">오늘</button></div>`;
+ const chips=`<div class="chips calchips">${[['all','전체'],...Object.entries(AREA).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${cal.area===k?'on':''}" data-a="calArea" data-v="${k}">${l}</button>`).join('')}</div>`;
+ let grid=`<div class="calg">${['일','월','화','수','목','금','토'].map((w,i)=>`<div class="wd ${i===0?'su':i===6?'sa':''}">${w}</div>`).join('')}`;
+ for(let i=0;i<42;i++){const d=addD(from,i),de=evs.filter(e=>onDay(e,d)),wd=i%7;
+  const inner=PC()?de.slice(0,3).map(e=>`<span class="ev ${AREA[e.area][1]}">${esc(e.title)}</span>`).join('')+(de.length>3?`<span class="mo">+${de.length-3}</span>`:'')
+   :`<span class="dots">${de.slice(0,4).map(e=>`<i class="dt ${AREA[e.area][1]}"></i>`).join('')}</span>`;
+  grid+=`<button class="cd ${d.slice(0,7)!==cal.month?'out':''} ${d===t?'td':''} ${d===cal.day?'on':''} ${wd===0?'su':wd===6?'sa':''}" data-a="calDay" data-v="${d}" aria-label="${d} 일정 ${de.length}개"><span class="n">${+d.slice(8)}</span>${inner}</button>`}
+ grid+='</div>';
+ const dd=pd(cal.day),dl=evs.filter(e=>onDay(e,cal.day));
+ const list=`<h3>${dd.getMonth()+1}월 ${dd.getDate()}일 (${'일월화수목금토'[dd.getDay()]})${cal.day===t?' · 오늘':''} <span>${dl.length}</span></h3>`
+  +(dl.map(e=>`<button class="evl" data-a="calEv" data-v="${esc(e.id)}"><time>${evTime(e)}</time><div class="m">${areaTag(e.area)}${esc(e.title)}${e.memo?`<small>${esc(e.memo)}</small>`:''}</div>${e.editable?'':`<span class="go">${SRC[e.source]||''} ›</span>`}</button>`).join('')||'<div class="done">일정이 없어요</div>');
+ const bar=`<button class="btn" data-a="calNew">+ ${dd.getMonth()+1}/${dd.getDate()} 일정 넣기</button>`;
+ const top=hdr('일정');
+ if(PC())return{h:top+`<div class="pcg"><div>${nav}${chips}${grid}</div><div>${list}</div></div>`,bar};
+ return{h:top+nav+chips+grid+list,bar};
+}
+function calSheetV(s){const v=s.v;let h,btn;
+  h=`<h4>${s.id?'일정 고치기':'새 일정'}</h4><input class="in" data-in="cal" data-v="title" placeholder="예: 성수동 사무실 실측" value="${esc(v.title)}">
+   <span class="lbl">영역</span><div class="chips">${Object.entries(AREA).map(([k,a])=>`<button class="chip ${v.area===k?'on':''}" data-a="calSet" data-v="area:${k}">${a[0]}</button>`).join('')}</div>
+   <span class="lbl">시간</span><div class="chips"><button class="chip ${!v.allDay?'on':''}" data-a="calSet" data-v="allDay:0">시간 정하기</button><button class="chip ${v.allDay?'on':''}" data-a="calSet" data-v="allDay:1">종일</button></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span class="lbl">${v.allDay?'시작 날':'날짜'}</span><input class="in" type="date" data-in="cal" data-v="date" value="${esc(v.date)}"></div>
+   ${v.allDay?`<div><span class="lbl">끝나는 날</span><input class="in" type="date" data-in="cal" data-v="endDate" value="${esc(v.endDate)}"></div>`:'<div></div>'}</div>
+   ${v.allDay?'':`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span class="lbl">시작</span><input class="in" type="time" data-in="cal" data-v="startTime" value="${esc(v.startTime)}"></div><div><span class="lbl">끝</span><input class="in" type="time" data-in="cal" data-v="endTime" value="${esc(v.endTime)}"></div></div>`}
+   <span class="lbl">메모 (선택 · 고객 주소·연락처는 적지 마세요)</span><textarea class="in" data-in="cal" data-v="memo" rows="2">${esc(v.memo)}</textarea>
+   ${s.id?`<button class="lnk" style="color:var(--red);margin-top:8px" data-a="calDel">이 일정 지우기</button>`:''}`;
+  btn=`<button class="btn" data-a="calSave" ${v.title.trim()?'':'disabled'}>${s.id?'저장':'넣기'}</button>`;return{h,btn}}
+function calSheet(e){const d=cal.day;
+ if(!e)return{type:'cal',id:null,v:{title:'',area:'PERSONAL',memo:'',allDay:false,date:d,endDate:d,startTime:'10:00',endTime:'11:00'}};
+ const[a,b]=evDays(e),t2=x=>{const z=new Date(x);return`${String(z.getHours()).padStart(2,'0')}:${String(z.getMinutes()).padStart(2,'0')}`};
+ return{type:'cal',id:e.id,v:{title:e.title,area:e.area,memo:e.memo||'',allDay:e.allDay,date:a,endDate:b,startTime:e.allDay?'10:00':t2(e.start.dateTime),endTime:e.allDay?'11:00':t2(e.end.dateTime)}}}
+
 const settings=()=>soon('설정',['텔레그램 알림 받을 항목','판매 채널 수수료','백업'],'필요할 때 만들어요');
 
 // ---------------------------------------------------------------- 그리기
-const ICON={in:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',co:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
+const ICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',in:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',co:'<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',print:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V4h8v5M8 15h8"/>',stock:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'};
 function render(){
  if(!S)return;
- const map={home,orders,order,new:newOrder,print:printV,stock:stockV,item:itemV,form:formV,interior,promo:promoList,post:postV,newPost:newPostV,content,more,study,settings};
+ const map={calendar:calendarV,home,orders,order,new:newOrder,print:printV,stock:stockV,item:itemV,form:formV,interior,promo:promoList,post:postV,newPost:newPostV,content,more,study,settings};
  if((view.t==='new'&&!draft)||(view.t==='form'&&!form))view={t:'home'};if(view.t==='newPost'&&!newP)view={t:'promo'};
  const v=(map[view.t]||home)();const sc=$('screen').scrollTop;
  $('screen').innerHTML=v.h;$('bar').innerHTML=v.bar||'';
  const is3d=['orders','order','print','stock','item','form','new'].includes(view.t);
- const area=view.t==='home'?'home':is3d?'3d':['study','settings','more'].includes(view.t)?'more':['promo','post','newPost'].includes(view.t)?'interior':view.t;
+ const area=view.t==='home'||(view.t==='calendar'&&!PC())?'home':is3d?'3d':['study','settings','more'].includes(view.t)?'more':['promo','post','newPost'].includes(view.t)?'interior':view.t;
  if(['orders','print','stock'].includes(view.t))last3d=view.t;
  const urgent=H.tasks.filter(x=>x.urgency==='RED').length;
  const ico=k=>`<svg viewBox="0 0 24 24">${ICON[k]}</svg>`;
  if(PC()){
   const subOf={order:'orders',item:'stock',form:'stock',new:'orders'}[view.t]||view.t;
   const it=(v,label,icon,on,cls='')=>`<button data-a="go" data-v="${v}" class="${cls} ${on?'on':''}">${icon?ico(icon):''}${label}${v==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}</button>`;
-  $('tabs').innerHTML=it('home','홈','home',area==='home')+`<div class="nav-g">3D 프린터</div>`+it('orders','주문','orders',subOf==='orders')+it('print','출력','print',subOf==='print')+it('stock','재고','stock',subOf==='stock')
+  $('tabs').innerHTML=it('home','홈','home',area==='home')+it('calendar','일정','cal',view.t==='calendar')+`<div class="nav-g">3D 프린터</div>`+it('orders','주문','orders',subOf==='orders')+it('print','출력','print',subOf==='print')+it('stock','재고','stock',subOf==='stock')
    +`<div class="nav-g">다른 영역</div>`+it('interior','인테리어','in',area==='interior')+it('content','콘텐츠','co',area==='content')+it('study','공부','more',view.t==='study')+it('settings','설정','more',view.t==='settings');
  } else {
   $('tabs').innerHTML=[['home','홈','home'],['3d','3D','print'],['interior','인테리어','in'],['content','콘텐츠','co'],['more','더보기','more']].map(([k,l,i])=>`<button data-a="go" data-v="${k==='3d'?'last3d':k}" class="${area===k?'on':''}">${ico(i)}${l}${k==='home'&&urgent?`<span class="badge">${urgent}</span>`:''}</button>`).join('');
@@ -899,12 +973,12 @@ function render(){
 function go(v){if(typeof v==='string'){if(v.startsWith('step:')){draft.step=+v.slice(5);v={t:'new'}}else v={t:v}}view=v;render();$('screen').scrollTop=0}
 const stay=()=>{view.keep=true;render()};
 async function goItem(key){view={t:'item',key};try{await loadHist(key)}catch(e){toast(e.message)}go(view)}
-function link(l){if(!l)return;const p=l.split('/');if(p[0]==='post'&&p[1]){go({t:'post',id:+p[1]});return}if(p[0]==='orders'&&p[1])A.open(p[1]);else if(p[0]==='stock'&&p[2])goItem(p[1]+':'+p[2]);else go(p[0])}
+function link(l){if(!l)return;const p=l.split('/');if(p[0]==='calendar'){goCal(p[1]);return}if(p[0]==='post'&&p[1]){go({t:'post',id:+p[1]});return}if(p[0]==='orders'&&p[1])A.open(p[1]);else if(p[0]==='stock'&&p[2])goItem(p[1]+':'+p[2]);else go(p[0])}
 
 // ---------------------------------------------------------------- 동작
 const stockPath=key=>{const[t,id]=key.split(':');return`/api/3d/stock/${t.toLowerCase()}/${id}`};
 const A={
- go:v=>{if(v.includes('/')){link(v);return}if(v==='last3d'){go(last3d);return}if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
+ go:v=>{if(v.includes('/')){link(v);return}if(v==='calendar'){goCal();return}if(v==='last3d'){go(last3d);return}if(v==='closeNew'){draft=null;go('home');return}if(v==='formClose'){go(form.back);return}go(v)},
  link:v=>link(v),
  open:v=>{if(PC())go({t:'orders',id:+v});else go({t:'order',id:+v})},
  filter:v=>{filter=v;stay()},
@@ -948,6 +1022,16 @@ const A={
  undoSheet:v=>{$('toast').classList.remove('show');if(!MOVES[+v])return;sheet={type:'undo',id:+v,why:null};stay()},
  undoOk:()=>{const s=sheet;act(()=>api('POST',`/api/3d/stock/moves/${s.id}/undo`,{reason:R('undo')[s.why]}),async m=>{MOVES[m.id]=m;sheet=null;if(view.t==='item')await loadHist(view.key);toast('되돌렸어요');stay()})},
  closeSheet:()=>{sheet=null;stay()},
+ calMove:async v=>{const d=pd(cal.month+'-01');d.setMonth(d.getMonth()+ +v);cal.month=ymd(d).slice(0,7);cal.day=cal.month===ymd(today).slice(0,7)?ymd(today):cal.month+'-01';try{await loadCal()}catch(e){toast(e.message)}stay()},
+ calToday:()=>goCal(ymd(today)),
+ calDay:async v=>{const m=v.slice(0,7)!==cal.month;cal.day=v;if(m){cal.month=v.slice(0,7);try{await loadCal()}catch(e){toast(e.message)}}stay()},
+ calArea:v=>{cal.area=v;stay()},
+ calEv:v=>{const e=CAL.ev.find(x=>x.id===v);if(!e)return;if(e.editable){sheet=calSheet(e);stay()}else link(e.link)},
+ calNew:()=>{sheet=calSheet(null);stay()},
+ calSet:v=>{const[k,x]=v.split(':');sheet.v[k]=k==='allDay'?x==='1':x;stay()},
+ calSave:()=>{const s=sheet,v=s.v,body={title:v.title.trim(),area:v.area,memo:v.memo,allDay:v.allDay,date:v.date,endDate:v.allDay?v.endDate:null,startTime:v.allDay?null:v.startTime,endTime:v.allDay?null:(v.endTime||null)};
+  act(()=>s.id?api('PUT',`/api/calendar/events/${s.id}`,body):api('POST','/api/calendar/events',body),e=>{sheet=null;cal.day=evDays(e)[0];const m=cal.day.slice(0,7)!==cal.month;cal.month=cal.day.slice(0,7);toast(s.id?'고쳤어요':'일정을 넣었어요');(m?loadCal():Promise.resolve()).then(stay)})},
+ calDel:()=>{const s=sheet;act(()=>api('DELETE',`/api/calendar/events/${s.id}`),()=>{sheet=null;toast('지웠어요');stay()})},
  tel:v=>{if(v)location.href='tel:'+v},
  contacted:v=>{const q=I.open.find(x=>x.id===+v);act(()=>api('POST',`/api/interior/inquiries/${v}/contacted`),()=>{toast(`${q?who(q):'문의'} 연락 완료`);stay()})},
  chk:v=>{const q=I.open.find(x=>x.id===+v);const l=q.checkAt?new Date(q.checkAt):null;sheet={type:'chk',id:+v,at:l?`${ymd(l)}T${String(l.getHours()).padStart(2,'0')}:${String(l.getMinutes()).padStart(2,'0')}`:null};stay()},
@@ -981,6 +1065,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(!k)retu
  if(k==='sv')sheet.v[t.dataset.v]=t.value;
  if(k==='np'){newP[t.dataset.v]=t.value;const b=document.querySelector('[data-a=npSave]');if(b){b.disabled=!newP.title.trim();b.textContent=newP.title.trim()?'이 주제로 시작':'주제를 고르거나 적어주세요'}}
 
+ if(k==='cal'){sheet.v[t.dataset.v]=t.value;if(t.dataset.v==='date'&&sheet.v.allDay&&sheet.v.endDate<t.value){sheet.v.endDate=t.value;const n=document.querySelector('[data-in=cal][data-v=endDate]');if(n)n.value=t.value}const b=document.querySelector('[data-a=calSave]');if(b)b.disabled=!sheet.v.title.trim()}
  if(k==='chkAt'){sheet.at=t.value||null;const b=document.querySelector('[data-a=chkOk]');if(b)b.disabled=!sheet.at}
 });
 
@@ -994,8 +1079,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!s
 // 주소의 #뒤를 화면으로 (북마크·뒤로가기·홈 할 일 링크)
 function fromHash(){const h=location.hash.slice(1);
  if(h.startsWith('order/'))return{t:'order',id:+h.slice(6)};if(h.startsWith('item/'))return{t:'item',key:h.slice(5)};if(h.startsWith('post/'))return{t:'post',id:+h.slice(5)};
+ if(h.startsWith('calendar')){calInit(h.slice(9)||null);return{t:'calendar'}}
  if(['home','orders','print','stock','interior','promo','content','more','study','settings'].includes(h))return{t:h};return null}
-addEventListener('hashchange',()=>{const v=fromHash();if(!v)return;if(v.t==='item')goItem(v.key);else go(PC()&&v.t==='order'?{t:'orders',id:v.id}:v)});
+addEventListener('hashchange',()=>{const v=fromHash();if(!v)return;if(v.t==='item')goItem(v.key);else if(v.t==='calendar')goCal();else go(PC()&&v.t==='order'?{t:'orders',id:v.id}:v)});
 (async()=>{
  view=fromHash()||view;
  try{await load()}catch(e){$('screen').innerHTML=`<div class="done">서버에 연결하지 못했어요<br><span style="font-size:13px">${esc(e.message)}</span></div>`;return}

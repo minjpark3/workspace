@@ -46,10 +46,7 @@ public class InquiryService {
         } catch (SiteClient.SiteDown e) {
             return new Inbox(false, e.getMessage(), List.of(), List.of());
         }
-        Map<Long, OffsetDateTime> checks = new HashMap<>();
-        jdbc.sql("select quote_id, check_at from interior_checks")
-                .query((rs, n) -> Map.entry(rs.getLong(1), rs.getObject(2, OffsetDateTime.class))).list()
-                .forEach(e -> checks.put(e.getKey(), e.getValue()));
+        Map<Long, OffsetDateTime> checks = checks();
         List<Inquiry> all = quotes.stream().map(q -> of(q, checks.get(q.id()))).toList();
         List<Inquiry> open = all.stream().filter(i -> !i.contacted())
                 .sorted(Comparator.comparing(Inquiry::receivedAt, Comparator.nullsLast(Comparator.reverseOrder()))).toList();
@@ -66,6 +63,15 @@ public class InquiryService {
         }
         if (contacted) jdbc.sql("delete from interior_checks where quote_id = ?").param(quoteId).update();
         cachedAt = Instant.EPOCH;
+    }
+
+    /** 문의 번호 → 확인 일정 (MJ OS 에 저장된 것만, 홈페이지가 꺼져 있어도 읽힘) */
+    public Map<Long, OffsetDateTime> checks() {
+        Map<Long, OffsetDateTime> checks = new HashMap<>();
+        jdbc.sql("select quote_id, check_at from interior_checks")
+                .query((rs, n) -> Map.entry(rs.getLong(1), rs.getObject(2, OffsetDateTime.class))).list()
+                .forEach(e -> checks.put(e.getKey(), e.getValue()));
+        return checks;
     }
 
     /** 확인 일정 잡기·바꾸기 */

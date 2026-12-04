@@ -1,5 +1,7 @@
 package com.mjos.printing;
 
+import com.mjos.calendar.CalEvent;
+import com.mjos.calendar.CalendarProvider;
 import com.mjos.config.MjosProperties;
 import com.mjos.core.home.*;
 import com.mjos.core.home.Task.Action;
@@ -18,7 +20,7 @@ import java.util.Locale;
  *  빨강: 납기 오늘·지남, 재고 부족 / 주황: 납기 내일, 입금 3일 넘게 대기 / 보통: 나머지
  */
 @Component
-public class PrintingHome implements HomeProvider {
+public class PrintingHome implements HomeProvider, CalendarProvider {
 
     private final OrderService orders;
     private final PrintService print;
@@ -93,10 +95,11 @@ public class PrintingHome implements HomeProvider {
     }
 
     @Override
-    public List<ScheduleItem> todaySchedule() {
+    public List<CalEvent> events(LocalDate from, LocalDate to) {
         return orders.list("open", null).stream()
-                .filter(o -> o.dueDate() != null && o.dueDate().equals(today()))
-                .map(o -> new ScheduleItem(Area.THREE_D, "종일", "#" + o.id() + " " + o.customer() + " 출고 마감", "orders/" + o.id()))
+                .filter(o -> o.dueDate() != null && !o.dueDate().isBefore(from) && o.dueDate().isBefore(to))
+                .map(o -> CalEvent.allDay("3d-due-" + o.id(), Area.THREE_D, "#" + o.id() + " " + o.customer() + " 출고 마감", items(o),
+                        o.dueDate(), o.dueDate(), "orders/" + o.id(), "3d", false))
                 .toList();
     }
 

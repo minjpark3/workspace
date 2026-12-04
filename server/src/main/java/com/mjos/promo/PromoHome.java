@@ -1,5 +1,7 @@
 package com.mjos.promo;
 
+import com.mjos.calendar.CalEvent;
+import com.mjos.calendar.CalendarProvider;
 import com.mjos.config.MjosProperties;
 import com.mjos.core.home.*;
 import com.mjos.core.home.Task.Action;
@@ -17,7 +19,7 @@ import java.util.List;
  *  - 사실 확인 대기 / 만들다 만 홍보물은 한 줄씩
  */
 @Component
-public class PromoHome implements HomeProvider {
+public class PromoHome implements HomeProvider, CalendarProvider {
 
     private static final java.util.Map<String, String> LABEL = java.util.Map.of("card", "카드뉴스", "reel", "릴스", "blog", "블로그", "column", "칼럼");
 
@@ -61,7 +63,16 @@ public class PromoHome implements HomeProvider {
     }
 
     @Override
-    public List<ScheduleItem> todaySchedule() {
-        return List.of();
+    public List<CalEvent> events(LocalDate from, LocalDate to) {
+        List<CalEvent> out = new ArrayList<>();
+        for (PromoService.Post p : promo.posts())
+            p.outputs().forEach((f, o) -> {
+                if (o.postedAt() == null) return;
+                LocalDate d = o.postedAt().atZoneSameInstant(props.zoneId()).toLocalDate();
+                if (d.isBefore(from) || !d.isBefore(to)) return;
+                out.add(CalEvent.allDay("promo-" + p.id() + "-" + f, Area.INTERIOR, LABEL.getOrDefault(f, f) + " 올림 · " + p.title(),
+                        o.url() == null ? "" : o.url(), d, d, "post/" + p.id(), "promo", false));
+            });
+        return out;
     }
 }

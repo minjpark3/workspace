@@ -1,5 +1,7 @@
 package com.mjos.interior;
 
+import com.mjos.calendar.CalEvent;
+import com.mjos.calendar.CalendarProvider;
 import com.mjos.config.MjosProperties;
 import com.mjos.core.home.*;
 import com.mjos.core.home.Task.Action;
@@ -19,7 +21,7 @@ import java.util.List;
  *  홈페이지가 꺼져 있으면 "문의 확인 안 됨" 한 줄만 낸다.
  */
 @Component
-public class InteriorHome implements HomeProvider {
+public class InteriorHome implements HomeProvider, CalendarProvider {
 
     private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("H:mm");
 
@@ -65,14 +67,22 @@ public class InteriorHome implements HomeProvider {
     }
 
     @Override
-    public List<ScheduleItem> todaySchedule() {
+    public List<CalEvent> events(LocalDate from, LocalDate to) {
         if (!site.configured()) return List.of();
         InquiryService.Inbox box = inquiries.inbox();
-        return box.open().stream()
-                .filter(q -> q.checkAt() != null && day(q.checkAt()).equals(today()))
-                .map(q -> new ScheduleItem(Area.INTERIOR, HM.format(q.checkAt().atZoneSameInstant(props.zoneId())),
-                        (q.company() == null || q.company().isBlank() ? q.name() : q.company()) + " 확인·연락", "interior"))
-                .toList();
+        List<CalEvent> out = new ArrayList<>();
+        if (box.connected()) {
+            for (InquiryService.Inquiry q : box.open())
+                if (q.checkAt() != null) out.add(check(q.id(), (q.company() == null || q.company().isBlank() ? q.name() : q.company()) + " 확인·연락", q.checkAt()));
+        } else {
+            inquiries.checks().forEach((id, at) -> out.add(check(id, "문의 #" + id + " 확인·연락", at)));
+        }
+        return out.stream().filter(e -> e.overlaps(from, to, props.zoneId())).toList();
+    }
+
+    private CalEvent check(long quoteId, String title, OffsetDateTime at) {
+        OffsetDateTime s = at.atZoneSameInstant(props.zoneId()).toOffsetDateTime();
+        return CalEvent.timed("in-check-" + quoteId, Area.INTERIOR, title, "", s, s.plusMinutes(30), "interior", "interior", false);
     }
 
     private static List<String> nonBlank(String... parts) {
