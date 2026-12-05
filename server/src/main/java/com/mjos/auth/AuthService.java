@@ -78,15 +78,13 @@ public class AuthService {
     public String login(String password, String ip, String userAgent) {
         if (problem != null) throw new BusinessException(problem);
         if (hash == null) throw new BusinessException("로그인 비밀번호가 아직 없어요. .env 에 MJOS_PASSWORD 를 정해 주세요");
-        Fails f = fails.get(ip);
-        if (f != null && f.first().plus(FAIL_WINDOW).isBefore(Instant.now())) {
-            fails.remove(ip);
-            f = null;
-        }
-        if (f != null && f.count() >= MAX_FAILS)
-            throw new BusinessException("여러 번 틀려서 잠겼어요. " + Math.max(1, Duration.between(Instant.now(), f.first().plus(FAIL_WINDOW)).toMinutes() + 1) + "분 뒤에 다시 해 주세요");
+        // 비밀번호를 보기 전에 시도 횟수부터 센다 (한꺼번에 여러 번 보내도 5번을 넘지 못하게). 맞으면 지운다
+        Instant now = Instant.now();
+        Fails n = fails.compute(ip, (k, f) -> f == null || f.first().plus(FAIL_WINDOW).isBefore(now)
+                ? new Fails(1, now) : new Fails(f.count() + 1, f.first()));
+        if (n.count() > MAX_FAILS)
+            throw new BusinessException("여러 번 틀려서 잠겼어요. " + Math.max(1, Duration.between(now, n.first().plus(FAIL_WINDOW)).toMinutes() + 1) + "분 뒤에 다시 해 주세요");
         if (password == null || !MessageDigest.isEqual(hash, pbkdf2(password))) {
-            Fails n = fails.merge(ip, new Fails(1, Instant.now()), (a, b) -> new Fails(a.count() + 1, a.first()));
             audit.security("auth", "로그인 실패 " + n.count() + "회: " + ip + " " + device(userAgent));
             int left = MAX_FAILS - n.count();
             throw new BusinessException(left > 0 ? "비밀번호가 달라요 (남은 횟수 " + left + ")" : "여러 번 틀려서 10분 동안 잠겼어요");

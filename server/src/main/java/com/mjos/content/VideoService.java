@@ -140,8 +140,10 @@ public class VideoService {
     }
 
     public Video stage(long id, String stage) {
-        get(id);
+        Video v = get(id);
         if (!STAGES.contains(stage)) throw new BusinessException("모르는 단계예요");
+        // 하나라도 올리면 단계는 '올림'으로 계산된다 — 저장된 단계를 바꿔도 보이지 않으니 막는다
+        if (v.stage().equals("POSTED")) throw new BusinessException("이미 올린 영상이에요. 단계를 바꾸려면 올림을 먼저 취소해 주세요");
         jdbc.sql("update videos set stage = ?, updated_at = now() where id = ?").params(stage, id).update();
         return get(id);
     }

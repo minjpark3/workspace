@@ -11,11 +11,19 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** 로그인: 쿠키 발급·속성, 로그인으로 API 사용, X-MJOS 없는 변경 차단, 로그아웃, 5번 틀리면 잠금 */
+/** 로그인: 쿠키 발급·속성, 로그인으로 API 사용, X-MJOS 없는 변경 차단, 로그아웃, 5번 틀리면 잠금 (한꺼번에 보내도) */
 @SpringBootTest(properties = {"mjos.api.key=test-key", "mjos.auth.password=test-only-passphrase-42"})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -79,6 +87,22 @@ class AuthApiTest {
         mvc.perform(app(post("/api/auth/login"), "10.0.0.9").content("{\"password\":\"" + PW + "\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail", containsString("잠겼어요")));
         login("10.0.0.10");   // 다른 곳은 그대로
+    }
+
+    @Test
+    void 한꺼번에_보내도_비밀번호는_다섯번만_확인한다() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(10);
+        try {
+            List<Future<String>> rs = new ArrayList<>();
+            for (int i = 0; i < 20; i++)
+                rs.add(pool.submit(() -> mvc.perform(app(post("/api/auth/login"), "10.0.0.11").content("{\"password\":\"wrong\"}"))
+                        .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8)));
+            int locked = 0;
+            for (Future<String> r : rs) if (r.get().contains("분 뒤에 다시")) locked++;
+            assertThat(locked).isEqualTo(15);
+        } finally {
+            pool.shutdown();
+        }
     }
 
     @Test

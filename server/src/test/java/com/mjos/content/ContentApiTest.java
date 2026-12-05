@@ -114,6 +114,8 @@ class ContentApiTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(k(post("/api/content/videos/" + id + "/outputs/SHORTS/posted")).content("{\"url\":\"https://youtube.com/shorts/abc\"}"))
                 .andExpect(jsonPath("$.stage").value("POSTED"));
+        mvc.perform(k(post("/api/content/videos/" + id + "/stage")).content("{\"stage\":\"EDIT\"}"))   // 올린 뒤엔 단계가 안 바뀐다
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.detail").value("이미 올린 영상이에요. 단계를 바꾸려면 올림을 먼저 취소해 주세요"));
         mvc.perform(get("/api/content").header("X-API-Key", "test-key")).andExpect(jsonPath("$.weekPosted", greaterThanOrEqualTo(1)));
 
         jdbc.sql("update video_outputs set posted_at = now() - interval '8 days' where video_id = ? and kind = 'SHORTS'").param(id).update();

@@ -166,6 +166,7 @@ public class PromoService {
     public Post update(long id, NewPost n) {
         Post p = get(id);
         String title = n.title() == null || n.title().isBlank() ? p.title() : n.title().strip();
+        if (title.length() > 120) throw new BusinessException("주제가 너무 길어요 (120자까지)");
         jdbc.sql("update promo_posts set title = ?, memo = ? where id = ?").params(title, blankToNull(n.memo()), id).update();
         return get(id);
     }
